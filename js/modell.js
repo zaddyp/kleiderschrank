@@ -6,7 +6,7 @@ import { STOFFE, STOFF_STANDARD } from './stoffe.js';
 import { rahmen, lies, rechne } from './rechnen.js';
 import { verfeinern, fertig, schlaufen, finder, huelle, flaeche, halsRing, ringFlaeche, zusammen, auf, geo } from './netz.js';
 import { stoffMat, metall, plastik, bildTex } from './material.js';
-import { buegelHolz, buegelKlemmen, zubehoer, stapel } from './zubehoer.js';
+import { buegelHaken, buegelHolz, buegelKlemmen, zubehoer, stapel } from './zubehoer.js';
 const V3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), hex = f => /^#[0-9a-f]{6}$/i.test(f || '') ? f : '#999999';
 export const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
 const hell = f => [1, 3, 5].reduce((s, i, n) => s + parseInt(f.slice(i, i + 2), 16) * [.3, .59, .11][n], 0) / 255;
@@ -52,7 +52,7 @@ const fertige = new Map();
 async function netzVon(id, x, fein, foto) {
   const eigen = foto && x.scan?.kontur?.length > 8 && (await import('./eigenschnitt.js')), k = (eigen ? eigen.kennung(x) + id : id) + '|' + fein; if (fertige.has(k)) return fertige.get(k);
   const p = (async () => {
-    let B = schnittVon(id), M; if (eigen) { const e = await eigen.netz(x, B, foto.image, rahmen(B.schnitt)[2]); if (e) { B = e.B; M = e.M; } } if (!M) { if (!roh.has(id)) roh.set(id, hol(id)); M = await roh.get(id); }
+    let B = schnittVon(id), M; if (eigen) { const e = await eigen.netz(x, foto.image, B.schnitt.m.lang || rahmen(B.schnitt)[3]); if (!e) return null; B = e.B; M = e.M; } if (!M) { if (!roh.has(id)) roh.set(id, hol(id)); M = await roh.get(id); }
     for (let i = 0; i < fein; i++) M = verfeinern(M); fertig(M);
     if (B.relief && fein) { const X = M.X.slice(), ao = M.ao.slice(), sa = B.schatten || 0; for (let i = 0; i < M.n; i++) { const d = B.relief(M.xy[i * 2], M.xy[i * 2 + 1], M.seite[i]); for (let c = 0; c < 3; c++) X[i * 3 + c] += M.N[i * 3 + c] * d; if (sa) ao[i] = Math.max(.25, Math.min(1, ao[i] * (.86 + d * sa))); } M = fertig({ ...M, X, ao }); }
     const box = B.schnitt.foto || rahmen(B.schnitt), S = schlaufen(M).sort((a, b) => b.y - a.y), hals = S.filter(q => Math.abs(q.x) < .03)[0]; return { M, B, box, f: finder(M), ring: hals && B.schnitt.art === 'oberteil' ? halsRing(M, hals.l) : null };
@@ -64,7 +64,7 @@ export async function modell(x, { lage = 'haengt', fein = 1, ppm = 700, buegel =
   const q = deutung(x), { V, id } = q, g = new T.Group(); let foto = null, rueck = null; if (x.foto) { foto = bildTex(await rand(x.foto)); rueck = x.rueck ? bildTex(await rand(x.rueck)) : null; }
   if (V.zubehoer) { g.add(await zubehoer(V, { ...q, foto, lage, fein })); return schatten(g); }
   if (lage === 'liegt') { g.add(stapel(V, { ...q, foto })); return schatten(g); }
-  const { M, B, box, f, ring } = await netzVon(id, x, fein, foto), nk = id + ppm; if (!foto && !nahtTex.has(nk)) { nahtTex.set(nk, nahtBild(B, box, ppm)); if (nahtTex.size > 60) { const [a, t] = nahtTex.entries().next().value; nahtTex.delete(a); t.dispose(); } } const naht = foto ? null : nahtTex.get(nk);
+  const N = await netzVon(id, x, fein, foto); if (!N) return schatten(await wieFoto(x, V, id, buegel)); const { M, B, box, f, ring } = N, nk = id + ppm; if (!foto && !nahtTex.has(nk)) { nahtTex.set(nk, nahtBild(B, box, ppm)); if (nahtTex.size > 60) { const [a, t] = nahtTex.entries().next().value; nahtTex.delete(a); t.dispose(); } } const naht = foto ? null : nahtTex.get(nk);
   const dn = /denim/.test(q.stoff), fad = B.faden || V.faden || (dn ? '#c98a3f' : mix(q.farbe, hell(q.farbe) < .3 ? '#ffffff' : '#000000', .22)), ganz = { stoff: q.stoff, farbe: q.farbe, farbe2: q.farbe2, muster: q.muster, naht, box, faden: fad }, dick = (STOFFE[q.stoff].dicke || .006) * .42;
   huelle(M, box, dick).forEach((h, s) => { const m = new T.Mesh(h, stoffMat({ ...ganz, seite: s, foto: s && rueck ? rueck : s ? null : foto })); m.name = s ? 'hinten' : 'vorn'; g.add(m); });
   // Aufgesetzte Teile nur ohne Foto: Auf dem Foto sind Kragen und Taschen schon drauf
@@ -80,6 +80,8 @@ export async function modell(x, { lage = 'haengt', fein = 1, ppm = 700, buegel =
   }
   const oben = B.schnitt.art === 'oberteil' ? .078 : .098; if (buegel) g.add(B.schnitt.art === 'oberteil' ? buegelHolz(B.schnitt, V.typ) : buegelKlemmen(B.schnitt)); g.children.forEach(c => { c.position.y -= oben; }); { const q = rahmen(B.schnitt); g.userData = { b: q[2], h: q[3], oben }; } return schatten(g);
 }
+/** Lässt sich der Umriss nicht als Stoff rechnen, hängt die gewölbte Form aus dem Foto am Bügel */
+async function wieFoto(x, V, id, buegel) { const { relief } = await import('./relief.js'), r = await relief(x), b = new T.Box3().setFromObject(r), q = b.getSize(new T.Vector3()), h = schnittVon(id).schnitt.m.lang || .8, s = x.scan?.b ? x.scan.b / q.x : h / q.y, g = new T.Group(), oben = .06; r.scale.setScalar(s); r.position.set(0, -oben - b.max.y * s, 0); g.add(r); if (buegel) { const k = buegelHaken(); k.position.y = -.0; g.add(k); } g.userData = { b: q.x * s, h: q.y * s, oben }; return g; }
 const schatten = g => { g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return g; };
 /** Foto auf höchstens 1200 Punkte bringen und die Farbe über den Rand hinausziehen, damit an der Naht nichts durchscheint */
 async function rand(f) { const i = await bildVon(f), s = Math.min(1, 1200 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.max(2, i.width * s | 0); c.height = Math.max(2, i.height * s | 0); const g = c.getContext('2d'); for (const r of [9, 5, 2, 0]) for (const [x, y] of r ? [[-r, 0], [r, 0], [0, -r], [0, r]] : [[0, 0]]) g.drawImage(i, x, y, c.width, c.height); return c; }
