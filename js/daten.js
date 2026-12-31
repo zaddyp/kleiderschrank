@@ -18,6 +18,10 @@ export const MODULE = { stange: 'Kleiderstange', doppel: 'Zwei Stangen', boden: 
 export const HOLZ = { eiche: { name: 'Eiche', f: '#d2b48e', d: '#b08d63' }, nuss: { name: 'Nussbaum', f: '#6d4630', d: '#523322' }, weiss: { name: 'Weiss', f: '#eeebe6', d: '#d6d1c9' }, schwarz: { name: 'Schwarz', f: '#2c2a2b', d: '#1c1a1b' } };
 
 export const SCHRANK = { b: 300, h: 236, t: 60, holz: 'eiche', module: [{ typ: 'stange', b: 34 }, { typ: 'boden', b: 22 }, { typ: 'doppel', b: 28 }, { typ: 'schuhe', b: 16 }] };
+/** Standardfiguren: übliche Masse, ein Tipp in «Meine Figur» stellt sie ein. Haut, Haar- und Augenfarbe bleiben */
+export const STANDARD = { weiblich: { name: 'Standard Frau', groesse: 166, schulter: 39, brust: 90, taille: 73, huefte: 98, frisur: 'lang' }, maennlich: { name: 'Standard Mann', groesse: 179, schulter: 46, brust: 100, taille: 86, huefte: 100, frisur: 'kurzwild' } };
+/** Freiwillige Zusatzmasse in cm, etwa aus dem Körperscan: [von, bis] */
+export const ZUSATZMASSE = { hals: [26, 56], oberarm: [18, 56], oberschenkel: [36, 92], wade: [24, 62], beinlaenge: [60, 104], armlaenge: [38, 76] };
 export const KOERPER = { groesse: 176, schulter: 44, brust: 96, taille: 82, huefte: 98, haut: '#dcab8a', haar: '#3a2a22', frisur: 'kurz', figur: 'neutral', augen: 'braun' };
 export const FIGUREN = { weiblich: 'Weiblich', neutral: 'Neutral', maennlich: 'Männlich' }, AUGEN = { braun: 'Braun', dunkelbraun: 'Dunkelbraun', bernstein: 'Hellbraun', gruen: 'Grün', blau: 'Blau', hellblau: 'Hellblau', grau: 'Grau' };
 export const FRISUREN = { kurz: 'Kurz', kurzseite: 'Kurz, gescheitelt', kurzlocker: 'Kurz, locker', kurzwild: 'Kurz, voll', afro: 'Afro', bob: 'Bob', bobwellig: 'Bob, wellig', bobrund: 'Bob, nach innen', bobpony: 'Bob mit Pony', bobschraeg: 'Bob, schräg', lang: 'Lang', zopf: 'Pferdeschwanz', geflochten: 'Geflochten', dutt: 'Dutt', keine: 'Keine Haare' };
