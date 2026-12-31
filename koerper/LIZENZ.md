@@ -13,4 +13,4 @@ Programmcode von MakeHuman oder MPFB ist nicht enthalten.
 
 ## Was geändert wurde
 
-`tools/koerper-bauen.py` nimmt nur die benötigten Formen, stellt die Figur in eine ruhige Haltung, glättet Brust und Schritt neutral und packt alles in `*.bin`. `tools/koerper-bilder.py` verkleinert die Texturen, hellt sie auf und speichert sie als WebP. Unterwäsche, Hautlicht und Anpassung an die Körpermasse rechnet die App selbst.
+`tools/koerper-bauen.py` nimmt nur die benötigten Formen, stellt die Figur in eine ruhige Haltung, glättet Brust und Schritt neutral und packt alles in `*.bin`. `tools/koerper-bilder.py` verkleinert die Texturen, hellt sie auf und speichert sie als WebP. Für die Haare liest es aus den Bildern die Richtung der Strähnen und rechnet daran entlang eigene feine Haare; Rötungen und Randmarken der Hauttexturen sind geglättet. `tools/koerper-zuege.json` mischt aus den Einzelzielen von MPFB2 ruhige Standardzüge für Frau und Mann, die niemandem nachempfunden sind. Die Masken für Lippen, Nägel und Ohren stammen ebenfalls aus MPFB2 (`textures/mpfb_*.jpg`, CC0). Unterwäsche, Hautlicht und Anpassung an die Körpermasse rechnet die App selbst.
