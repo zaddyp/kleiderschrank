@@ -14,12 +14,15 @@ export function normiert(p) { let a = 1, b = 0; for (const v of p) { if (v < a) 
 export function ohneBuegel(b, bild, f = 1) {
   const { w, h, d } = bild; let y0 = -1, y1 = 0, x0 = w, x1 = 0; const br = new Int32Array(h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (b[y * w + x]) { br[y]++; if (y0 < 0) y0 = y; y1 = y; if (x < x0) x0 = x; if (x > x1) x1 = x; } if (y0 < 0) return false;
   const B = x1 - x0 + 1, H = y1 - y0 + 1; let q = y0; while (q < y1 && br[q] < B * .1) q++; if (q - y0 < H * .02) return false;
+  // Ein Haken sitzt in der Mitte. Eine schräge Bundecke ist auch schmal, liegt aber aussen
+  { let s = 0, c = 0; for (let y = y0; y < q; y++) for (let x = x0; x <= x1; x++) if (b[y * w + x]) { s += x; c++; } if (Math.abs(s / c - (x0 + x1) / 2) > B * .2) return false; }
   const T = new Map(), y2 = y0 + H * .34 | 0; let n = 0; const wert = k => { const r = d[k], g = d[k + 1], c = d[k + 2], l = .299 * r + .587 * g + .114 * c; return [l * .8, (r - l) * 1.7, (c - l) * 1.4]; };
   for (let y = y2; y <= y1; y += 2) for (let x = x0; x <= x1; x += 2) if (b[y * w + x]) { const v = wert((y * w + x) * 4), s = v.map(e => Math.round(e / 14)).join(); const t = T.get(s) || [0, 0, 0, 0]; t[0]++; t[1] += v[0]; t[2] += v[1]; t[3] += v[2]; T.set(s, t); n++; }
-  const P = [...T.values()].filter(t => t[0] > n * .006).map(t => [t[1] / t[0], t[2] / t[0], t[3] / t[0]]); if (!P.length) return false; const bunt = P.length > 16, weg = new Uint8Array(w * h);
+  const P = [...T.values()].filter(t => t[0] > n * .006).map(t => [t[1] / t[0], t[2] / t[0], t[3] / t[0]]); if (!P.length) return false; const bunt = new Set(P.map(p => Math.round(p[1] / 18) + ',' + Math.round(p[2] / 18))).size > 6, weg = new Uint8Array(w * h);
   for (let y = y0; y < y0 + H * .3; y++) for (let x = x0; x <= x1; x++) { const i = y * w + x; if (!b[i]) continue; if (y < q) { weg[i] = 1; continue; } if (bunt) continue; const v = wert(i * 4); let e = 1e9; for (const p of P) e = Math.min(e, (p[0] - v[0]) ** 2 + (p[1] - v[1]) ** 2 + (p[2] - v[2]) ** 2); if (e > 26 * 26 * f) weg[i] = 1; }
   // Nur Zusammenhängendes, das am Haken beginnt oder gross genug ist; Knöpfe und Etiketten bleiben
-  const { marke, teile } = flaechen(weg, w, h); for (let i = 0; i < b.length; i++) if (marke[i]) { const t = teile[marke[i] - 1]; if (t.y0 <= q + 2 || t.n > B * H * .004) b[i] = 0; } return true;
+  const { marke, teile } = flaechen(weg, w, h), raus = teile.map(t => t.y0 <= q + 2 || t.n > B * H * .004), voll = b.reduce((a, v) => a + v, 0), zuViel = teile.reduce((a, t, i) => a + (raus[i] ? t.n : 0), 0) > voll * .25;
+  for (let i = 0; i < b.length; i++) if (marke[i] && (zuViel ? i < q * w : raus[marke[i] - 1])) b[i] = 0; return true;
 }
 /** Feine Maske in Bildgrösse. sicher: Anteil eindeutiger Punkte, klein heisst unruhiger Hintergrund */
 export function maske(p, bild) {

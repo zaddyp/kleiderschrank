@@ -41,3 +41,8 @@ test('Weissabgleich nur bei hellem, farblosem Grund', () => {
 test('Scan-Angaben aus einer Sicherung', () => {
   a.equal(pruefScan(null), null); a.deepEqual(pruefScan({ v: 9, kontur: [[0, 2]], b: 99, x: '<b>' }), { v: 1 }); const k = Array.from({ length: 20 }, (_, i) => [i / 20, .5]); a.deepEqual(pruefScan({ kontur: k, b: .52 }), { v: 1, kontur: k, b: .52 }); a.equal(kasten(new Float32Array(9).fill(2), 3, 3, 1)[4], 2);
 });
+test('Schräger Bund bleibt ganz, ein Bügel in der Mitte verschwindet', async () => {
+  const { ohneBuegel } = await import('../js/freistellen.js'), w = 200, h = 200, bau = f => { const d = new Uint8ClampedArray(w * h * 4), b = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const c = f(x, y); if (c) { b[y * w + x] = 1; d.set([...c, 255], (y * w + x) * 4); } } return [b, { w, h, d }]; };
+  const [b, i] = bau((x, y) => x > 20 && x < 180 && y < 190 && y > 10 + (x - 20) * .25 ? y < 70 ? [40, 120, 220] : [20, 25, 60] : null), n = b.reduce((s, v) => s + v); ohneBuegel(b, i); a.equal(b.reduce((s, v) => s + v), n);
+  const [c, j] = bau((x, y) => y > 50 && y < 190 && x > 30 && x < 170 ? [60, 90, 160] : y > 38 && y <= 50 && x > 60 && x < 140 || y > 10 && y <= 38 && Math.abs(x - 100) < 4 ? [20, 20, 20] : null); a.equal(ohneBuegel(c, j), true); a.equal(c[25 * w + 100], 0); a.equal(c[45 * w + 100], 0); a.equal(c[120 * w + 100], 1);
+});
