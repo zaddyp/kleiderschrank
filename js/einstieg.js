@@ -3,13 +3,13 @@ import * as G from './geraet.js';
 import * as I from './symbol.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), ic = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
 /** Erhöhen, wenn sich die Bestimmungen inhaltlich ändern. Dann wird nochmals gefragt. */
-export const FASSUNG = '1', STAND = 'Stand 31. Dezember 2026';
+export const FASSUNG = '2', STAND = 'Stand 31. Dezember 2026';
 const BEDINGUNGEN = [
   ['Wofür die App gedacht ist', ['Kleiderschrank ist ein privates Hobbyprojekt von @zaddyp für den privaten Gebrauch. Jede andere Nutzung braucht vorher das Einverständnis von @zaddyp.', 'Die App ist kostenlos und ohne Werbung. Sie verkauft nichts und gehört zu keiner Marke und keinem Laden.']],
   ['Bilder und Marken', ['Marken und Produktbilder gehören ihren Inhabern. Lies nur Bilder ein, die du verwenden darfst, und gib Händlerbilder nicht weiter.']],
   ['Keine Gewähr', ['3D-Modelle, Farben und die Anprobe sind Annäherungen. Ob ein Stück passt, zeigen sie nicht.', 'Sichere deine Daten selbst. Für Schäden aus der Nutzung wird nicht gehaftet, soweit das Gesetz es zulässt. Es gilt Schweizer Recht.']],
 ];
-const DATENSCHUTZ = ['Kleider, Fotos, Looks und Körpermasse liegen nur im Speicher dieser App auf diesem Gerät. Es gibt kein Konto.', 'Die App liegt bei GitHub Pages. GitHub sieht beim Laden deine IP-Adresse.', 'Fotos werden auf deinem Gerät ausgewertet und nirgends hingeschickt. Die Kamera läuft nur, solange der Scan offen ist.', 'Tippst du auf «Im Web suchen» oder auf eine Produktseite, öffnet sich eine fremde Seite und erhält deine Verbindungsdaten.', 'Es gibt keine Werbung und keine Statistik.'];
+const DATENSCHUTZ = ['Kleider, Fotos, Looks und Körpermasse liegen nur im Speicher dieser App auf diesem Gerät. Es gibt kein Konto.', 'Die App liegt bei GitHub Pages. GitHub sieht beim Laden deine IP-Adresse.', 'Fotos werden auf deinem Gerät ausgewertet und nirgends hingeschickt. Die Kamera läuft nur, solange der Scan offen ist.', 'Aufnahmen beim Körperscan werden nie gespeichert und nach dem Auswerten sofort gelöscht. Es bleiben nur die Masse, die du übernimmst.', 'Tippst du auf «Im Web suchen» oder auf eine Produktseite, öffnet sich eine fremde Seite und erhält deine Verbindungsdaten.', 'Es gibt keine Werbung und keine Statistik.'];
 const RUNDGANG = [
   ['M4 3h16v17H4zM12 3v17M9.500 11v2M14.500 11v2M6 20v1.500M18 20v1.500', 'Schrank', 'Deine Kleider hängen und liegen in 3D. Masse, Holz und Fächer stellst du unter «Schrank einrichten» ein.'],
   ['M12 5v14M5 12h14', 'Stück erfassen', 'Tippe auf das Plus. Du scannst mit der Kamera, nimmst ein Foto oder wählst einen Schnitt aus der Sammlung.'],

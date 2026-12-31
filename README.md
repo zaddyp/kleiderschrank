@@ -35,8 +35,20 @@ App für den eigenen Kleiderschrank: 3D-Schrank, Kleider, Looks und Anprobe an e
 | `js/anzeige.js` | 2D-Anzeigebild: symmetrisch in Form ziehen, glätten, weich beleuchten |
 | `js/relief.js` | Räumliche Vorschau direkt aus dem Scan |
 | `js/foto.js` | Einfaches Freistellen als Ersatz, wenn das Modell nicht startet |
+| `js/koerperscan.js`, `js/koerper-arbeiter.js` | Körperscan: Anleitung, Kamera, Ergebnis. Bilder nur im Arbeitsspeicher |
+| `js/koerperblick.js`, `js/koerpermass.js` | Person finden, Haltung prüfen, Umriss, Masse |
 | `js/schrank3d.js`, `js/avatar3d.js`, `js/szene.js` | Schrank, Figur mit Kleidern, gemeinsame 3D-Teile |
 | `js/einlesen.js` | Private Datei, gesicherte Produktseiten, Strichcode im Foto |
+
+## Körperscan
+
+Zwei Aufnahmen, von vorne und von der Seite. Das Pose-Modell liefert Haltung und grobe Maske, daraus wird ein feiner Umriss. Umfang = Ellipse aus Breite und Tiefe mal Formfaktor (`FAKTOR` in `js/koerpermass.js`).
+
+Regeln, die `test/koerper.test.cjs` prüft: Bilder werden nie gespeichert, nie zur Datei und nie übertragen. Der Speicher geht an den Arbeiter über, wird dort nach dem Auslesen überschrieben, und der Arbeiter wird nach dem Ergebnis, bei Abbruch und bei Fehlern beendet. Gespeichert werden nur Masse, und erst nach «Übernehmen». `index.html` erlaubt der Seite per Content-Security-Policy keine fremden Adressen.
+
+Genauigkeit der Rechnung an Umrissen von 249 Personen mit 3D-vermessenen Massen (Datensatz BodyM, CC BY-NC 4.0, nur zum Prüfen verwendet, nicht enthalten): Abweichung im Median 2 bis 4 cm bei Brust, Taille und Hüfte, bei 9 von 10 Personen unter 6 bis 9 cm.
+
+Tests: `node --test test/koerpermass.test.mjs`, `node test/koerper.test.cjs`. Beide nutzen die gerechnete Figur. Aufnahmen von Personen gehören nie in dieses Repo.
 
 ## Neue Dateien und Updates
 
@@ -59,4 +71,4 @@ ZIP mit `kleider.json` und `b/<bild>.jpg|png|webp`. Sie gehört nie in dieses Re
 
 ## Rechte
 
-© 2026 @zaddyp, alle Rechte vorbehalten. Schnitte, Stoffe, Muster und 3D-Modelle der Sammlung sind mit eigenem Code gerechnet, ohne fremde Modelle, Fotos oder Texturen. Körper, Haut und Frisuren der Figur beruhen auf MakeHuman (CC0, `koerper/LIZENZ.md`). Enthalten ist three.js r170 mit OrbitControls (MIT), Lizenztext in `lib/three.LICENSE`. Für den Scan: ONNX Runtime Web 1.20.1 (MIT, `lib/ort/`) und U²-Netp (Apache-2.0, `lib/modell/HERKUNFT.md`).
+© 2026 @zaddyp, alle Rechte vorbehalten. Schnitte, Stoffe, Muster und 3D-Modelle der Sammlung sind mit eigenem Code gerechnet, ohne fremde Modelle, Fotos oder Texturen. Körper, Haut und Frisuren der Figur beruhen auf MakeHuman (CC0, `koerper/LIZENZ.md`). Enthalten ist three.js r170 mit OrbitControls (MIT), Lizenztext in `lib/three.LICENSE`. Für den Scan: ONNX Runtime Web 1.20.1 (MIT, `lib/ort/`) und U²-Netp (Apache-2.0, `lib/modell/HERKUNFT.md`). Für den Körperscan: MediaPipe Pose Landmarker (Apache-2.0, `lib/pose/HERKUNFT.md`).
