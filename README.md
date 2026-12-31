@@ -4,13 +4,17 @@ App für den eigenen Kleiderschrank: 3D-Schrank, Kleider, Looks und Anprobe an e
 
 ## Starten
 
-`npx http-server -p 8123`, dann http://localhost:8123. Rechentests: `node --test test/logik.test.mjs`. Durchspielen im Browser: `node test/app.test.cjs <ordner mit testdaten>` (braucht Playwright). Scan mit simulierter Kamera: `node test/scan.test.cjs`. Schnitte und Stoffe: `node --test test/vorlagen.test.mjs` und `node test/sammlung.test.cjs`.
+`npx http-server -p 8123`, dann http://localhost:8123. Rechentests: `node --test test/logik.test.mjs`. Durchspielen im Browser: `node test/app.test.cjs <ordner mit testdaten>` (braucht Playwright). Scan mit simulierter Kamera: `node test/scan.test.cjs`. Einstieg, Installation und Start ohne Internet: `node test/einstieg.test.cjs`. Schnitte und Stoffe: `node --test test/vorlagen.test.mjs` und `node test/sammlung.test.cjs`.
 
 ## Aufbau
 
 | Datei | Inhalt |
 | --- | --- |
 | `js/app.js` | Oberfläche und Aktionen |
+| `js/einstieg.js`, `css/einstieg.css` | Begrüssung, Bestimmungen, Icon, Installation, Einführung |
+| `js/geraet.js` | Gerät erkennen, Anleitungen, Name und Icon für die Installation bereitstellen |
+| `js/symbol.js`, `tools/icon.mjs` | App-Icon als SVG, schreibt die Dateien in `icons/` |
+| `sw.js`, `manifest.webmanifest` | Installierte App, Start ohne Internet |
 | `js/daten.js`, `js/logik.js`, `js/speicher.js` | Typen und Beispiele, Regeln (Nummern, Strichcode, Farben, Einräumen), Speicher |
 | `js/formen.js` | Gezeichnete Kleider, Platzhalter bis die 3D-Vorschau fertig ist |
 | `js/sammlung.js`, `js/sammlung-zubehoer.js` | Die Sammlung: 152 Kleiderschnitte, 88 Schuhe, Taschen und Accessoires |
@@ -28,6 +32,10 @@ App für den eigenen Kleiderschrank: 3D-Schrank, Kleider, Looks und Anprobe an e
 | `js/foto.js` | Einfaches Freistellen als Ersatz, wenn das Modell nicht startet |
 | `js/schrank3d.js`, `js/avatar3d.js`, `js/szene.js` | Schrank, Figur mit Kleidern, gemeinsame 3D-Teile |
 | `js/einlesen.js` | Private Datei, gesicherte Produktseiten, Strichcode im Foto |
+
+## Neue Dateien und Updates
+
+Neue Dateien in `js/` oder `css/` gehören in die Liste `FILES` in `sw.js`, der Einstieg-Test prüft `js/`. Ändert sich etwas in `lib/` oder `icons/`, dort `VERSION` erhöhen. Ändern sich die Bestimmungen, `FASSUNG` in `js/einstieg.js` erhöhen, dann fragt die App nochmals.
 
 ## Neuer Schnitt
 
