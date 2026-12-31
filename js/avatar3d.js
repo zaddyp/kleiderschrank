@@ -1,5 +1,7 @@
 // Neutrale Figur aus Körpermassen, Kleider als Hüllen darüber. Komplett selbst gerechnet, kein fremdes Körpermodell.
-import { T, raster, stoff, mat, schuh, entsorgen, buehne, textur, karte } from './szene.js';
+import { T, raster, mat, entsorgen, buehne, textur } from './szene.js';
+import { modell, deutung } from './modell.js';
+import { stoffMat } from './material.js';
 import { hex, mix } from './formen.js';
 import { TYPEN } from './daten.js';
 
@@ -18,10 +20,14 @@ function netz(ringe, m, uv, deckel, gruppen) { // ringe: [[Vector3 x M+1]]
   const M = ringe[0].length - 1, pos = [], u = [], vorn = [], hint = []; ringe.forEach((r, i) => r.forEach((p, j) => { pos.push(p.x, p.y, p.z); u.push(...(uv ? uv(p, j / M, i / (ringe.length - 1)) : [j / M, i / (ringe.length - 1)])); }));
   for (let i = 0; i < ringe.length - 1; i++) for (let j = 0; j < M; j++) { const a = i * (M + 1) + j, b = a + M + 1, z = gruppen && j < M / 2 ? vorn : hint; z.push(a, b, a + 1, a + 1, b, b + 1); }
   if (deckel) for (const [i, d] of [[0, 1], [ringe.length - 1, 0]]) { const c = pos.length / 3, r = ringe[i], s = r.slice(0, M).reduce((a, p) => a.add(p), new T.Vector3()).divideScalar(M); pos.push(s.x, s.y, s.z); u.push(.5, .5); for (let j = 0; j < M; j++) { const a = i * (M + 1) + j; d ? hint.push(a, a + 1, c) : hint.push(a + 1, a, c); } }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); g.setIndex([...vorn, ...hint]); if (gruppen) { g.addGroup(0, vorn.length, 0); g.addGroup(vorn.length, hint.length, 1); } g.computeVertexNormals();
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); g.setIndex([...vorn, ...hint]);
+  // Stoffmasse in Metern: rundum aus dem grössten Ring, längs aus der Mittellinie
+  { const n = pos.length / 3, w = new Float32Array(n * 2), um = r => r.reduce((s, p, i) => i ? s + p.distanceTo(r[i - 1]) : 0, 0), gr = Math.max(...ringe.map(um)); let v = 0; ringe.forEach((r, i) => { if (i) v += r[M >> 2].distanceTo(ringe[i - 1][M >> 2]); r.forEach((_, j) => { const k = i * (M + 1) + j; w[k * 2] = j / M * gr; w[k * 2 + 1] = v; }); }); g.setAttribute('uv1', new T.BufferAttribute(w, 2)); g.setAttribute('uv2', new T.BufferAttribute(w, 2)); g.setAttribute('ao', new T.BufferAttribute(new Float32Array(n).fill(1), 1)); } if (gruppen) { g.addGroup(0, vorn.length, 0); g.addGroup(vorn.length, hint.length, 1); } g.computeVertexNormals();
   const n = g.attributes.normal; for (let i = 0; i < ringe.length; i++) { const a = i * (M + 1), b = a + M, x = n.getX(a) + n.getX(b), y = n.getY(a) + n.getY(b), z = n.getZ(a) + n.getZ(b), l = Math.hypot(x, y, z) || 1; for (const q of [a, b]) n.setXYZ(q, x / l, y / l, z / l); }
   const q = new T.Mesh(g, m); q.castShadow = q.receiveShadow = true; return q;
 }
+/** Stoffmasse für fertige Körper nachtragen */
+const masse = (g, b, h) => { const u = g.attributes.uv, n = u.count, w = new Float32Array(n * 2); for (let i = 0; i < n; i++) { w[i * 2] = u.getX(i) * b; w[i * 2 + 1] = u.getY(i) * h; } g.setAttribute('uv1', new T.BufferAttribute(w, 2)); g.setAttribute('uv2', new T.BufferAttribute(w, 2)); g.setAttribute('ao', new T.BufferAttribute(new Float32Array(n).fill(1), 1)); return g; };
 const M = 48, E = 2.35; // Winkel läuft von rechts über vorne (+z) nach links, dann hinten
 const oval = (y, a, b, z = 0) => Array.from({ length: M + 1 }, (_, j) => { const w = j / M * Math.PI * 2, c = Math.cos(w), s = Math.sin(w); return new T.Vector3(Math.sign(c) * Math.pow(Math.abs(c), 2 / E) * a, y, Math.sign(s) * Math.pow(Math.abs(s), 2 / E) * b + z); });
 const reihe = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
@@ -54,9 +60,9 @@ function vorne({ c, d }, art, f) {
 }
 const PASS = { tshirt: { u: .47, w: .012, ar: .36, aw: .011 }, hemd: { u: .455, w: .016, ar: .97, aw: .01 }, pullover: { u: .485, w: .022, ar: .97, aw: .015 }, blazer: { u: .44, w: .034, ar: .97, aw: .021 }, jacke: { u: .5, w: .036, ar: .97, aw: .024 }, mantel: { u: .25, w: .042, ar: .98, aw: .027, weit: .05 }, kleid: { u: .27, w: .01, weit: .11 }, rock: { u: .27, w: .013, weit: .085, o: .635 }, hose: { u: .055, w: .013, saum: .062 }, jeans: { u: .055, w: .01, saum: .054 }, shorts: { u: .3, w: .017, saum: .09 } };
 async function kleid(x, K, lage, unten) {
-  const g = new T.Group(), H = K.H, p = PASS[x.typ], f = hex(x.farbe), st = await stoff(x), z = TYPEN[x.typ].zone; const rau = { roughness: .92, side: T.DoubleSide };
-  const tuch = (rx, ry) => { const m = new T.MeshStandardMaterial({ color: st ? '#fff' : f, ...rau }); if (st) { const t = st.clone(); t.repeat.set(rx / st.kachel[0], ry / st.kachel[1]); t.needsUpdate = true; m.map = t; } return m; };
-  if (z === 'schuhe') { for (const s of [-1, 1]) { const q = schuh(x), e = H / 1.76; q.scale.setScalar(e); q.position.set(K.bein(s)[2][0], 0, .01); g.add(q); } return g; }
+  const g = new T.Group(), H = K.H, p = PASS[x.typ], f = hex(x.farbe), z = TYPEN[x.typ].zone; const rau = { roughness: .92, side: T.DoubleSide };
+  const q = deutung(x), eins = x.foto ? stoffMat({ stoff: q.stoff, farbe: f }) : stoffMat(q), tuch = () => eins;
+  if (z === 'schuhe') { const m = await modell(x, { lage: 'liegt' }), p = m.children[0], e = H / 1.76; m.position.z = .01; if (x.foto) { m.position.x = K.bein(1)[2][0]; g.add(m); return g; } p.children.forEach((c, i) => { c.scale.setScalar(e); c.position.set(K.bein(i ? 1 : -1)[2][0], 0, 0); }); g.add(m); return g; }
   if (z === 'acc') return zubehoer(x, K, tuch, g);
   if (!p) return g;
   const extra = p.w + (z === 'schicht' ? .008 : 0) + (z === 'oben' && unten ? .008 : 0);
@@ -64,9 +70,9 @@ async function kleid(x, K, lage, unten) {
   const rumpf = async (yu, yo, art) => {
     const hu = .515 * H, ys = reihe(yu, yo, 60), mass = ys.map(y => { const [a, b] = K.ring(Math.max(y, .485 * H)), r = K.ring(.735 * H); let A = a + extra, B = b + extra; if (z !== 'unten' && x.typ !== 'kleid' && y < .72 * H) { A = Math.max(A, r[0] * .93 + extra); B = Math.max(B, r[1] * .9 + extra); } if (y < hu && p.weit) { const t = (hu - y) / (hu - yu); A = Math.max(A, K.hu[0] + extra) + p.weit * t; B = Math.max(B, K.hu[1] + extra) + p.weit * .9 * t; } else if (y < hu) { A = Math.max(A, K.hu[0] + extra); B = Math.max(B, K.hu[1] + extra); } return [y, A, B]; });
     const am = Math.max(...mass.filter(m => m[0] > .5 * H).map(m => m[1])), falten = x.typ === 'rock' ? .012 : x.typ === 'kleid' ? .009 : 0, [mv, uv] = await bild(art, yo, yu, am), mh = tuch(1, 1), R = mass.map(([y, a, b]) => { const r = oval(y, a, b); if (falten && y < hu) r.forEach((q, j) => { const s = 1 + Math.sin(j / M * Math.PI * 2 * 12) * falten * 4 * (hu - y) / (hu - yu) * .5; q.x *= s; q.z *= s; }); return r; });
-    if (st) mh.map.repeat.set(2 * am / st.kachel[0], (yo - yu) / st.kachel[1]); g.add(netz(R, [mv, mh], uv, false, true)); return am;
+    g.add(netz(R, [mv, mh], uv, false, true)); return am;
   };
-  if (z === 'oben' || z === 'schicht') { await rumpf(p.u * H, (z === 'schicht' ? .838 : .834) * H, 'mitte'); for (const s of [-1, 1]) { g.add(netz(schlauch(K.arm(s), K.armr, 0, p.ar, (t, r) => r + p.aw * Math.min(1, .55 + t * 2.5) + (x.typ === 'tshirt' ? .006 * t : 0)), tuch(.28, .55 * p.ar))); const k = new T.Mesh(new T.SphereGeometry(K.armr[0] + p.aw * .57, 22, 16), tuch(.3, .15)); k.position.set(...K.arm(s)[0]); k.scale.y = .96; g.add(k); } }
+  if (z === 'oben' || z === 'schicht') { await rumpf(p.u * H, (z === 'schicht' ? .838 : .834) * H, 'mitte'); for (const s of [-1, 1]) { g.add(netz(schlauch(K.arm(s), K.armr, 0, p.ar, (t, r) => r + p.aw * Math.min(1, .55 + t * 2.5) + (x.typ === 'tshirt' ? .006 * t : 0)), tuch(.28, .55 * p.ar))); const k = new T.Mesh(masse(new T.SphereGeometry(K.armr[0] + p.aw * .57, 22, 16), .3, .15), tuch()); k.position.set(...K.arm(s)[0]); k.scale.y = .96; g.add(k); } }
   else if (x.typ === 'kleid') await rumpf(p.u * H, .815 * H, 'zeile'); else if (x.typ === 'rock') await rumpf(p.u * H, p.o * H, 'zeile');
   else { const yb = .64 * H, m = tuch(.5, .3); g.add(netz(reihe(.452 * H, yb, 20).map(y => { const [a, b] = K.ring(Math.max(y, .455 * H)); return oval(y, a + extra, b + extra); }), m)); const e = (0.5 * H - p.u * H) / (.45 * H); for (const s of [-1, 1]) g.add(netz(schlauch(K.bein(s), K.beinr, 0, e, (t, r) => Math.max(r + extra * (t < .1 ? .6 : 1), p.saum * H / 1.76)), tuch(.45, .9 * e)));
     const bund = netz(reihe(yb - .022 * H, yb + .001, 3).map(y => { const [a, b] = K.ring(y); return oval(y, a + extra + .002, b + extra + .002); }), mat(mix(f, '#000000', .16), rau)); g.add(bund); const kn = new T.Mesh(new T.CylinderGeometry(.007, .007, .004, 16), mat('#c9a25d', { metalness: .6, roughness: .4 })); kn.rotation.x = Math.PI / 2; kn.position.set(0, yb - .011 * H, K.ring(yb)[1] + extra + .003); g.add(kn); }
@@ -74,10 +80,21 @@ async function kleid(x, K, lage, unten) {
 }
 async function zubehoer(x, K, tuch, g) {
   const H = K.H, f = hex(x.farbe);
-  if (x.typ === 'muetze') { const m = new T.Mesh(new T.SphereGeometry(1, 32, 18, 0, Math.PI * 2, 0, Math.PI * .5), tuch(.6, .2)); m.scale.set(.053 * H, .078 * H, .063 * H); m.position.set(0, .946 * H, -.002); m.rotation.x = -.16; const r = new T.Mesh(new T.TorusGeometry(1, .16, 12, 40), mat(mix(f, '#000000', .12))); r.scale.set(.052 * H, .062 * H, .1 * H); r.rotation.x = Math.PI / 2 - .16; r.position.set(0, .952 * H, -.002); g.add(m, r); }
-  else if (x.typ === 'schal') { const t = tuch(.5, .1); for (const [y, r] of [[.852, .056], [.868, .05]]) { const q = new T.Mesh(new T.TorusGeometry(r * H, .017 * H, 14, 40), t); q.rotation.x = Math.PI / 2 - .12; q.scale.z = 1.25; q.position.y = y * H; g.add(q); } const z = K.br[1] + .058; for (const [s, l] of [[-1, .25], [1, .19]]) { const q = new T.Mesh(new T.BoxGeometry(.05 * H, l * H, .014, 1, 8), t); q.position.set(s * .03 * H, (.845 - l / 2) * H, z); q.rotation.x = -.05; q.rotation.z = s * -.04; g.add(q); } }
-  else if (x.typ === 'guertel') { const y = .632 * H, [a, b] = K.ring(y); g.add(netz(reihe(y - .017, y + .017, 2).map(v => oval(v, a + .034, b + .034)), mat(f, { side: T.DoubleSide, roughness: .5 }))); const s = new T.Mesh(new T.TorusGeometry(.021, .004, 8, 4), mat('#c9a25d', { metalness: .7, roughness: .3 })); s.rotation.z = Math.PI / 4; s.position.set(0, y, b + .037); g.add(s); }
-  else { const { c } = await raster(x), h = K.arm(1)[2], q = karte(c, .4, .05); q.position.set(h[0] + .03, h[1] - .046 * H - .13, h[2] + .02); q.rotation.y = 1.0; g.add(q); }
+  if (x.typ === 'waesche') return g; // Wäsche liegt unter den Kleidern
+  if (!x.foto && ['muetze', 'brille', 'schmuck', 'krawatte', 'tasche'].includes(x.typ)) {
+    const m = await modell(x, { lage: 'liegt', buegel: false }), v = deutung(x).V.zubehoer, h = K.arm(1)[2], e = H / 1.76; g.add(m); m.traverse(o => { if (o.name === 'buegel') o.visible = false; });
+    if (x.typ === 'muetze') { m.scale.setScalar(1.06 * e); m.position.set(0, (v === 'baske' ? .972 : .952) * H, -.004); m.rotation.x = -.1; if (v === 'baske') m.scale.multiplyScalar(.86); }
+    else if (x.typ === 'brille') { m.scale.setScalar(1.12 * e); m.position.set(0, .938 * H - .034, .0655 * H); }
+    else if (v === 'uhr') { const [a] = glied(K.arm(1), K.armr, .93); m.rotation.set(0, 1.25, Math.PI / 2); m.scale.setScalar(.92 * e); m.position.set(a.x + .03, a.y, a.z); }
+    else if (v === 'kette') { m.scale.setScalar(1.15 * e); m.position.set(0, .852 * H - .23, K.br[1] * .92 + .02); m.rotation.x = -.16; }
+    else if (x.typ === 'krawatte') { const fl = deutung(x).V.s.fliege; m.scale.setScalar(fl ? 1 : .74); m.position.set(0, (fl ? .826 : .868) * H, K.br[1] + .03); m.rotation.x = fl ? 0 : -.04; }
+    else { const u = m.userData, k = new T.Box3().setFromObject(m), q = k.getSize(new T.Vector3()), s = Math.min(1, .62 / q.y); m.scale.setScalar(s); m.rotation.y = 1.35; m.position.set(h[0] + .05, h[1] - .045 * H - q.y * s * .96, h[2] + .015); }
+    return g;
+  }
+  if (x.typ === 'muetze') { const m = new T.Mesh(new T.SphereGeometry(1, 32, 18, 0, Math.PI * 2, 0, Math.PI * .5), mat(f)); m.scale.set(.053 * H, .078 * H, .063 * H); m.position.set(0, .946 * H, -.002); m.rotation.x = -.16; g.add(m); }
+  else if (x.typ === 'schal') { const t = tuch(.5, .1); for (const [y, r] of [[.852, .056], [.868, .05]]) { const q = new T.Mesh(masse(new T.TorusGeometry(r * H, .017 * H, 14, 40), .6, .18), t); q.rotation.x = Math.PI / 2 - .12; q.scale.z = 1.25; q.position.y = y * H; g.add(q); } const z = K.br[1] + .058; for (const [s, l] of [[-1, .25], [1, .19]]) { const q = new T.Mesh(masse(new T.BoxGeometry(.05 * H, l * H, .014, 1, 8), .09, l * H), t); q.position.set(s * .03 * H, (.845 - l / 2) * H, z); q.rotation.x = -.05; q.rotation.z = s * -.04; g.add(q); } }
+  else if (x.typ === 'guertel') { const y = .632 * H, [a, b] = K.ring(y); g.add(netz(reihe(y - .017, y + .017, 2).map(v => oval(v, a + .034, b + .034)), tuch())); const s = new T.Mesh(new T.TorusGeometry(.021, .004, 8, 4), mat('#c9a25d', { metalness: .7, roughness: .3 })); s.rotation.z = Math.PI / 4; s.position.set(0, y, b + .037); g.add(s); }
+  else { const h = K.arm(1)[2], q = await modell(x, { lage: 'liegt' }); q.scale.setScalar(.9); q.position.set(h[0] + .03, h[1] - .046 * H - .33, h[2] + .02); q.rotation.y = 1.0; g.add(q); }
   g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g;
 }
 export function avatar3d(el) {

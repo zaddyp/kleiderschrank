@@ -117,6 +117,6 @@ export function rockbau(o) {
 import { LISTE } from './sammlung.js';
 export const VORLAGEN = LISTE({ top, bein, rockbau, recht, bogen });
 export const KATEGORIEN = {}; for (const [id, v] of Object.entries(VORLAGEN)) (KATEGORIEN[v.kat] ||= []).push(id);
-export const STANDARD = { tshirt: 'tshirt', hemd: 'hemd', pullover: 'pullover', blazer: 'blazer', jacke: 'jeansjacke', mantel: 'mantel', hose: 'chino', jeans: 'jeans', shorts: 'shorts', rock: 'faltenrock', kleid: 'kleid', sneaker: 'sneaker', boots: 'chelsea', halbschuh: 'derby', sandale: 'sandale', tasche: 'handtasche', schal: 'schal', muetze: 'muetze', guertel: 'guertel', krawatte: 'krawatte', brille: 'sonnenbrille', schmuck: 'uhr' };
+export const STANDARD = { tshirt: 'tshirt', hemd: 'hemd', pullover: 'pullover', blazer: 'blazer', jacke: 'jeansjacke', mantel: 'mantel', hose: 'chino', jeans: 'jeans', shorts: 'shorts', rock: 'faltenrock', kleid: 'kleid', sneaker: 'sneaker', boots: 'chelsea', halbschuh: 'derby', sandale: 'sandale', tasche: 'handtasche', schal: 'schal', muetze: 'muetze', guertel: 'guertel', krawatte: 'krawatte', brille: 'sonnenbrille', schmuck: 'uhr', waesche: 'socken' };
 /** Id der Vorlage zu einem Stück, passt immer zum Typ */
 export const vorlageVon = x => { const v = Object.hasOwn(VORLAGEN, x.vorlage || '') ? x.vorlage : null; return v && VORLAGEN[v].typ === x.typ ? v : STANDARD[x.typ] || 'tshirt'; };

@@ -11,7 +11,7 @@ const F = {
   sneaker: 'M22 88Q34 96 52 82L70 78L112 112Q124 122 158 126Q184 132 182 156L18 158Q12 120 22 88Z', boots: 'M40 44H98L100 112Q118 126 152 130Q182 136 180 164H40Q34 100 40 44Z',
   tasche: 'M34 92H166L176 204Q100 214 24 204Z', schal: 'M62 22Q100 6 138 22L146 58Q132 72 118 74L128 216H92L90 82Q70 74 54 58Z', muetze: 'M38 150Q34 56 100 52Q166 56 162 150Z', guertel: 'M14 108H186V134H14Z',
 };
-const FORM = { pullover: 'lang', jeans: 'hose' };
+const FORM = { pullover: 'lang', jeans: 'hose', halbschuh: 'sneaker', sandale: 'sneaker', krawatte: 'schal', brille: 'guertel', schmuck: 'guertel', waesche: 'shorts' };
 export const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
 export const hex = f => /^#[0-9a-f]{6}$/i.test(f || '') ? f : '#999999';
 const hell = f => [1, 3, 5].reduce((s, i, n) => s + parseInt(f.slice(i, i + 2), 16) * [.3, .59, .11][n], 0) / 255;

@@ -49,28 +49,28 @@ const faden = (() => { let a; return () => { if (a) return a; const s = []; for 
 
 /** Netz einer Vorlage in gewünschter Feinheit, mit Relief */
 const fertige = new Map();
-async function netzVon(id, x, fein) {
-  const eigen = x.scan?.kontur?.length > 8 && (await import('./eigenschnitt.js')), k = (eigen ? 'x' + x.id + x.scan.kontur.length + (x.scan.b || '') : id) + '|' + fein; if (fertige.has(k)) return fertige.get(k);
+async function netzVon(id, x, fein, foto) {
+  const eigen = foto && x.scan?.kontur?.length > 8 && (await import('./eigenschnitt.js')), k = (eigen ? eigen.kennung(x) + id : id) + '|' + fein; if (fertige.has(k)) return fertige.get(k);
   const p = (async () => {
-    let B = schnittVon(id), M; if (eigen) { const e = await eigen.netz(x, B, id); if (e) { B = e.B; M = e.M; } } if (!M) { if (!roh.has(id)) roh.set(id, hol(id)); M = await roh.get(id); }
+    let B = schnittVon(id), M; if (eigen) { const e = await eigen.netz(x, B, foto.image, rahmen(B.schnitt)[2]); if (e) { B = e.B; M = e.M; } } if (!M) { if (!roh.has(id)) roh.set(id, hol(id)); M = await roh.get(id); }
     for (let i = 0; i < fein; i++) M = verfeinern(M); fertig(M);
     if (B.relief && fein) { const X = M.X.slice(), ao = M.ao.slice(), sa = B.schatten || 0; for (let i = 0; i < M.n; i++) { const d = B.relief(M.xy[i * 2], M.xy[i * 2 + 1], M.seite[i]); for (let c = 0; c < 3; c++) X[i * 3 + c] += M.N[i * 3 + c] * d; if (sa) ao[i] = Math.max(.25, Math.min(1, ao[i] * (.86 + d * sa))); } M = fertig({ ...M, X, ao }); }
-    const box = rahmen(B.schnitt), S = schlaufen(M).sort((a, b) => b.y - a.y), hals = S.filter(q => Math.abs(q.x) < .03)[0]; return { M, B, box, f: finder(M), ring: hals && B.schnitt.art === 'oberteil' ? halsRing(M, hals.l) : null };
+    const box = B.schnitt.foto || rahmen(B.schnitt), S = schlaufen(M).sort((a, b) => b.y - a.y), hals = S.filter(q => Math.abs(q.x) < .03)[0]; return { M, B, box, f: finder(M), ring: hals && B.schnitt.art === 'oberteil' ? halsRing(M, hals.l) : null };
   })(); fertige.set(k, p); if (fertige.size > 90) fertige.delete(fertige.keys().next().value); return p;
 }
 
 /** Das Modell. Ursprung: hängend die Stangenachse, sonst Mitte unten. Vorne ist +z */
 export async function modell(x, { lage = 'haengt', fein = 1, ppm = 700, buegel = true } = {}) {
-  const q = deutung(x), { V, id } = q, g = new T.Group(); let foto = null, rueck = null; if (x.foto) { foto = bildTex(await bildVon(x.foto)); rueck = x.rueck ? bildTex(await bildVon(x.rueck)) : null; }
+  const q = deutung(x), { V, id } = q, g = new T.Group(); let foto = null, rueck = null; if (x.foto) { foto = bildTex(await rand(x.foto)); rueck = x.rueck ? bildTex(await rand(x.rueck)) : null; }
   if (V.zubehoer) { g.add(await zubehoer(V, { ...q, foto, lage, fein })); return schatten(g); }
   if (lage === 'liegt') { g.add(stapel(V, { ...q, foto })); return schatten(g); }
-  const { M, B, box, f, ring } = await netzVon(id, x, fein), nk = id + ppm + (x.scan ? x.id : ''); if (!foto && !nahtTex.has(nk)) nahtTex.set(nk, nahtBild(B, box, ppm)); const naht = foto ? null : nahtTex.get(nk);
+  const { M, B, box, f, ring } = await netzVon(id, x, fein, foto), nk = id + ppm; if (!foto && !nahtTex.has(nk)) { nahtTex.set(nk, nahtBild(B, box, ppm)); if (nahtTex.size > 60) { const [a, t] = nahtTex.entries().next().value; nahtTex.delete(a); t.dispose(); } } const naht = foto ? null : nahtTex.get(nk);
   const dn = /denim/.test(q.stoff), fad = B.faden || V.faden || (dn ? '#c98a3f' : mix(q.farbe, hell(q.farbe) < .3 ? '#ffffff' : '#000000', .22)), ganz = { stoff: q.stoff, farbe: q.farbe, farbe2: q.farbe2, muster: q.muster, naht, box, faden: fad }, dick = (STOFFE[q.stoff].dicke || .006) * .42;
   huelle(M, box, dick).forEach((h, s) => { const m = new T.Mesh(h, stoffMat({ ...ganz, seite: s, foto: s && rueck ? rueck : s ? null : foto })); m.name = s ? 'hinten' : 'vorn'; g.add(m); });
   // Aufgesetzte Teile nur ohne Foto: Auf dem Foto sind Kragen und Taschen schon drauf
   const mats = new Map(), mat = (o = {}) => { const t = o.ton, fb = !t || t === 'haupt' ? q.farbe : t === 'dunkel' ? mix(q.farbe, '#000000', .18) : t === 'hell' ? mix(q.farbe, '#ffffff', .2) : t === 'kontrast' ? q.farbe2 : t, st = o.stoff || q.stoff, mu = t && t !== 'haupt' || o.uni || STOFFE[st].art !== STOFFE[q.stoff].art ? 'uni' : q.muster, k = [fb, st, mu, o.seite || 0, !!o.naht].join(); if (!mats.has(k)) mats.set(k, stoffMat({ stoff: st, farbe: fb, farbe2: q.farbe2, muster: mu, naht: o.naht === false ? null : naht, box, seite: o.seite || 0, faden: fad, knit: .45 })); return mats.get(k); }, dazu = (h, m, n) => { const o = new T.Mesh(h, m); if (n) o.name = n; g.add(o); return o; };
   if (!foto) {
-    for (const t of B.teile || []) dazu(flaeche(f, t), t.metall ? metall(t.metall) : mat({ ...t, naht: t.naht ?? true }));
+    for (const t of B.teile || []) dazu(flaeche(f, t), t.metall ? metall(t.metall) : mat({ ...t, naht: t.naht ?? true }), t.seite ? 'hinten' : '');
     const kl = new Map(), leg = (k, h, m, mm) => { let e = kl.get(k); if (!e) kl.set(k, e = { l: [], mm }); e.l.push([h, m]); };
     for (const k of B.knoepfe || []) { const p = f(k.seite || 0, ...k.p); if (!p) continue; const r = (k.r || .0056) / .0056, m = auf(p, k.w || .3, k.h ?? .0026).multiply(new T.Matrix4().makeScale(r, r, r)); if (k.metall) leg('m' + k.metall, niete(), m, () => metall(k.metall, .34)); else { const fb = k.farbe === 'dunkel' ? mix(q.farbe, '#0c0a0a', .6) : k.farbe || (hell(q.farbe) > .3 && hell(q.farbe) < .8 ? '#f1ece2' : hell(q.farbe) <= .3 ? mix(q.farbe, '#000000', .45) : '#f3efe6'); leg('k' + fb, kopf(), m, () => plastik(fb, .3)); leg('f' + fb, faden(), m, () => new T.MeshStandardMaterial({ color: mix(fb, '#3a3030', .45), roughness: .9 })); } }
     for (const z of B.zips || []) reissverschluss(z, f, leg, dazu, mat, mix(q.farbe, '#000000', .3));
@@ -78,9 +78,11 @@ export async function modell(x, { lage = 'haengt', fein = 1, ppm = 700, buegel =
     for (const k of B.kordeln || []) dazu(schnur(k, f, ring), k.farbe === 'haupt' ? mat({ naht: false, uni: 1 }) : new T.MeshStandardMaterial({ color: k.farbe || mix(q.farbe, '#ffffff', .3), roughness: .9 }));
     for (const { l, mm } of kl.values()) dazu(zusammen(l), mm());
   }
-  const oben = B.schnitt.art === 'oberteil' ? .078 : .098; if (buegel) g.add(B.schnitt.art === 'oberteil' ? buegelHolz(B.schnitt, V.typ) : buegelKlemmen(B.schnitt)); g.children.forEach(c => { c.position.y -= oben; }); g.userData = { b: box[2], h: box[3], oben }; return schatten(g);
+  const oben = B.schnitt.art === 'oberteil' ? .078 : .098; if (buegel) g.add(B.schnitt.art === 'oberteil' ? buegelHolz(B.schnitt, V.typ) : buegelKlemmen(B.schnitt)); g.children.forEach(c => { c.position.y -= oben; }); { const q = rahmen(B.schnitt); g.userData = { b: q[2], h: q[3], oben }; } return schatten(g);
 }
 const schatten = g => { g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return g; };
+/** Foto auf höchstens 1200 Punkte bringen und die Farbe über den Rand hinausziehen, damit an der Naht nichts durchscheint */
+async function rand(f) { const i = await bildVon(f), s = Math.min(1, 1200 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.max(2, i.width * s | 0); c.height = Math.max(2, i.height * s | 0); const g = c.getContext('2d'); for (const r of [9, 5, 2, 0]) for (const [x, y] of r ? [[-r, 0], [r, 0], [0, -r], [0, r]] : [[0, 0]]) g.drawImage(i, x, y, c.width, c.height); return c; }
 async function bildVon(f) { if (f instanceof HTMLCanvasElement || f instanceof HTMLImageElement || f instanceof ImageBitmap) return f; const u = f instanceof Blob ? URL.createObjectURL(f) : f, i = new Image(); await new Promise((ok, no) => { i.onload = ok; i.onerror = no; i.src = u; }); if (f instanceof Blob) URL.revokeObjectURL(u); return i; }
 
 /* Kragen und Ausschnitte */
