@@ -1,6 +1,6 @@
 // Neutrale Figur aus Körpermassen, Kleider als Hüllen darüber. Komplett selbst gerechnet, kein fremdes Körpermodell.
 import { T, raster, mat, entsorgen, buehne, textur } from './szene.js';
-import { modell, deutung } from './modell.js';
+import { modell, deutung } from './modell.js'; import { istWeste, mitArm, platz } from './vorlagen.js';
 import { stoffMat } from './material.js';
 import { hex, mix } from './formen.js';
 import { TYPEN } from './daten.js';
@@ -54,13 +54,15 @@ function vorne({ c, d }, art, f) {
   const o = document.createElement('canvas'); o.width = 512; o.height = 512; const g = o.getContext('2d'); g.fillStyle = f; 
   if (art === 'zeile') { let l = [w * .25, w * .75]; for (let i = 0; i < 512; i++) { const y = y0 + (y1 - y0) * i / 511 | 0, r = lauf(y); if (r) l = r; g.fillRect(0, i, 512, 1); g.drawImage(c, l[0] + 1, y, Math.max(1, l[1] - l[0] - 2), 1, 0, i, 512, 1); } return o; }
   const br = []; for (let y = y0 + (y1 - y0) * .55 | 0; y < y0 + (y1 - y0) * .88; y += 3) { let a = -1, b = -1, m = w >> 1; for (let k = 0; k < w * .1 && a < 0; k++) for (const x of [m - k, m + k]) if (voll(x, y)) { a = b = x; break; } if (a < 0) continue; while (a > 0 && voll(a - 1, y)) a--; while (b < w - 1 && voll(b + 1, y)) b++; if (a < m && b < m) b = w - a; if (a > m) a = w - b; br.push([a, b]); }
-  const med = i => br.map(r => r[i]).sort((a, b) => a - b)[br.length >> 1], a = br.length ? med(0) : w * .25, b = br.length ? med(1) : w * .75; g.drawImage(c, a + 1, y0, b - a - 2, y1 - y0, 0, 0, 512, 512);
+  const med = i => br.map(r => r[i]).sort((a, b) => a - b)[br.length >> 1], l0 = br.length ? med(0) : w * .25, r0 = br.length ? med(1) : w * .75, halb = Math.min(w / 2 - l0, r0 - w / 2) > w * .15 ? Math.min(w / 2 - l0, r0 - w / 2) : (r0 - l0) / 2, mi = halb === (r0 - l0) / 2 ? (l0 + r0) / 2 : w / 2, a = mi - halb, b = mi + halb; g.drawImage(c, a + 1, y0, b - a - 2, y1 - y0, 0, 0, 512, 512);
   // seitlich ausserhalb des Halsausschnitts auffüllen
-  const im = g.getImageData(0, 0, 512, 512), q = im.data, [r, gg, bb] = [1, 3, 5].map(i => parseInt(f.slice(i, i + 2), 16)); for (let y = 0; y < 512; y++) for (const [s, e, t] of [[0, 256, 1], [511, 255, -1]]) for (let x = s; x !== e; x += t) { const k = (y * 512 + x) * 4; if (q[k + 3] > 200) break; q[k] = r; q[k + 1] = gg; q[k + 2] = bb; q[k + 3] = 255; if (y < 120 && Math.abs(x - 256) < 110) break; } g.putImageData(im, 0, 0); return o;
+  const im = g.getImageData(0, 0, 512, 512), q = im.data, [r, gg, bb] = [1, 3, 5].map(i => parseInt(f.slice(i, i + 2), 16)); for (let y = 0; y < 512; y++) for (const [s, e, t] of [[0, 256, 1], [511, 255, -1]]) for (let x = s; x !== e; x += t) { const k = (y * 512 + x) * 4; if (q[k + 3] > 200) break; q[k] = r; q[k + 1] = gg; q[k + 2] = bb; q[k + 3] = 255; if (y < 120 && Math.abs(x - 256) < 110) break; }
+  // Der hintere Kragen läge sonst vor dem Hals
+  for (let x = 156; x < 356; x++) { let y = 0; while (y < 90 && q[(y * 512 + x) * 4 + 3] < 120) y++; const an = y; while (y < 110 && q[(y * 512 + x) * 4 + 3] >= 120) y++; let e = y; while (e < y + 8 && q[(e * 512 + x) * 4 + 3] < 120) e++; if (y < 110 && e === y + 8) for (let k = an; k < y; k++) q[(k * 512 + x) * 4 + 3] = 0; } g.putImageData(im, 0, 0); return o;
 }
 const PASS = { tshirt: { u: .47, w: .012, ar: .36, aw: .011 }, hemd: { u: .455, w: .016, ar: .97, aw: .01 }, pullover: { u: .485, w: .022, ar: .97, aw: .015 }, blazer: { u: .44, w: .034, ar: .97, aw: .021 }, jacke: { u: .5, w: .036, ar: .97, aw: .024 }, mantel: { u: .25, w: .042, ar: .98, aw: .027, weit: .05 }, kleid: { u: .27, w: .01, weit: .11 }, rock: { u: .27, w: .013, weit: .085, o: .635 }, hose: { u: .055, w: .013, saum: .062 }, jeans: { u: .055, w: .01, saum: .054 }, shorts: { u: .3, w: .017, saum: .09 } };
 async function kleid(x, K, lage, unten) {
-  const g = new T.Group(), H = K.H, p = PASS[x.typ], f = hex(x.farbe), z = TYPEN[x.typ].zone; const rau = { roughness: .92, side: T.DoubleSide };
+  const g = new T.Group(), H = K.H, weste = istWeste(x), p = weste ? { ...PASS.blazer, w: .021, u: .47 } : PASS[x.typ], f = hex(x.farbe), z = TYPEN[x.typ].zone; const rau = { roughness: .92, side: T.DoubleSide };
   const q = deutung(x), eins = x.foto ? stoffMat({ stoff: q.stoff, farbe: f }) : stoffMat(q), tuch = () => eins;
   if (z === 'schuhe') { const m = await modell(x, { lage: 'liegt' }), p = m.children[0], e = H / 1.76; m.position.z = .01; if (x.foto) { m.position.x = K.bein(1)[2][0]; g.add(m); return g; } p.children.forEach((c, i) => { c.scale.setScalar(e); c.position.set(K.bein(i ? 1 : -1)[2][0], 0, 0); }); g.add(m); return g; }
   if (z === 'acc') return zubehoer(x, K, tuch, g);
@@ -72,22 +74,27 @@ async function kleid(x, K, lage, unten) {
     const am = Math.max(...mass.filter(m => m[0] > .5 * H).map(m => m[1])), falten = x.typ === 'rock' ? .012 : x.typ === 'kleid' ? .009 : 0, [mv, uv] = await bild(art, yo, yu, am), mh = tuch(1, 1), R = mass.map(([y, a, b]) => { const r = oval(y, a, b); if (falten && y < hu) r.forEach((q, j) => { const s = 1 + Math.sin(j / M * Math.PI * 2 * 12) * falten * 4 * (hu - y) / (hu - yu) * .5; q.x *= s; q.z *= s; }); return r; });
     g.add(netz(R, [mv, mh], uv, false, true)); return am;
   };
-  if (z === 'oben' || z === 'schicht') { await rumpf(p.u * H, (z === 'schicht' ? .838 : .834) * H, 'mitte'); for (const s of [-1, 1]) { g.add(netz(schlauch(K.arm(s), K.armr, 0, p.ar, (t, r) => r + p.aw * Math.min(1, .55 + t * 2.5) + (x.typ === 'tshirt' ? .006 * t : 0)), tuch(.28, .55 * p.ar))); const k = new T.Mesh(masse(new T.SphereGeometry(K.armr[0] + p.aw * .57, 22, 16), .3, .15), tuch()); k.position.set(...K.arm(s)[0]); k.scale.y = .96; g.add(k); } }
+  if (z === 'oben' || z === 'schicht') { await rumpf(p.u * H, (z === 'schicht' ? .838 : .834) * H, 'mitte'); if (x.foto || mitArm(x)) for (const s of [-1, 1]) { g.add(netz(schlauch(K.arm(s), K.armr, 0, p.ar, (t, r) => r + p.aw * Math.min(1, .55 + t * 2.5) + (x.typ === 'tshirt' ? .006 * t : 0)), tuch(.28, .55 * p.ar))); const k = new T.Mesh(masse(new T.SphereGeometry(K.armr[0] + p.aw * .57, 22, 16), .3, .15), tuch()); k.position.set(...K.arm(s)[0]); k.scale.y = .96; g.add(k); } }
   else if (x.typ === 'kleid') await rumpf(p.u * H, .815 * H, 'zeile'); else if (x.typ === 'rock') await rumpf(p.u * H, p.o * H, 'zeile');
   else { const yb = .64 * H, m = tuch(.5, .3); g.add(netz(reihe(.452 * H, yb, 20).map(y => { const [a, b] = K.ring(Math.max(y, .455 * H)); return oval(y, a + extra, b + extra); }), m)); const e = (0.5 * H - p.u * H) / (.45 * H); for (const s of [-1, 1]) g.add(netz(schlauch(K.bein(s), K.beinr, 0, e, (t, r) => Math.max(r + extra * (t < .1 ? .6 : 1), p.saum * H / 1.76)), tuch(.45, .9 * e)));
     const bund = netz(reihe(yb - .022 * H, yb + .001, 3).map(y => { const [a, b] = K.ring(y); return oval(y, a + extra + .002, b + extra + .002); }), mat(mix(f, '#000000', .16), rau)); g.add(bund); const kn = new T.Mesh(new T.CylinderGeometry(.007, .007, .004, 16), mat('#c9a25d', { metalness: .6, roughness: .4 })); kn.rotation.x = Math.PI / 2; kn.position.set(0, yb - .011 * H, K.ring(yb)[1] + extra + .003); g.add(kn); }
   return g;
 }
+/** Tiefe der Brust auf Höhe y */
+const vorn = (K, y) => Math.max(K.ring(y)[1], y < .72 * K.H ? K.ring(.735 * K.H)[1] * .9 : 0);
 async function zubehoer(x, K, tuch, g) {
   const H = K.H, f = hex(x.farbe);
   if (x.typ === 'waesche') return g; // Wäsche liegt unter den Kleidern
+  const art = x.foto ? '' : platz(x, 'acc'); if (art === 'mknopf') return g; // zu klein für die Figur
+  if (['tuch', 'klammer'].includes(art) || !x.foto && deutung(x).V.zubehoer === 'hosentraeger') { const m = await modell(x, { lage: 'liegt' }); g.add(m); if (art === 'tuch') { m.scale.set(.62, .4, .62); m.position.set(.052 * H, .722 * H, K.br[1] + .036); } else if (art === 'klammer') m.position.set(0, .7 * H, vorn(K, .7 * H) + .0305); else { m.scale.set(1, .23 * H / .73, (K.br[1] + .03) / .034); m.position.y = .612 * H; } return g; }
   if (!x.foto && ['muetze', 'brille', 'schmuck', 'krawatte', 'tasche'].includes(x.typ)) {
     const m = await modell(x, { lage: 'liegt', buegel: false }), v = deutung(x).V.zubehoer, h = K.arm(1)[2], e = H / 1.76; g.add(m); m.traverse(o => { if (o.name === 'buegel') o.visible = false; });
     if (x.typ === 'muetze') { m.scale.setScalar(1.06 * e); m.position.set(0, (v === 'baske' ? .972 : .952) * H, -.004); m.rotation.x = -.1; if (v === 'baske') m.scale.multiplyScalar(.86); }
     else if (x.typ === 'brille') { m.scale.setScalar(1.12 * e); m.position.set(0, .938 * H - .034, .0655 * H); }
     else if (v === 'uhr') { const [a] = glied(K.arm(1), K.armr, .93); m.rotation.set(0, 1.25, Math.PI / 2); m.scale.setScalar(.92 * e); m.position.set(a.x + .03, a.y, a.z); }
     else if (v === 'kette') { m.scale.setScalar(1.15 * e); m.position.set(0, .852 * H - .23, K.br[1] * .92 + .02); m.rotation.x = -.16; }
-    else if (x.typ === 'krawatte') { const fl = deutung(x).V.s.fliege; m.scale.setScalar(fl ? 1 : .74); m.position.set(0, (fl ? .826 : .868) * H, K.br[1] + .03); m.rotation.x = fl ? 0 : -.04; }
+    else if (x.typ === 'krawatte') { if (deutung(x).V.s.fliege) m.position.set(0, .8 * H, K.br[1] + .03); else { // Krawatte folgt der Brust zwischen Hemd und Jacke
+      g.remove(m); const o = deutung(x).V.s, L = .29 * H, k = new T.PlaneGeometry(1, 1, 6, 48), p = k.attributes.position; for (let i = 0; i < p.count; i++) { const t = .5 - p.getY(i), u = p.getX(i) * 2, b = (.013 + .025 * t) * (o.br || 1), y = .812 * H - L * t - (o.gerade ? 0 : .034 * (1 - Math.abs(u)) * Math.max(0, t * 9 - 8)); p.setXYZ(i, u * b, y, vorn(K, y) + .0268 + .0012 * (1 - u * u)); } k.computeVertexNormals(); g.add(new T.Mesh(masse(k, .08, L), tuch())); const kn = new T.Mesh(masse(new T.CylinderGeometry(.0185, .0125, .034, 24), .1, .034), tuch()); kn.scale.z = .5; kn.position.set(0, .812 * H, vorn(K, .812 * H) + .03); g.add(kn); } }
     else { const u = m.userData, k = new T.Box3().setFromObject(m), q = k.getSize(new T.Vector3()), s = Math.min(1, .62 / q.y); m.scale.setScalar(s); m.rotation.y = 1.35; m.position.set(h[0] + .05, h[1] - .045 * H - q.y * s * .96, h[2] + .015); }
     return g;
   }
@@ -101,7 +108,7 @@ export function avatar3d(el) {
   let H = 1.76; const B = buehne(el, { ziel: () => [0, H * .485, 0], ab: a => { const f = Math.tan(16 * Math.PI / 180), d = Math.max(H * 1.25 / 2 / f, .56 / f / a); return [-.42 * d * .5, H * .58, d]; }, min: 1, max: 7, nah: .7, fern: 1.65 }); if (!B) return null; let lauf = 0; Object.assign(B.l.shadow.camera, { left: -1.2, right: 1.2, top: 2.2, bottom: -1.2 }); B.l.shadow.camera.updateProjectionMatrix();
   async function bau(k, teile) {
     const ich = ++lauf, K = koerper(k), neu = new T.Group(), F = figur(k, K); neu.add(F); const zonen = teile.map(x => TYPEN[x.typ].zone), beine = zonen.includes('unten'), i = ['unten', 'ganz', 'oben', 'schicht', 'schuhe', 'acc'];
-    for (const x of [...teile].sort((a, b) => i.indexOf(TYPEN[a.typ].zone) - i.indexOf(TYPEN[b.typ].zone))) neu.add(await kleid(x, K, 0, beine)); if (ich !== lauf) { entsorgen(neu); return; }
+    for (const x of [...teile].sort((a, b) => i.indexOf(TYPEN[a.typ].zone) - i.indexOf(TYPEN[b.typ].zone) || istWeste(b) - istWeste(a))) neu.add(await kleid(x, K, 0, beine)); if (ich !== lauf) { entsorgen(neu); return; }
     F.traverse(o => { if (o.name === 'fuss' && zonen.includes('schuhe') || o.name === 'haar' && teile.some(x => x.typ === 'muetze')) o.visible = false; });
     const p = new T.Mesh(new T.CylinderGeometry(.42, .44, .035, 64), mat('#f0dcd8', { roughness: .8 })); p.position.y = -.018; p.receiveShadow = true; neu.add(p); const b = new T.Mesh(new T.PlaneGeometry(200, 200), new T.ShadowMaterial({ opacity: .18 })); b.rotation.x = -Math.PI / 2; b.position.y = -.036; b.receiveShadow = true; neu.add(b);
     const neuH = K.H !== H || !B.g.children.length; H = K.H; entsorgen(B.g); B.g.add(neu); if (neuH) B.blick(); B.zeichne();

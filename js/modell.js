@@ -15,7 +15,7 @@ export function deutung(x) { const id = vorlageVon(x), V = VORLAGEN[id], f = hex
 
 /* Netze laden oder rechnen */
 const roh = new Map();
-async function hol(id) { try { const r = await fetch(new URL(`../vorlagen/${id}.bin`, import.meta.url)); if (!r.ok) throw 0; return lies(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); } catch (_) { return rechne(schnittVon(id).schnitt); } }
+async function hol(id) { try { const r = await fetch(new URL(`../vorlagen/${VORLAGEN[id].netz || id}.bin`, import.meta.url)); if (!r.ok) throw 0; return lies(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); } catch (_) { return rechne(schnittVon(id).schnitt); } }
 const bau = new Map(); export function schnittVon(id) { if (!bau.has(id)) { const V = VORLAGEN[id]; bau.set(id, V.bau(V.p || {})); } return bau.get(id); }
 
 /* Nahtbild: R Höhe, G Faden, B Waschung */
@@ -60,7 +60,10 @@ async function netzVon(id, x, fein, foto) {
 }
 
 /** Das Modell. Ursprung: hängend die Stangenachse, sonst Mitte unten. Vorne ist +z */
+/** Ganzer Anzug am Bügel: Sakko vorne, Weste darin, Hose oder Rock dahinter */
+async function garnitur(x, o) { const g = new T.Group(); for (const t of x.teile) { const m = await modell(t, { ...o, buegel: o.buegel !== false && t.typ === 'blazer' && !/weste|gilet/.test(t.vorlage) }), unten = ['hose', 'rock'].includes(t.typ), weste = /weste|gilet/.test(t.vorlage); if (unten) m.position.set(0, -.36, -.012); if (weste) { m.scale.set(.96, 1, .74); m.position.z = -.002; } g.add(m); } g.userData = { b: .6, h: 1.4, oben: .078 }; return g; }
 export async function modell(x, { lage = 'haengt', fein = 1, ppm = 700, buegel = true } = {}) {
+  if (x.teile) return garnitur(x, { lage, fein, ppm, buegel });
   const q = deutung(x), { V, id } = q, g = new T.Group(); let foto = null, rueck = null; if (x.foto) { foto = bildTex(await rand(x.foto)); rueck = x.rueck ? bildTex(await rand(x.rueck)) : null; }
   if (V.zubehoer) { g.add(await zubehoer(V, { ...q, foto, lage, fein })); return schatten(g); }
   if (lage === 'liegt') { g.add(stapel(V, { ...q, foto })); return schatten(g); }
@@ -93,8 +96,8 @@ const KRAGEN = {
   // Bündchen: gerippter Streifen, der dem Ausschnitt folgt
   buendchen: (k, R, dazu, mat, { f }) => { const b = k.b || .018, st = k.stoff || 'rippstrick', zug = R.map(r => { const v = vorn(r), o = -(.35 + .55 * (1 - v)) * 1, u = .55 + .4 * v; const l = Math.hypot(o, u); return [o / l, u / l]; }); dazu(ringFlaeche(R, r => { const [o, u] = zug[Math.round(r.s * (R.length - 1))], n = [u, -o], P = [[-.004, .001], [-.002, .0042], [b * .3, .0046], [b * .75, .0042], [b, .0026], [b * 1.02, 0], [b * .8, -.0014], [-.002, -.001]]; return P.map(([l, h]) => [o * l + n[0] * h, u * l + n[1] * h]); }, { zu: true, ao: t => t > .75 ? .55 : t < .1 ? .7 : 1 }), mat({ stoff: st, ton: k.ton, naht: false, uni: 1 }), 'kragen'); },
   // Hemdkragen mit Steg und Spitzen
-  hemd: (k, R, dazu, mat) => { const st = k.steg ?? .03, fall = k.fall || .044, sp = k.spitze ?? .03, offen = k.offen ?? .012, n = R.length - 1, L = R.L, A = R.filter(r => r.l > offen && r.l < L - offen); if (st) dazu(ringFlaeche(A, r => { const v = vorn(r); return [[.001, -.004], [.0015, .004], [-.001, st * .5], [-.003 - .003 * (1 - v), st]]; }, { ao: t => .75 + .25 * t }), mat({ naht: false }));
-    dazu(ringFlaeche(A, r => { const e = Math.min(r.l - offen, L - offen - r.l), v = Math.exp(-e / .034), l = fall + sp * v, w = k.weit || .3, a = [.0018, st + .0015]; return [[-.004, st - .002], a, [.0065, st - .001], [.0095 + .006 * v, st - l * .35], [.012 + w * l * .22, st - l * .7], [.0125 + w * l * .42, st - l], [.0105 + w * l * .42, st - l + .0002], [.009, st - l * .5]].map(([o, h], i) => [o, h, (r.s < .5 ? 1 : -1) * v * (i > 2 ? (l * .12 * (i > 5 ? 1 : i - 2) / 3) : 0)]); }, { ao: t => t > .85 ? .6 : 1 }), mat({ naht: false }), 'kragen'); if (k.knopf) { } },
+  hemd: (k, R, dazu, mat) => { const st = k.steg ?? .03, fall = k.fall || .044, sp = k.spitze ?? .03, offen = k.offen ?? .012, n = R.length - 1, L = R.L, A = R.filter(r => r.l > offen && r.l < L - offen); if (st) dazu(ringFlaeche(A, r => { const v = vorn(r); return [[.001, -.004], [.0015, .004], [-.001, st * .5], [-.003 - .003 * (1 - v), st]]; }, { ao: t => .75 + .25 * t }), mat({ naht: false, stoff: k.stoff, ton: k.ton }));
+    dazu(ringFlaeche(A, r => { const e = Math.min(r.l - offen, L - offen - r.l), v = Math.exp(-e / .034), l = fall + sp * v, w = k.weit || .3, a = [.0018, st + .0015]; return [[-.004, st - .002], a, [.0065, st - .001], [.0095 + .006 * v, st - l * .35], [.012 + w * l * .22, st - l * .7], [.0125 + w * l * .42, st - l], [.0105 + w * l * .42, st - l + .0002], [.009, st - l * .5]].map(([o, h], i) => [o, h, (r.s < .5 ? 1 : -1) * v * (i > 2 ? (l * .12 * (i > 5 ? 1 : i - 2) / 3) : 0)]); }, { ao: t => t > .85 ? .6 : 1 }), mat({ naht: false, stoff: k.stoff, ton: k.ton }), 'kragen'); },
   steh: (k, R, dazu, mat) => { const h = k.h || .04, off = k.offen || 0, L = R.L, A = off ? R.filter(r => r.l > off && r.l < L - off) : R; dazu(ringFlaeche(A, r => [[.001, -.005], [.004, .004], [.0025, h * .5], [-.001, h * .96], [-.0035, h], [-.0055, h * .94], [-.0035, h * .5], [-.0025, 0]].map(([o, u]) => [o - (1 - vorn(r)) * .002, u * (1 - (k.tief || 0) * vorn(r))]), { zu: !off, ao: t => t > .7 ? .6 : 1 }), mat({ stoff: k.stoff, ton: k.ton, naht: false }), 'kragen'); },
   rolle: (k, R, dazu, mat) => { const h = k.h || .085, d = .007; dazu(ringFlaeche(R, r => { const v = vorn(r), n = .003 * Math.sin(r.s * 40) + .003 * Math.sin(r.s * 17 + 2); return [[.0, -.006], [-.004, h * .3], [-.008, h * .7], [-.007 + n * .5, h * .95], [0, h + .004], [d, h * .97 + n], [d + .007 + n, h * .7], [d + .01 + n, h * .4], [d + .011 + n, h * .16 + .004 * v], [d + .006 + n, h * .13], [d + .001, h * .3]].map(([o, u]) => [o, u * (1 - .1 * v)]); }, { zu: true, ao: t => t < .35 ? .55 : t > .88 ? .5 : 1 }), mat({ stoff: k.stoff, naht: false }), 'kragen'); },
   schal: (k, R, dazu, mat) => { const h = k.h || .09; dazu(ringFlaeche(R, r => { const v = vorn(r), n = .008 * Math.sin(r.s * 21) + .006 * Math.sin(r.s * 11 + 1); return [[0, -.005], [.004, .02], [.018 + n, .04], [.03 + n, .03 - v * .02], [.036 + n, .0 - v * .035], [.022 + n, -.022 - v * .05], [.006, -.012 - v * .03]]; }, { zu: true, ao: t => .55 + .45 * Math.sin(t * 3.1) }), mat({ stoff: k.stoff, naht: false }), 'kragen'); },
@@ -121,4 +124,4 @@ function schnur(k, f, ring) { const q = f(k.seite || 0, ...k.p), P = []; const L
 /* Umrisse für die Erkennung und das Einpassen von Fotos */
 export function umrissVorlage(id) { const V = VORLAGEN[id]; if (V.zubehoer) return { punkte: V.umriss || [[0, 0], [1, 0], [1, 1], [0, 1]], b: V.b || .3, h: V.h || .3 }; const s = schnittVon(id).schnitt, [x, y, b, h] = rahmen(s); return { punkte: s.kontur.flatMap(g => g.p.slice(0, -1)).map(([a, c]) => [(a - x) / b, 1 - (c - y) / h]), b, h }; }
 export const umriss = x => ({ id: vorlageVon(x), ...umrissVorlage(vorlageVon(x)) });
-export const umrisse = () => Object.entries(VORLAGEN).map(([id, V]) => ({ id, typ: V.typ, name: V.name, ...umrissVorlage(id) }));
+export const umrisse = () => Object.entries(VORLAGEN).filter(([, V]) => !V.netz).map(([id, V]) => ({ id, typ: V.typ, name: V.name, ...umrissVorlage(id) }));

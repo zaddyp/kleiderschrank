@@ -3,7 +3,7 @@ import { writeFileSync, existsSync, mkdirSync } from 'node:fs'; import { gzipSyn
 const ziel = new URL('../vorlagen/', import.meta.url);
 if (isMainThread) {
   const { VORLAGEN } = await import('../js/vorlagen.js'), a = process.argv.slice(2), nur = a.filter(x => !x.startsWith('--')); mkdirSync(ziel, { recursive: true });
-  const L = Object.keys(VORLAGEN).filter(id => !VORLAGEN[id].zubehoer && (nur.length ? nur.includes(id) : a.includes('--neu') || !existsSync(new URL(id + '.bin', ziel)))), n = Math.min(cpus().length, L.length); console.log(L.length, 'Vorlagen');
+  const L = Object.keys(VORLAGEN).filter(id => !VORLAGEN[id].zubehoer && !VORLAGEN[id].netz && (nur.length ? nur.includes(id) : a.includes('--neu') || !existsSync(new URL(id + '.bin', ziel)))), n = Math.min(cpus().length, L.length); console.log(L.length, 'Vorlagen');
   for (let i = 0; i < n; i++) new Worker(new URL(import.meta.url), { workerData: L.filter((_, k) => k % n === i) }).on('error', e => { console.error(e); process.exitCode = 1; });
 } else {
   const { VORLAGEN } = await import('../js/vorlagen.js'), { rechne, schreib } = await import('../js/rechnen.js');

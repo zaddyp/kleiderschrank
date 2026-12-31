@@ -17,7 +17,8 @@ App für den eigenen Kleiderschrank: 3D-Schrank, Kleider, Looks und Anprobe an e
 | `sw.js`, `manifest.webmanifest` | Installierte App, Start ohne Internet |
 | `js/daten.js`, `js/logik.js`, `js/speicher.js` | Typen und Beispiele, Regeln (Nummern, Strichcode, Farben, Einräumen), Speicher |
 | `js/formen.js` | Gezeichnete Kleider, Platzhalter bis die 3D-Vorschau fertig ist |
-| `js/sammlung.js`, `js/sammlung-zubehoer.js` | Die Sammlung: 152 Kleiderschnitte, 88 Schuhe, Taschen und Accessoires |
+| `js/sammlung.js`, `js/sammlung-business.js`, `js/sammlung-zubehoer.js` | Die Sammlung: 386 Stücke, davon 248 Kleider und 138 Schuhe, Taschen und Accessoires |
+| `js/sammlung-stil.js` | Stile (Business, Business Casual, Smart Casual) und 17 ganze Anzüge |
 | `js/schnitt.js`, `js/vorlagen.js` | Schnittmuster in Metern, dazu Taschen, Kragen, Knöpfe und Nähte |
 | `js/stoffsim.js`, `js/rechnen.js` | Stoffsimulation: Schnitt vernetzen, zusammennähen, auf den Bügel fallen lassen |
 | `js/stoffe.js`, `js/material.js` | 50 Stoffe und 34 Muster, alle berechnet, dazu Stoffmaterial und Studiolicht |
@@ -39,7 +40,7 @@ Neue Dateien in `js/` oder `css/` gehören in die Liste `FILES` in `sw.js`, der 
 
 ## Neuer Schnitt
 
-Eintrag in `js/sammlung.js` ergänzen, dann `node tools/vorlagen-bauen.mjs <id>`. Das rechnet den Faltenwurf und legt `vorlagen/<id>.bin` ab. Schuhe und Accessoires in `js/sammlung-zubehoer.js` brauchen diesen Schritt nicht. Fehlt eine Datei, rechnet die App sie selbst.
+Eintrag in `js/sammlung.js` ergänzen, dann `node tools/vorlagen-bauen.mjs <id>`. Das rechnet den Faltenwurf und legt `vorlagen/<id>.bin` ab. Hat ein Eintrag denselben Umriss wie ein anderer, reicht `netz: '<id>'`, dann entfällt dieser Schritt. Schuhe und Accessoires in `js/sammlung-zubehoer.js` brauchen ihn auch nicht. Stile trägt man in `js/sammlung-stil.js` ein. Fehlt eine Datei, rechnet die App sie selbst.
 
 ## Private Datei
 

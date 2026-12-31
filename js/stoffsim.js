@@ -59,16 +59,19 @@ export function drapieren(s, N, { h = .017, bilder = 150, teil = 14, start = 5 }
     for (let i = 0; i < n; i++) { const a = Math.floor(X[i * 3] / zelle), b = Math.floor(X[i * 3 + 1] / zelle), c = Math.floor(X[i * 3 + 2] / zelle); for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) for (let t = -1; t < 2; t++) for (let j = kopf[hash(a + u, b + v, c + t)]; j >= 0; j = folg[j]) { if (j <= i) continue; const x = X[i * 3] - X[j * 3], y = X[i * 3 + 1] - X[j * 3 + 1], z = X[i * 3 + 2] - X[j * 3 + 2], d = x * x + y * y + z * z; if (d >= kd * kd || d < 1e-12) continue; const f = fl(i, j); if (f < h * 1.6 && (seite[i] === seite[j] || seite[i] === 2 || seite[j] === 2 || zurNaht[i] + zurNaht[j] < h * 2)) continue; const l = Math.sqrt(d), k = (kd - l) / l * .5; if (w[i]) { X[i * 3] += x * k; X[i * 3 + 1] += y * k; X[i * 3 + 2] += z * k; } if (w[j]) { X[j * 3] -= x * k; X[j * 3 + 1] -= y * k; X[j * 3 + 2] -= z * k; } } } };
   const G = bu ? bu.p : null, bz = bu ? bu.r / bu.z : 1;
   const buegel = i => { const x = Math.abs(X[i * 3]), y = X[i * 3 + 1], z = X[i * 3 + 2] * bz; let bd = 1e9, nx = 0, ny = 0; for (let k = 0; k < G.length - 1; k++) { const [ax, ay] = G[k], dx = G[k + 1][0] - ax, dy = G[k + 1][1] - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))), u = x - ax - dx * t, v = y - ay - dy * t, d = u * u + v * v; if (d < bd) { bd = d; nx = u; ny = v; } } const d = Math.sqrt(bd + z * z); if (d >= bu.r || d < 1e-9) return false; const f = (bu.r - d) / d, sx = X[i * 3] < 0 ? -1 : 1; X[i * 3] += nx * f * sx; X[i * 3 + 1] += ny * f; X[i * 3 + 2] += z * f / bz; return true; };
+  // Hosen: Vorderteil bleibt vor dem Rückteil, sonst drückt sich eine Lage durch die andere
+  const paare = []; if (s.art === 'hose') for (let i = 0; i < n; i++) if (seite[i] === 0) { let j = -1, d = h * h; for (let k = 0; k < n; k++) if (seite[k] === 1) { const x = xy[i * 2] - xy[k * 2], y = xy[i * 2 + 1] - xy[k * 2 + 1], q = x * x + y * y; if (q < d) { d = q; j = k; } } if (j >= 0) paare.push([i, j, Math.min(.009, zurNaht[i] * .45)]); }
+  const trennen = () => { for (const [i, j, d] of paare) { const f = d - X[i * 3 + 2] + X[j * 3 + 2], W = w[i] + w[j]; if (f > 0 && W) { X[i * 3 + 2] += f * w[i] / W; X[j * 3 + 2] -= f * w[j] / W; } } };
   const dt = 1 / 60 / teil, g = -9.81 * dt; const ruhig = bilder * .55;
   for (let b = 0; b < bilder; b++) { const daempf = Math.pow(b < ruhig ? .985 : .93, 1 / teil * 2);
     for (let q = 0; q < teil; q++) {
       for (let i = 0; i < n; i++) if (w[i]) { const k = i * 3; V[k + 1] += g; for (let c = 0; c < 3; c++) { O[k + c] = X[k + c]; X[k + c] += V[k + c] * dt; } }
       for (const [i, x, y, z] of fest) { X[i * 3] = x; X[i * 3 + 1] = y; X[i * 3 + 2] = z; O[i * 3] = x; O[i * 3 + 1] = y; O[i * 3 + 2] = z; }
       const id2 = 1 / dt / dt; for (let k = 0; k < m; k++) { const a = e1[k], c = e2[k], W = w[a] + w[c]; if (!W) continue; const A = a * 3, C = c * 3, x = X[A] - X[C], y = X[A + 1] - X[C + 1], z = X[A + 2] - X[C + 2], l = Math.sqrt(x * x + y * y + z * z) || 1e-9, f = (l - ll[k]) / l / (W + cc[k] * id2), fa = f * w[a], fc = f * w[c]; X[A] -= x * fa; X[A + 1] -= y * fa; X[A + 2] -= z * fa; X[C] += x * fc; X[C + 1] += y * fc; X[C + 2] += z * fc; }
-      if (q % 3 === 0) stoss();
+      if (q % 3 === 0) { stoss(); trennen(); }
       for (let i = 0; i < n; i++) if (w[i]) { const k = i * 3, reib = G && buegel(i) ? .25 : 1; for (let c = 0; c < 3; c++) { let v = (X[k + c] - O[k + c]) / dt * daempf * reib; V[k + c] = v > 4 ? 4 : v < -4 ? -4 : v; } }
     } }
-  return X;
+  trennen(); return X;
 }
 
 /** Nahtlinien und offene Kanten glätten: das Raster hinterlässt dort sonst kleine Zacken */

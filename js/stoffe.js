@@ -69,6 +69,11 @@ export const STOFFE = {
   spitze: s('Spitze', 'Gewebe', .1, (u, v) => { const [a, , id, x, y] = zellen(u, v, 4, 8, .3), w = Math.atan2(y, x), bl = .3 + .1 * Math.cos(w * 5 + id * 6), f = a < bl ? 1 : 0, ad = Math.abs(a - bl) < .035 ? 1 : 0, n = zellen(u, v, 30, 2, .5), g = n[1] - n[0] < .16 ? 1 : 0; return [f * .6 + ad * .4 + g * .3, f || ad || g ? .62 + ad * .08 : .22]; }, { gross: 1, tief: 1, knit: .15, rau: .9 }),
   pailletten: s('Pailletten', 'Technisch', .05, (u, v) => { const n = 10, j = Math.floor(v * n), a = fr(u * n + (j % 2) * .5) - .5, i = Math.floor(u * n + (j % 2) * .5) % n, b = fr(v * n) - .5; return [kl(.5 + a * (z2(i, j, 1) - .5) * 2.4 + b * (.6 + z2(i, j, 2) * .8)), .3 + z2(i, j, 3) * .5]; }, { gross: 1, tief: 1.6, knit: .1, rau: .2, metall: .75, spiegel: .6 }),
   stroh: s('Stroh', 'Besonderes', .05, bindung(12, lein, { slub: 1, ton: .3 }), { tief: 2.2, knit: 0, rau: .85 }),
+  panama: s('Panamawolle', 'Wolle', .028, bindung(20, (i, j) => (Math.floor(i / 2) + Math.floor(j / 2)) % 2 === 0, { slub: .3, ton: .16 }), { tief: .7, knit: .25, rau: .88, glanz: .3 }),
+  seersucker: s('Seersucker', 'Gewebe', .024, (() => { const b = bindung(40, lein); return (u, v) => { const [h, t] = b(u, v), k = Math.sin(u * TAU * 2) > 0 ? wolke(u, v, 9, 3, 4) : .5; return [h * .3 + k * .7, t + (k - .5) * .12]; }; })(), { gross: 1, tief: 1.5, knit: .6, rau: .85 }),
+  grenadine: s('Grenadine', 'Gewebe', .012, (u, v) => { const n = 6, j = Math.floor(v * n), a = fr(u * n + (j % 2) * .5) - .5, b = fr(v * n) - .5, h = kl(1.2 - Math.hypot(a, b) * 2.1); return [h, .4 + .16 * h]; }, { gross: 1, tief: 1.1, knit: .3, rau: .55, glanz: .4 }),
+  flechtleder: s('Geflochtenes Leder', 'Leder', .034, bindung(4, lein, { ton: .3 }), { gross: 1, tief: 2.4, knit: .1, rau: .5, glanz: 0, spiegel: .3 }),
+  kroko: s('Leder mit Krokoprägung', 'Leder', .07, (u, v) => { const [a, r] = zellen(u, v, 7, 5, .55), h = sm(0, .14, r - a); return [h, .28 + h * .24]; }, { gross: 1, tief: 1.7, knit: .2, rau: .34, glanz: 0, spiegel: .6 }),
   gummi: s('Gummi', 'Besonderes', .06, glatt(.02), { tief: .1, knit: 0, rau: .6, glanz: 0 }),
   netz: s('Schuhmesh', 'Technisch', .03, (u, v) => { const n = 12, j = Math.floor(v * n), a = fr(u * n + (j % 2) * .5) - .5, b = fr(v * n) - .5, h = sm(.18, .4, Math.hypot(a, b)); return [h, .2 + h * .34]; }, { tief: 1.4, knit: 0, rau: .85 }),
 };
