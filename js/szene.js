@@ -18,7 +18,7 @@ export function textur(c, rep) { const t = new T.CanvasTexture(c); t.colorSpace 
 export const mat = (f, o = {}) => new T.MeshStandardMaterial({ color: f, roughness: .85, ...o });
 
 export const istSchuh = x => TYPEN[x.typ].zone === 'schuhe';
-export function entsorgen(o) { o.traverse(m => { if (m.isMesh) { m.geometry.dispose(); for (const x of [].concat(m.material)) { for (const t of [x.map, x.uni?.tFoto.value]) if (t && !t.bleibt) t.dispose(); x.dispose(); } } }); o.clear(); }
+export function entsorgen(o) { o.traverse(m => { if (m.isMesh) { m.geometry.dispose(); for (const x of [].concat(m.material)) { for (const t of [x.map, x.uni?.tFoto?.value]) if (t && !t.bleibt) t.dispose(); x.dispose(); } } }); o.clear(); }
 
 /** Bühne mit Licht, Drehen und Zeichnen nur bei Bedarf */
 export function buehne(el, { ziel, ab, min, max, nah = .9, fern = 1.62, dreh = Infinity }) {

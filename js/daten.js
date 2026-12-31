@@ -18,7 +18,9 @@ export const MODULE = { stange: 'Kleiderstange', doppel: 'Zwei Stangen', boden: 
 export const HOLZ = { eiche: { name: 'Eiche', f: '#d2b48e', d: '#b08d63' }, nuss: { name: 'Nussbaum', f: '#6d4630', d: '#523322' }, weiss: { name: 'Weiss', f: '#eeebe6', d: '#d6d1c9' }, schwarz: { name: 'Schwarz', f: '#2c2a2b', d: '#1c1a1b' } };
 
 export const SCHRANK = { b: 300, h: 236, t: 60, holz: 'eiche', module: [{ typ: 'stange', b: 34 }, { typ: 'boden', b: 22 }, { typ: 'doppel', b: 28 }, { typ: 'schuhe', b: 16 }] };
-export const KOERPER = { groesse: 176, schulter: 44, brust: 96, taille: 82, huefte: 98, haut: '#dcab8a', haar: '#3a2a22', frisur: 'kurz' };
+export const KOERPER = { groesse: 176, schulter: 44, brust: 96, taille: 82, huefte: 98, haut: '#dcab8a', haar: '#3a2a22', frisur: 'kurz', figur: 'neutral', augen: 'braun' };
+export const FIGUREN = { weiblich: 'Weiblich', neutral: 'Neutral', maennlich: 'Männlich' }, AUGEN = { braun: 'Braun', dunkelbraun: 'Dunkelbraun', bernstein: 'Hellbraun', gruen: 'Grün', blau: 'Blau', hellblau: 'Hellblau', grau: 'Grau' };
+export const FRISUREN = { kurz: 'Kurz', kurzseite: 'Kurz, gescheitelt', kurzlocker: 'Kurz, locker', kurzwild: 'Kurz, voll', afro: 'Afro', bob: 'Bob', bobwellig: 'Bob, wellig', bobrund: 'Bob, nach innen', bobpony: 'Bob mit Pony', bobschraeg: 'Bob, schräg', lang: 'Lang', zopf: 'Pferdeschwanz', geflochten: 'Geflochten', dutt: 'Dutt', keine: 'Keine Haare' };
 
 const k = (id, name, typ, farbe, x = {}) => ({ id, name, typ, farbe, muster: 'uni', saison: 'ganz', anlass: ['alltag'], preis: 0, getragen: 0, zuletzt: null, beispiel: true, ...x });
 export const BEISPIELE = [

@@ -9,7 +9,7 @@ const L = s => s.trim().split(/\s+/), LISTE = {
     derby oxford oxfordbraun wholecut monk doppelmonk halbbrogue lackschuh pumps kittenpumps chelsea
     aktentasche aktenschmal laptoptasche dokumentenmappe businesstote handtasche
     guertelschwarz guertelbraun guertelcognac guertelplatte guertelkroko guertelschmal
-    krawatte krawattestreif krawattebordeaux krawattepunkte krawattekaro krawattegrenadine krawattesilber krawattepaisley fliege einstecktuch einstecktuchmuster klammer mknoepfe mknoepfegold hosentraeger
+    krawatte krawattestreif krawattebordeaux krawattepunkte krawattekaro krawattegrenadine krawattesilber krawattepaisley krawatteschmal krawattebreit krawattemattseide fliege fliegegross fliegeschmal fliegespitz schleife einstecktuch einstecktuchmuster einstecktuchgerade einstecktuchbausch klammer mknoepfe mknoepfegold hosentraeger
     uhr uhrstahl uhrschlicht perlenkette kaschmirschal seidenschal handschuhe anzugsocken`),
   bcasual: L(`oxfordhemd hemdslim hemdvichy hemdstreifen buttondown buttondownstreif twillhemd chambrayhemd leinenhemd cordhemd businessbluse bluse blusevauschnitt wickelbluse
     polo pololang poloslim polokontrast pololangpique polostrick polozip polodame
@@ -21,7 +21,7 @@ const L = s => s.trim().split(/\s+/), LISTE = {
     derby brogue loafer schnallenloafer pennyloafer quastenloafer derbywild monk ballerina blockpumps kittenpumps chelsea chelseawild chukka broguestiefel stiefelette
     umhaengetasche shopper aktentasche businesstote laptoptasche businessrucksack lederrucksack
     guertel guertelbraun guertelcognac guertelwild guertelflecht guertelnaht guertelschmal
-    strickkrawatte krawattewolle krawattestrickgerade krawattepunkte einstecktuch einstecktuchmuster uhr uhrstahl uhrschlicht hosentraeger schal schalkaro kaschmirschal seidentuch handschuhe handschuhwild anzugsocken`),
+    strickkrawatte krawattewolle krawattestrickgerade krawattepunkte krawatteleinen krawattemattseide schleife fliegestrick einstecktuch einstecktuchmuster einstecktuchbausch uhr uhrstahl uhrschlicht hosentraeger schal schalkaro kaschmirschal seidentuch handschuhe handschuhwild anzugsocken`),
   smart: L(`tshirtfein henley leinenhemd stehkragenhemd ueberhemd jeanshemd chambrayhemd cordhemd seersuckerhemd leinenkurz kurzarmhemd buttondown hemdvichy tunika
     polo poloslim polotasche polostreifen polozip polostrick polooffen polokontrast polodame pololang
     pullover rollkragen zopfpullover cardigan merinorund halfzip kaschmirpullover schalcardigan polopullover strickblazer
@@ -32,7 +32,7 @@ const L = s => s.trim().split(/\s+/), LISTE = {
     arock wickelrock jeansrockknopf midirock polokleid hemdkleid strickkleid slipdress
     sneaker ledersneakerbraun wildsneaker slipon loafer pennyloafer quastenloafer mokassin bootsschuh derbywild chukka chelsea chelseawild broguestiefel espadrille
     guertel guertelwild guertelflecht guertelstoffflecht guertelnaht stoffguertel guertelcognac
-    weekender lederrucksack umhaengetasche businessrucksack uhr uhrstahl uhrschlicht sonnenbrille seidentuch schalkaro strickkrawatte handschuhwild`),
+    weekender lederrucksack umhaengetasche businessrucksack uhr uhrstahl uhrschlicht sonnenbrille seidentuch schalkaro strickkrawatte krawatteleinen fliegestrick handschuhwild`),
 };
 export const STIL_IDS = Object.fromEntries(Object.entries(LISTE).map(([k, l]) => [k, new Set(l)]));
 /** Vorschlag für den Anlass eines neuen Stücks */
@@ -61,3 +61,9 @@ export const ANZUEGE = Object.fromEntries([
 ].map(([id, name, farbe, stoff, teile, x = {}]) => [id, { name, farbe, stoff, muster: 'uni', stile: ['business'], ...x, teile }]));
 /** Teile eines Anzugs in der gewählten Ausführung */
 export const garnitur = (id, w = {}) => { const A = ANZUEGE[id], q = { farbe: A.farbe, stoff: A.stoff, muster: A.muster, farbe2: A.farbe2, ...w }; return A.teile.map(p => ({ typ: p.typ, vorlage: p.vorlage, name: p.name, farbe: q.farbe, stoff: q.stoff, muster: q.muster, ...(q.farbe2 && { farbe2: q.farbe2 }) })); };
+/** Krawatten, Fliegen und Einstecktücher gibt es in jeder Farbe und jedem Muster */
+export const BINDER = { krawatte: 'Krawatte', krawatteschmal: 'Schmal', krawattebreit: 'Breit', krawattegrenadine: 'Grenadine', krawattewolle: 'Wolle', krawattestrickgerade: 'Strick', krawatteleinen: 'Leinen', krawattemattseide: 'Matte Seide', fliege: 'Fliege', fliegegross: 'Fliege, gross', fliegeschmal: 'Fliege, schmal', fliegespitz: 'Fliege, spitz', schleife: 'Zum Selbstbinden', fliegesamt: 'Samtfliege', fliegestrick: 'Strickfliege', einstecktuch: 'Einstecktuch', einstecktuchgerade: 'Einstecktuch, gerade', einstecktuchbausch: 'Einstecktuch, gebauscht' };
+export const FARBEN = { Weiss: '#f6f4ef', Creme: '#ebe0c8', Beige: '#c9b391', Camel: '#b98a55', Cognac: '#a5642f', Braun: '#5a3a26', Schwarz: '#18181b', Anthrazit: '#3b3d44', Grau: '#7b7d84', Silber: '#b4b8bf', Marine: '#1f2b4a', Königsblau: '#2b4a9b', Himmelblau: '#8fb4da', Petrol: '#1f5560', Türkis: '#3aa3a0', Mint: '#a9d3bf', Smaragd: '#1f6b4c', Waldgrün: '#25423c', Oliv: '#6b6b3a', Salbei: '#9caf94', Gelb: '#e3c04a', Senf: '#c39326', Orange: '#d9742f', Terrakotta: '#b4532f', Rot: '#b3262e', Bordeaux: '#5c1a2b', Rosa: '#e3b0b9', Pink: '#cf4f86', Flieder: '#b7a3d0', Violett: '#5b3a78', Aubergine: '#3f2238' };
+const HELL = f => { const [r, g, b] = [1, 3, 5].map(i => parseInt(f.slice(i, i + 2), 16)); return r * .3 + g * .59 + b * .11; };
+/** Passende zweite Farbe: heller Grund bekommt Marine, dunkler Grund Creme */
+export const zweitfarbe = f => HELL(f) > 130 ? '#26304a' : '#ece3cf';

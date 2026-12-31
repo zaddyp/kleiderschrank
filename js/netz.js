@@ -11,7 +11,8 @@ export function verfeinern(M) {
   for (const e of E) { for (let k = 0; k < 3; k++) { const A = X[e.a * 3 + k], B = X[e.b * 3 + k]; X2[e.i * 3 + k] = e.d < 0 ? (A + B) / 2 : .375 * (A + B) + .125 * (X[e.c * 3 + k] + X[e.d * 3 + k]); sum[e.a * 3 + k] += B; sum[e.b * 3 + k] += A; if (e.d < 0) { rs[e.a * 3 + k] += B; rs[e.b * 3 + k] += A; } } zahl[e.a]++; zahl[e.b]++; if (e.d < 0) { rz[e.a]++; rz[e.b]++; } xy2[e.i * 2] = (xy[e.a * 2] + xy[e.b * 2]) / 2; xy2[e.i * 2 + 1] = (xy[e.a * 2 + 1] + xy[e.b * 2 + 1]) / 2; se[e.i] = e.s; a2[e.i] = (ao[e.a] + ao[e.b]) / 2; }
   for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { const q = i * 3 + k; if (rz[i] === 2) X2[q] = .75 * X[q] + .125 * rs[q]; else if (rz[i] || !zahl[i]) X2[q] = X[q]; else { const z = zahl[i], b = z === 3 ? .1875 : .375 / z; X2[q] = X[q] * (1 - z * b) + sum[q] * b; } }
   const D2 = new Uint32Array(D.length * 4), id = (a, b) => K.get(a < b ? a * 65536 + b : b * 65536 + a).i; for (let t = 0; t < anz; t++) { const a = D[t * 3], b = D[t * 3 + 1], c = D[t * 3 + 2], p = id(a, b), q = id(b, c), r = id(c, a); D2.set([a, p, r, p, b, q, r, q, c, p, q, r], t * 12); }
-  return { n: m, xy: xy2, seite: se, D: D2, nv: nv * 4, X: X2, ao: a2 };
+  let weg; if (M.weg) { weg = new Uint8Array(m); weg.set(M.weg); for (const e of E) weg[e.i] = M.weg[e.a] & M.weg[e.b]; }
+  return { n: m, xy: xy2, seite: se, D: D2, nv: nv * 4, X: X2, ao: a2, weg };
 }
 /** Offene Kanten als geordnete Schlaufen: Hals, Saum, Ärmel */
 export function schlaufen(M) {
@@ -64,7 +65,7 @@ export function halsRing(M, l, n = 96) {
 }
 /** Fläche entlang eines Rings: schnitt(r) gibt [[aussen, hoch, (entlang)], …] */
 export function ringFlaeche(R, schnitt, { ao = () => 1, zu = false } = {}) {
-  const pos = [], uv1 = [], a = [], idx = []; let m = 0; for (const r of R) { const q = schnitt(r); m = q.length; let l = 0; q.forEach(([o, h, e = 0], k) => { if (k) l += Math.hypot(o - q[k - 1][0], h - q[k - 1][1]); const p = r.p.clone().addScaledVector(r.o, o).addScaledVector(r.t, e); p.y += h; pos.push(p.x, p.y, p.z); uv1.push(r.l, l); a.push(ao(k / (m - 1), r)); }); }
+  const pos = [], uv1 = [], a = [], idx = []; let m = 0; for (const r of R) { const q = schnitt(r); m = q.length; let l = 0; q.forEach(([o, h, e = 0], k) => { if (k) l += Math.hypot(o - q[k - 1][0], h - q[k - 1][1]); const p = r.p.clone().addScaledVector(r.o, o - (r.neig || 0) * Math.max(0, h)).addScaledVector(r.t, e); p.y += h; pos.push(p.x, p.y, p.z); uv1.push(r.l, l); a.push(ao(k / (m - 1), r)); }); }
   for (let i = 0; i < R.length - 1; i++) for (let k = 0; k < m - 1; k++) { const p = i * m + k, q = p + m; idx.push(p, p + 1, q, q, p + 1, q + 1); } const g = geo({ pos, idx, uv1, ao: a }); if (zu) { const n = g.attributes.normal, e = (R.length - 1) * m; for (let k = 0; k < m; k++) { const x = n.getX(k) + n.getX(e + k), y = n.getY(k) + n.getY(e + k), z = n.getZ(k) + n.getZ(e + k), l = Math.hypot(x, y, z) || 1; n.setXYZ(k, x / l, y / l, z / l); n.setXYZ(e + k, x / l, y / l, z / l); } } return g;
 }
 /** Mehrere Geometrien mit Lage zu einer verschmelzen */
