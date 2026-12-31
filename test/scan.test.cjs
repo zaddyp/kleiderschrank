@@ -1,0 +1,32 @@
+// Scan im Browser: node test/scan.test.cjs (Server auf Port 8123). Das Testfoto wird aus einer eigenen Zeichnung gemalt, die Kamera ist simuliert.
+const { chromium } = require(process.env.PW || 'playwright'), a = require('node:assert/strict'), fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] }), c = await b.newContext({ viewport: { width: 390, height: 844 }, permissions: ['camera'] }), p = await c.newPage(), err = [], fremd = [];
+  p.setDefaultTimeout(15000); p.on('pageerror', e => err.push(e.stack)); p.on('request', r => { if (!/^(http:\/\/localhost|blob:|data:)/.test(r.url())) fremd.push(r.url()); });
+  const breit = async w => a.ok(await p.evaluate(() => [...document.querySelectorAll('dialog[open]')].every(d => d.scrollWidth <= d.clientWidth + 1)), 'zu breit: ' + w);
+  await p.goto('http://localhost:8123/index.html#kleider'); await p.waitForSelector('.karte'); const vorher = await p.locator('.karte').count();
+  const jpg = await p.evaluate(async () => { const { svg, laden } = await import('/js/formen.js'), i = await laden('data:image/svg+xml,' + encodeURIComponent(svg({ typ: 'tshirt', farbe: '#2f5fa8', muster: 'uni' }))), k = document.createElement('canvas'); k.width = 900; k.height = 1200; const g = k.getContext('2d'); g.fillStyle = '#ded9d2'; g.fillRect(0, 0, 900, 1200); g.translate(450, 600); g.rotate(.1); g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 18; g.drawImage(i, -330, -400, 660, 792); return k.toDataURL('image/jpeg', .92).split(',')[1]; });
+  const datei = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'scan-')), 'foto.jpg'); fs.writeFileSync(datei, Buffer.from(jpg, 'base64'));
+  // Kamera startet und lässt sich schliessen, danach läuft kein Bild mehr
+  await p.click('#fab'); await p.click('[data-act=scan]'); await p.waitForSelector('.knipsen:not([disabled])'); await breit('kamera'); await p.click('[data-s=typ][data-id=hemd]'); await p.click('[data-s=zu]'); a.equal(await p.locator('dialog.scan').count(), 0);
+  // Foto durch die ganze Aufbereitung
+  await p.click('#fab'); await p.setInputFiles('#ffoto', datei); await p.waitForSelector('#sbild canvas', { timeout: 60000 }); await breit('ergebnis'); const misst = () => p.evaluate(() => { const k = document.querySelector('#sbild canvas'), d = k.getContext('2d').getImageData(k.width >> 1, k.height >> 1, 1, 1).data; return { w: k.width, h: k.height, d: [...d], ecke: k.getContext('2d').getImageData(1, k.height - 2, 1, 1).data[3] }; }), m = await misst();
+  a.equal(m.ecke, 0, 'Hintergrund ist weg'); a.equal(m.d[3], 255); a.ok(m.d[2] > m.d[0] + 50, 'bleibt blau: ' + m.d);
+  // Nachbessern: Loch malen, rückgängig, noch einmal, fertig
+  const mal = async () => { const r = await p.locator('.malen canvas').boundingBox(); await p.mouse.move(r.x + r.width / 2 - 20, r.y + r.height / 2); await p.mouse.down(); await p.mouse.move(r.x + r.width / 2 + 20, r.y + r.height / 2, { steps: 4 }); await p.mouse.up(); };
+  await p.click('[data-s=pinsel]'); await breit('pinsel'); await mal(); await p.click('[data-p=undo]'); await p.click('[data-p=ok]'); await p.waitForFunction(() => !document.querySelector('#sbild.rechnet')); a.equal((await misst()).d[3], 255);
+  // Rückseite als zweites Foto
+  await p.click('[data-s=rueck]'); await p.waitForSelector('[data-s=datei]', { state: 'attached' }); await p.setInputFiles('[data-s=datei]', datei); await p.waitForSelector('[data-s=seite][data-id=hinten]', { timeout: 60000 }); await p.selectOption('select[data-s=art]', 'tshirt'); await p.fill('[data-s=breite]', '52'); await p.press('[data-s=breite]', 'Tab');
+  await p.click('[data-s=ansicht][data-id=drei]'); await p.waitForSelector('#sbild canvas', { timeout: 60000 }); await p.click('[data-s=weiter]');
+  await p.fill('#e-name', 'Scan-Shirt'); a.equal(await p.inputValue('#e-typ'), 'tshirt'); await p.click('[data-act=speichern]'); await p.waitForFunction(() => document.querySelector('#toast').textContent.includes('Im Schrank')); a.equal(await p.locator('.karte').count(), vorher + 1);
+  const x = await p.evaluate(async () => { const DB = await import('/js/speicher.js'); await DB.auf(); const k = (await DB.alle('kleider')).find(k => k.name === 'Scan-Shirt'); return { foto: k.foto?.type, rueck: k.rueck?.type, n: k.scan?.kontur?.length, b: k.scan?.b, farbe: k.farbe }; }); a.deepEqual([x.foto, x.rueck, x.n, x.b], ['image/png', 'image/png', 120, .52]);
+  // Stück-Blatt in 3D und zurück
+  await p.locator('.karte').first().click(); await p.click('[data-act=rundum]'); await p.waitForSelector('#sgross canvas', { timeout: 60000 }); await breit('stueck'); if (process.env.BILD) { await p.waitForTimeout(900); await p.screenshot({ path: process.env.BILD }); } await p.click('[data-act=rundum]'); await p.waitForSelector('#sgross img'); await p.click('#sheet [data-act=zu]');
+  // Sicherung hin und zurück behält Rückseite und Umriss
+  await p.click('nav [data-id=mehr]'); const [sd] = await Promise.all([p.waitForEvent('download'), p.click('[data-act=sichern]')]), sf = datei + '.json'; await sd.saveAs(sf); await p.click('[data-act=alles]'); await p.click('[data-act=allesja]'); await p.waitForFunction(() => document.querySelector('#toast').textContent.includes('Alles gelöscht')); await p.click('nav [data-id=mehr]'); await p.setInputFiles('#fsich', sf); await p.waitForFunction(() => document.querySelector('#toast').textContent.includes('eingelesen'));
+  a.deepEqual(await p.evaluate(async () => { const DB = await import('/js/speicher.js'), k = (await DB.alle('kleider')).find(k => k.name === 'Scan-Shirt'); return [k.rueck?.type, k.scan?.kontur?.length, k.scan?.b]; }), ['image/png', 120, .52]);
+  for (const t of ['schrank', 'anprobe', 'looks', 'kleider']) { await p.click(`nav [data-id=${t}]`); await p.waitForTimeout(400); } await p.waitForSelector('.karte');
+  // Bearbeiten, Scan abbrechen: Angaben bleiben
+  await p.locator('.karte', { hasText: 'Scan-Shirt' }).click(); await p.click('[data-act=edit]'); await p.fill('#e-marke', 'Eigen'); await p.click('#sbody [data-act=scan]'); await p.waitForSelector('.knipsen'); await p.click('[data-s=zu]'); a.equal(await p.inputValue('#e-marke'), 'Eigen');
+  a.deepEqual(err, []); a.deepEqual(fremd, []); console.log('Scan in Ordnung', x.farbe); await b.close();
+})().catch(e => { console.error(e); process.exit(1); });

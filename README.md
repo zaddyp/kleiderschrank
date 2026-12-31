@@ -4,7 +4,7 @@ App für den eigenen Kleiderschrank: 3D-Schrank, Kleider, Looks und Anprobe an e
 
 ## Starten
 
-`npx http-server -p 8123`, dann http://localhost:8123. Rechentests: `node --test test/logik.test.mjs`. Durchspielen im Browser: `node test/app.test.cjs <ordner mit testdaten>` (braucht Playwright).
+`npx http-server -p 8123`, dann http://localhost:8123. Rechentests: `node --test test/logik.test.mjs`. Durchspielen im Browser: `node test/app.test.cjs <ordner mit testdaten>` (braucht Playwright). Scan mit simulierter Kamera: `node test/scan.test.cjs`.
 
 ## Aufbau
 
@@ -12,7 +12,11 @@ App für den eigenen Kleiderschrank: 3D-Schrank, Kleider, Looks und Anprobe an e
 | --- | --- |
 | `js/app.js` | Oberfläche und Aktionen |
 | `js/daten.js`, `js/logik.js`, `js/speicher.js` | Typen und Beispiele, Regeln (Nummern, Strichcode, Farben, Einräumen), Speicher |
-| `js/formen.js`, `js/foto.js` | Gezeichnete Kleider, Fotos freistellen und Farbe messen |
+| `js/formen.js` | Gezeichnete Kleider |
+| `js/scan.js`, `css/scan.css` | Scan: Kamera, Rückseite, Nachbessern, Farbabgleich, Vorschau |
+| `js/scan-arbeiter.js`, `js/freistellen.js`, `js/auffrischen.js`, `js/bildkern.js` | Rechnet im Hintergrund: Maske, Kleidungsart, Falten und Schatten, Umriss |
+| `js/relief.js` | Räumliche Vorschau direkt aus dem Scan |
+| `js/foto.js` | Einfaches Freistellen als Ersatz, wenn das Modell nicht startet |
 | `js/schrank3d.js`, `js/avatar3d.js`, `js/szene.js` | Schrank, Figur mit Kleidern, gemeinsame 3D-Teile |
 | `js/einlesen.js` | Private Datei, gesicherte Produktseiten, Strichcode im Foto |
 
@@ -25,8 +29,8 @@ ZIP mit `kleider.json` und `b/<bild>.jpg|png|webp`. Sie gehört nie in dieses Re
 ## Regeln für dieses Repo
 
 - Keine Bilder, Texte oder Daten von Händlern und Marken, keine persönlichen Daten.
-- Neue Bibliotheken nur mit MIT-, BSD- oder Apache-Lizenz, Lizenztext in `lib/`.
+- Neue Bibliotheken und Modelle nur mit MIT-, BSD- oder Apache-Lizenz, Lizenztext in `lib/`.
 
 ## Rechte
 
-© 2026 @zaddyp, alle Rechte vorbehalten. Enthalten ist three.js r170 mit OrbitControls (MIT), Lizenztext in `lib/three.LICENSE`.
+© 2026 @zaddyp, alle Rechte vorbehalten. Enthalten ist three.js r170 mit OrbitControls (MIT), Lizenztext in `lib/three.LICENSE`. Für den Scan: ONNX Runtime Web 1.20.1 (MIT, `lib/ort/`) und U²-Netp (Apache-2.0, `lib/modell/HERKUNFT.md`).

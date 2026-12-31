@@ -11,3 +11,33 @@ test('Einräumen verliert nichts', () => { const { faecher, ohne } = L.einraeume
 test('Vorschläge sind tragbar', () => { for (let i = 0; i < 50; i++) for (const s of ['kalt', 'warm']) { const v = L.vorschlag(BEISPIELE, { anlass: 'alltag', saison: s }); a.ok(v.teile.length >= 2); v.teile.forEach(t => { const x = BEISPIELE.find(b => b.id === t); a.ok(x.anlass.includes('alltag') && ['ganz', s].includes(x.saison)); }); } a.equal(L.vorschlag([], {}), null); });
 test('Beispiele stimmen', () => LOOKS.forEach(l => l.teile.forEach(t => a.ok(BEISPIELE.some(b => b.id === t)))));
 test('Fremde Daten', () => { const x = sauber({ name: '<img onerror=1>', typ: '__proto__', farbe: 'red;}', link: 'javascript:1', preis: '49,90' }); a.equal(x.typ, 'tshirt'); a.match(x.farbe, /^#/); a.equal(x.link, ''); a.equal(x.preis, 49.9); a.equal(typAus('Sweatshirt'), 'pullover'); a.equal(typAus('Strickkleid'), 'kleid'); a.equal(typAus('LINEN SHIRT'), 'hemd'); });
+
+/* Scan: Bildrechnen */
+import { umrissVon, schraeglage, ohneAnhaengsel, kasten } from '../js/bildkern.js';
+import { auffrischen, weissVon } from '../js/auffrischen.js';
+import { pruefScan } from '../js/logik.js';
+const flaeche = (w, h, f) => { const b = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) b[y * w + x] = f(x, y) ? 1 : 0; return b; };
+test('Umriss läuft im Uhrzeigersinn und trifft die Ecken', () => {
+  const k = umrissVon(flaeche(200, 100, (x, y) => x >= 20 && x < 180 && y >= 10 && y < 90), 200, 100); a.equal(k.length, 120);
+  const fl = k.reduce((s, [x, y], i) => { const [u, v] = k[(i + 1) % k.length]; return s + x * v - u * y; }, 0) / 2; a.ok(fl > .6 && fl < .66, 'Fläche ' + fl);
+  a.ok(Math.min(...k.map(p => p[0])) < .12 && Math.max(...k.map(p => p[1])) > .87);
+});
+test('Haken verschwindet, Träger mit zwei Enden bleiben', () => {
+  const b = flaeche(200, 200, (x, y) => x > 40 && x < 160 && y > 90 || Math.abs(x - 100) < 2 && y > 20 && y <= 90 || (x > 50 && x < 54 || x > 76 && x < 80) && y > 60 && y <= 90 || x > 50 && x < 80 && y > 58 && y <= 62), o = ohneAnhaengsel(b, 200, 200, 4);
+  a.equal(o[40 * 200 + 100], 0); a.equal(o[75 * 200 + 52], 1); a.equal(o[150 * 200 + 100], 1);
+});
+test('Schräglage wird erkannt', () => {
+  const c = Math.cos(.14), s = Math.sin(.14), g = schraeglage(flaeche(300, 300, (x, y) => { const u = (x - 150) * c + (y - 150) * s, v = -(x - 150) * s + (y - 150) * c; return Math.abs(u) < 50 && Math.abs(v) < 110; }), 300, 300); a.ok(Math.abs(g + 8) <= 2, 'Winkel ' + g); a.equal(schraeglage(flaeche(300, 300, (x, y) => Math.abs(x - 150) < 50 && Math.abs(y - 150) < 110), 300, 300), 0);
+});
+test('Auffrischen nimmt Falten weg und lässt Aufdruck und Farbe stehen', () => {
+  const w = 300, h = 300, d = new Uint8ClampedArray(w * h * 4), m = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, in_ = x > 40 && x < 260 && y > 40 && y < 260, l = 1 + .22 * Math.sin(x / 11), p = x > 120 && x < 180 && y > 120 && y < 180, c = !in_ ? [235, 235, 235] : p ? [230, 225, 60] : [60, 80, 160]; for (let q = 0; q < 3; q++) d[i * 4 + q] = in_ ? c[q] * l * .8 : c[q]; d[i * 4 + 3] = 255; m[i] = in_ ? 1 : 0; }
+  const r = auffrischen({ w, h, d }, m, { glatt: 1, weiss: null }), L = (x, y) => { const k = (y * r.bild.w + x) * 4; return [...r.bild.d.slice(k, k + 3)]; }, z = Array.from({ length: 60 }, (_, i) => L(15 + i, 190)[2]), wert = z.slice().sort((p, q) => p - q);
+  a.ok(wert[55] / wert[4] < 1.15, 'Falten ' + wert[55] / wert[4]); const p = L(110, 110); a.ok(p[0] > 1.8 * L(30, 190)[0] && p[2] < 90, 'Aufdruck ' + p); const f = parseInt(r.farbe.slice(5), 16); a.ok(f > 115 && f < 175, r.farbe);
+});
+test('Weissabgleich nur bei hellem, farblosem Grund', () => {
+  const bau = c => { const d = new Uint8ClampedArray(100 * 100 * 4); for (let i = 0; i < 1e4; i++) d.set([...c, 255], i * 4); return { w: 100, h: 100, d }; }, m = new Float32Array(1e4); a.deepEqual(weissVon(bau([220, 214, 200]), m), [220, 214, 200]); a.equal(weissVon(bau([170, 120, 70]), m), null); a.equal(weissVon(bau([60, 60, 60]), m), null);
+});
+test('Scan-Angaben aus einer Sicherung', () => {
+  a.equal(pruefScan(null), null); a.deepEqual(pruefScan({ v: 9, kontur: [[0, 2]], b: 99, x: '<b>' }), { v: 1 }); const k = Array.from({ length: 20 }, (_, i) => [i / 20, .5]); a.deepEqual(pruefScan({ kontur: k, b: .52 }), { v: 1, kontur: k, b: .52 }); a.equal(kasten(new Float32Array(9).fill(2), 3, 3, 1)[4], 2);
+});

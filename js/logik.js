@@ -81,3 +81,9 @@ export function einraeumen(kleider, schrank) {
   }
   return { faecher: out, ohne };
 }
+
+/** Angaben eines Scans aus einer Sicherung prüfen: Umriss 0..1, Breite in Metern */
+export function pruefScan(s) {
+  if (!s || typeof s !== 'object') return null; const o = { v: 1 }, k = s.kontur;
+  if (Array.isArray(k) && k.length >= 12 && k.length <= 400 && k.every(p => Array.isArray(p) && p.length === 2 && p.every(v => Number.isFinite(v) && v >= 0 && v <= 1))) o.kontur = k; if (Number.isFinite(s.b) && s.b >= .05 && s.b <= 2.5) o.b = s.b; return o;
+}
