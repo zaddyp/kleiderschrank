@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<title>Kleiderschrank</title>
+<meta name="claude:search" content="App für den eigenen Kleiderschrank: ein 3D-Schrank mit einstellbaren Massen und Fächern, Kleider mit Foto, Nummer oder gespeicherter Produktseite erfassen, Looks zusammenstellen und an einer 3D-Figur mit eigenen Körpermassen anprobieren. Heller Raum in Puder und Bordeaux. Digitaler Kleiderschrank, Outfit-Planer, virtuelle Anprobe.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kleiderschrank">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header><h1 id="title">Kleiderschrank</h1><span id="hact"></span></header>
+<main id="main"><p class="none">Der Schrank wird eingeräumt …</p></main>
+<button class="fab" id="fab" data-act="neu" aria-label="Kleidungsstück erfassen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<nav id="tabs" aria-label="Bereiche">
+<button data-act="tab" data-id="schrank"><svg viewBox="0 0 24 24"><path d="M4 3h16v17H4zM12 3v17M9.500 11v2M14.500 11v2M6 20v1.500M18 20v1.500"/></svg>Schrank</button>
+<button data-act="tab" data-id="kleider"><svg viewBox="0 0 24 24"><path d="M8.500 4l-5.500 3 2 4.500 2-.8V20h10v-9.300l2 .8 2-4.500L15.500 4a3.500 3.500 0 0 1-7 0z"/></svg>Kleider</button>
+<button data-act="tab" data-id="looks"><svg viewBox="0 0 24 24"><path d="M12 9V7.500a2 2 0 1 0-2-2M12 9l9 7.500c.8.700.4 1.500-.6 1.500H3.600c-1 0-1.400-.8-.6-1.500z"/></svg>Looks</button>
+<button data-act="tab" data-id="anprobe"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.300"/><path d="M7 10.500c3-1.500 7-1.500 10 0M9 10v5l1 6M15 10v5l-1 6M9 15h6"/></svg>Anprobe</button>
+<button data-act="tab" data-id="mehr"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></svg>Mehr</button>
+</nav>
+<dialog id="sheet"><div class="bar"><b id="stitle"></b><button class="round" data-act="zu" aria-label="Schliessen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="sbody"></div></dialog>
+<div id="toast" role="status"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
