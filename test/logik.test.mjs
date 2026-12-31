@@ -46,3 +46,9 @@ test('Schräger Bund bleibt ganz, ein Bügel in der Mitte verschwindet', async (
   const [b, i] = bau((x, y) => x > 20 && x < 180 && y < 190 && y > 10 + (x - 20) * .25 ? y < 70 ? [40, 120, 220] : [20, 25, 60] : null), n = b.reduce((s, v) => s + v); ohneBuegel(b, i); a.equal(b.reduce((s, v) => s + v), n);
   const [c, j] = bau((x, y) => y > 50 && y < 190 && x > 30 && x < 170 ? [60, 90, 160] : y > 38 && y <= 50 && x > 60 && x < 140 || y > 10 && y <= 38 && Math.abs(x - 100) < 4 ? [20, 20, 20] : null); a.equal(ohneBuegel(c, j), true); a.equal(c[25 * w + 100], 0); a.equal(c[45 * w + 100], 0); a.equal(c[120 * w + 100], 1);
 });
+test('Anzeigebild: Form wird symmetrisch, eine einzelne Tasche bleibt auf ihrer Seite', async () => {
+  const { anzeigebild } = await import('../js/anzeige.js'), w = 320, h = 360, d = new Uint8ClampedArray(w * h * 4); // Rumpf mit zwei verschieden schrägen Ärmeln, Tasche rechts
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = x - 160, l = -u, arm = (q, s) => q > 50 && q < 125 && y > 30 + (q - 50) * s && y < 95 + (q - 50) * s, an = Math.abs(u) < 70 && y > 25 && y < 330 || arm(u, .9) || arm(l, .5), t = u > 18 && u < 50 && y > 110 && y < 150; if (an) d.set(t ? [200, 40, 40, 255] : [90, 130, 190, 255], (y * w + x) * 4); }
+  const r = anzeigebild({ w, h, d }, { typ: 'tshirt', uni: false }), { bild: b } = r; let un = 0, voll = 0, links = 0, rechts = 0; for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) { const k = (y * b.w + x) * 4, m = (y * b.w + b.w - 1 - x) * 4; if (b.d[k + 3] > 127) { voll++; if (b.d[m + 3] <= 127) un++; if (b.d[k] > 140 && b.d[k + 2] < 90) x < b.w / 2 ? links++ : rechts++; } }
+  a.ok(un / voll < .02, 'ungleich ' + un / voll); a.equal(links, 0); a.ok(rechts > 900 && rechts < 1800, 'Tasche ' + rechts);
+});

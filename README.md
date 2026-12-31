@@ -23,6 +23,7 @@ App für den eigenen Kleiderschrank: 3D-Schrank, Kleider, Looks und Anprobe an e
 | `vorlagen/*.bin` | Fertig gerechneter Faltenwurf je Schnitt |
 | `js/scan.js`, `css/scan.css` | Scan: Kamera, Rückseite, Nachbessern, Farbabgleich, Vorschau |
 | `js/scan-arbeiter.js`, `js/freistellen.js`, `js/auffrischen.js`, `js/bildkern.js` | Rechnet im Hintergrund: Maske, Kleidungsart, Falten und Schatten, Umriss |
+| `js/anzeige.js` | 2D-Anzeigebild: symmetrisch in Form ziehen, glätten, weich beleuchten |
 | `js/relief.js` | Räumliche Vorschau direkt aus dem Scan |
 | `js/foto.js` | Einfaches Freistellen als Ersatz, wenn das Modell nicht startet |
 | `js/schrank3d.js`, `js/avatar3d.js`, `js/szene.js` | Schrank, Figur mit Kleidern, gemeinsame 3D-Teile |

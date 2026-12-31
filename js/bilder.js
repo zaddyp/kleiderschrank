@@ -4,7 +4,7 @@ import { VORLAGEN, vorlageVon } from './vorlagen.js';
 const STAND = 'vorschau-1', fertig = new Map(), stueck = new Map(), reihe = [], warten = new Map(), esc = s => String(s).replace(/[^\w#|.-]/g, '');
 export const schluessel = x => esc([vorlageVon(x), x.stoff || '', x.farbe, x.farbe2 || '', x.muster || 'uni'].join('|'));
 /** Attribute für ein <img>: eigenes Foto, fertige Vorschau oder vorerst die Zeichnung */
-export function quelle(x) { const s = u => `src="${String(u).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')}"`; if (x.foto) return s(bild(x)); const k = schluessel(x), f = fertig.get(k); if (f) return s(f); stueck.set(k, { typ: x.typ, vorlage: x.vorlage, stoff: x.stoff, farbe: x.farbe, farbe2: x.farbe2, muster: x.muster }); return s(bild(x)) + ` data-v="${k}"`; }
+export function quelle(x) { const s = u => `src="${String(u).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')}"`; if (x.anzeige) return s(bild({ id: x.id + '|anzeige', foto: x.anzeige })) + ' data-anzeige'; if (x.foto) return s(bild(x)); const k = schluessel(x), f = fertig.get(k); if (f) return s(f); stueck.set(k, { typ: x.typ, vorlage: x.vorlage, stoff: x.stoff, farbe: x.farbe, farbe2: x.farbe2, muster: x.muster }); return s(bild(x)) + ` data-v="${k}"`; }
 
 let studio = null;
 async function auf() {
