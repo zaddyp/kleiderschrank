@@ -3,7 +3,7 @@
 import { TYPEN } from './daten.js';
 import { farbregel, hsl, neutral } from './logik.js';
 import { VORLAGEN, istWeste, mitArm, platz } from './vorlagen.js';
-import * as SAMMLUNG from './sammlung-stil.js';
+import { fuerVon as modellFuer, stileVon } from './sammlung-stil.js';
 import { STOFF_STANDARD } from './stoffe.js';
 import { STOFFWERTE, STILWERTE, REGELN } from './wissen-werte.js';
 
@@ -12,12 +12,10 @@ const kl = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* Geschlecht */
 export const FUER = { damen: 'Damen', herren: 'Herren', beide: 'Damen und Herren' };
-const DAMEN = W(`crop traegertop neckholder bodyshirt wasserfall polodame bluse schluppenbluse puffbluse tunika wickelbluse businessbluse seidenbluse blusevauschnitt mohairpullover twinset boucleblazer damenblazer longblazer spitzblazer kragenlosmantel cape weitehose palazzo culotte zigarettenhose marlenehose leggings schlaghose mom langschaft stiefelette ballerina pumps blockpumps kittenpumps sandalette handtasche shopper kettentasche schultertasche clutch beuteltasche strohtasche businesstote sonnenhut taillenguertel perlenkette kette katzenbrille slip bh bikini badeanzug strumpfhose`);
-const HERREN = W(`smokinghemd hemdhai hemdumschlag hemdkontrast zweireiher smoking sakkoslim sakkodrei sakkonadel sakkoglencheck fischgratsakko tweedsakko cordsakko hopsacksakko leinensakko seersuckersakko jerseysakko goldknopfblazer zweireihergold samtsakko dinnerjacket gilet westezweireihig tweedweste smokinghose boxershorts hosentraeger einstecktuch einstecktuchmuster einstecktuchgerade einstecktuchbausch mknoepfe mknoepfegold klammer`);
 /** Für wen ein Stück gedacht ist. Die eigene Angabe geht vor, dann die Sammlung, dann Art und Name */
 export function fuerVon(x) {
   if (Object.hasOwn(FUER, x.fuer || '')) return x.fuer; const v = eigen(x);
-  if (v) return SAMMLUNG.fuerVon ? SAMMLUNG.fuerVon(v) : DAMEN.has(v) || ['rock', 'kleid'].includes(x.typ) ? 'damen' : HERREN.has(v) || x.typ === 'krawatte' ? 'herren' : 'beide';
+  if (v) return modellFuer(v);
   const n = `${x.name || ''} ${x.marke || ''}`; if (/\b(damen|frauen|women|ladies)/i.test(n)) return 'damen'; if (/\b(herren|männer|men|mens)\b/i.test(n)) return 'herren';
   if (['rock', 'kleid'].includes(x.typ) || /bluse|pumps|ballerina|handtasche|clutch|\bbh\b|bikini/i.test(n)) return 'damen'; return x.typ === 'krawatte' ? 'herren' : 'beide';
 }
@@ -28,13 +26,13 @@ const passtZu = (x, fuer) => fuer === 'beide' || [fuer, 'beide'].includes(fuerVo
 /* Stil: 0 Sport, 1 Freizeit, 2 Smart Casual, 3 Business Casual, 4 Business, 5 festlich */
 const STUFE = { sport: 0, freizeit: 1, smart: 2, bcasual: 3, business: 4, fest: 5 }, STUFENKEY = Object.keys(STUFE), STUFENNAME = ['Sport', 'Freizeit', 'Smart Casual', 'Business Casual', 'Business', 'Festlich'];
 const ART_STUFE = { tshirt: [1, 2], hemd: [2, 4], pullover: [1, 3], blazer: [2, 4], jacke: [1, 2], mantel: [2, 5], hose: [2, 4], jeans: [1, 2], shorts: [1, 2], rock: [1, 4], kleid: [1, 4], sneaker: [1, 2], boots: [1, 3], halbschuh: [2, 4], sandale: [1, 2], tasche: [1, 3], schal: [1, 4], muetze: [1, 2], guertel: [1, 4], krawatte: [3, 5], brille: [1, 3], schmuck: [1, 4], waesche: [0, 5] };
-const SPORT = W(`sporttop trainingsjacke trackpants leggings sportshorts radlerhose laufschuh sporttasche sportsocken`), SPEZIAL = W(`skihose pyjamahose badeshorts badeschuh bikini badeanzug koffer weekender gummistiefel`);
+const SPEZIAL = W(`skihose pyjamahose badeshorts badeschuh bikini badeanzug koffer weekender gummistiefel`);
 /** Von welcher bis zu welcher Stufe ein Stück passt */
 export function stufen(x) {
-  const v = eigen(x), s = v && SAMMLUNG.stileVon ? SAMMLUNG.stileVon(x) : Object.entries(SAMMLUNG.STIL_IDS).filter(([, l]) => l.has(v)).map(([k]) => k), z = s.map(k => STUFE[k]).filter(n => n != null);
-  if (z.length) return [Math.min(...z), Math.max(...z)]; return SPORT.has(v) ? [0, 1] : v && !['guertel', 'schal', 'schmuck', 'brille', 'waesche'].includes(x.typ) ? [1, Math.max(1, ART_STUFE[x.typ][0])] : ART_STUFE[x.typ];
+  const z = (eigen(x) ? stileVon(x) : []).map(k => STUFE[k]).filter(n => n != null);
+  return z.length ? [Math.min(...z), Math.max(...z)] : ART_STUFE[x.typ];
 }
-const ZIEL = { alltag: 1.6, arbeit: 3.2, abend: 3, sport: 0 }, fern = ([a, b], s) => s < a ? a - s : s > b ? s - b : 0;
+const ZIEL = { alltag: 1.6, arbeit: 3.4, abend: 3.4, sport: 0 }, fern = ([a, b], s) => s < a ? a - s : s > b ? s - b : 0;
 /** Gemeinsame Stufe eines Looks, möglichst nahe am Anlass, und wie weit einzelne Stücke davon abweichen */
 export function stilVon(teile, anlass = 'alltag') {
   const S = teile.map(stufen), ab = s => S.reduce((n, r) => n + fern(r, s), 0); let best = null;
@@ -44,22 +42,25 @@ export function stilVon(teile, anlass = 'alltag') {
 /* Wärme: Dämmwert ungefähr in clo, der üblichen Einheit für Kleidung */
 const WARM = { tshirt: .14, hemd: .22, pullover: .32, blazer: .36, jacke: .42, mantel: .66, hose: .25, jeans: .27, shorts: .08, rock: .14, kleid: .27, sneaker: .05, boots: .12, halbschuh: .05, sandale: .01, schal: .12, muetze: .08, waesche: 0 };
 /** Übliche Wärme des Stoffs je Art auf der Skala der Wissensdatenbank (0 bis 5), jede Stufe mehr oder weniger zählt STUFE_WARM */
-const STOFF_MITTE = { tshirt: 1, hemd: 1, pullover: 3, blazer: 2, jacke: 2, mantel: 4, hose: 2, jeans: 2, rock: 1, kleid: 1, schal: 4, muetze: 3 }, STUFE_WARM = .05, wert = (x, i) => STOFFWERTE[stoff(x)]?.[i];
+const STOFF_MITTE = { tshirt: 1, hemd: 1, pullover: 3, blazer: 2, jacke: 2, mantel: 4, hose: 2, jeans: 2, rock: 1, kleid: 1, schal: 4, muetze: 3 }, STUFE_WARM = .05, 
+  // Stoffe, zu denen es noch keinen eigenen Artikel gibt: [Wärme, Nässe] auf derselben Skala
+  WEITERE = Object.fromEntries(`tropical 1 1,kammgarn 2 1,fresco 1 1,pickpick 2 1,vogelauge 2 1,fischgratfein 2 1,wollflanell 3 1,mohairwolle 2 1,donegal 4 2,loden 5 3,walk 4 2,kamelhaar 5 1,alpaka 5 1,hemdtwill 1 1,pinpoint 1 1,filafil 1 1,chambray 1 1,batist 0 1,hemdfischgrat 1 1,dobby 1 1,crepe 1 0,lyocell 1 0,musselin 0 1,organza 0 0,seidentwill 1 0,crepedechine 1 0,dupion 1 0,jacquard 2 0,lurex 3 1,merino 3 1,lammwolle 4 1,patent 4 1,perlstrick 4 1,ajour 1 1,interlock 1 1,frenchterry 2 1,milano 2 1,moleskin 3 1,breitcord 3 1,popelinestretch 1 1,rohdenim 2 1,cavalry 3 1,wachs 3 3,mikrofaser 2 2,neopren 2 1,nappa 3 2,saffiano 3 2,nubuk 3 0,pythonleder 2 2`.split(',').map(l => { const [k, ...n] = l.split(' '); return [k, [k, ...n.map(Number)]]; })),
+  stoffwert = (s, i) => (STOFFWERTE[s] || WEITERE[s])?.[i], wert = (x, i) => stoffwert(stoff(x), i), stamm = x => VORLAGEN[eigen(x)]?.von || '';
 const EINZELN = { daunenjacke: .8, daunenmantel: 1, teddymantel: .85, daunenleicht: .52, daunenweste: .34, steppblazer: .32, steppjacke: .5, shearling: .75, parka: .78, cape: .5, skihose: .5, regenjacke: .32, regenmantel: .36, windjacke: .3, trainingsjacke: .28, wolloverhemd: .36, trenchcoat: .5, kurztrench: .46, carcoat: .52, langschaft: .16, cap: .01, capcord: .03, strohhut: 0, sonnenhut: 0, fischerhut: .01, fedora: .04, seidentuch: .02, seidenschal: .05, handschuhe: .06, strickhandschuhe: .06, faeustlinge: .08, handschuhwild: .06, strumpfhose: .1 };
 export function waerme(x) {
-  const v = eigen(x); if (Object.hasOwn(EINZELN, v)) return EINZELN[v]; const w = WARM[x.typ]; if (!w) return 0; if (istWeste(x)) return .12;
+  const v = eigen(x); if (Object.hasOwn(EINZELN, v)) return EINZELN[v]; const u = stamm(x); if (Object.hasOwn(EINZELN, u)) return Math.max(.01, EINZELN[u] + ((wert(x, 1) ?? 2) - (stoffwert(VORLAGEN[u]?.stoff, 1) ?? 2)) * STUFE_WARM); const w = WARM[x.typ]; if (!w) return 0; if (istWeste(x)) return .12;
   let o = w + (x.typ in STOFF_MITTE ? ((wert(x, 1) ?? STOFF_MITTE[x.typ]) - STOFF_MITTE[x.typ]) * STUFE_WARM : 0); if (v && ['tshirt', 'hemd', 'pullover', 'kleid'].includes(x.typ)) { const a = VORLAGEN[v].p?.aermel; if (!mitArm(x)) o -= .05; else if (x.typ === 'tshirt' ? a > .4 : a < .4) o += x.typ === 'tshirt' ? .08 : -.06; } return Math.max(.01, o);
 }
 /** So viel Wärme braucht, wer bei dieser gefühlten Temperatur unterwegs ist */
 export const bedarf = t => kl(1.72 - .053 * t, .24, 2.5);
 
 /* Regen und Schnee */
-const DICHT = W(`regenjacke regenmantel parka trenchcoat kurztrench wachsjacke softshell windjacke daunenmantel carcoat gummistiefel`);
-const dicht = x => DICHT.has(eigen(x)) || ['jacke', 'mantel'].includes(x.typ) && wert(x, 2) === 3 || !eigen(x) && /regen|rain|wasserdicht|waterproof|gore/i.test(`${x.name} ${x.material || ''}`), heikel = x => x.typ === 'sandale' || (wert(x, 2) ?? 1) < (zone(x) === 'schuhe' ? 2 : 1) || !eigen(x) && /wildleder|suede|velours/i.test(`${x.name} ${x.material || ''}`);
+const DICHT = W(`regenjacke regenmantel parka trenchcoat kurztrench wachsjacke softshell windjacke daunenmantel carcoat hardshell regenmanteltechnik gummistiefel`);
+const dicht = x => DICHT.has(eigen(x)) || DICHT.has(stamm(x)) && wert(x, 2) >= 2 || ['jacke', 'mantel'].includes(x.typ) && wert(x, 2) === 3 || !eigen(x) && /regen|rain|wasserdicht|waterproof|gore/i.test(`${x.name} ${x.material || ''}`), heikel = x => x.typ === 'sandale' || (wert(x, 2) ?? 1) < (zone(x) === 'schuhe' ? 2 : 1) || !eigen(x) && /wildleder|suede|velours/i.test(`${x.name} ${x.material || ''}`);
 
 /* Jahreszeit */
 export const jahreszeit = (d = new Date()) => ['winter', 'winter', 'fruehling', 'fruehling', 'fruehling', 'sommer', 'sommer', 'sommer', 'herbst', 'herbst', 'herbst', 'winter'][d.getMonth()];
-const SOMMERSTOFF = W('leinen seersucker stroh chiffon'), WINTERSTOFF = W('cord tweed flanell teddy grobstrick zopf daune samt mohair mantelwolle fleece');
+const SOMMERSTOFF = W('leinen seersucker stroh chiffon tropical fresco musselin batist ajour organza'), WINTERSTOFF = W('cord tweed flanell teddy grobstrick zopf daune samt mohair mantelwolle fleece wollflanell donegal loden walk kamelhaar alpaka lammwolle patent perlstrick moleskin breitcord');
 const JZ = { winter: 'Winter', fruehling: 'Frühling', sommer: 'Sommer', herbst: 'Herbst' };
 /** Farbe und Stoff zur Jahreszeit, -1 bis 1 */
 export function saisonwert(x, jz) {
@@ -68,7 +69,7 @@ export function saisonwert(x, jz) {
 }
 
 /* Lederfarben: Gürtel und Tasche zu den Schuhen */
-const LEDER = W('leder narbenleder wildleder lack flechtleder kroko'), ledern = x => LEDER.has(stoff(x)), farbab = (a, b) => { const [h, s, l] = hsl(a), [i, t, m] = hsl(b), d = Math.abs(h - i); return Math.abs(l - m) + Math.abs(s - t) * .25 + (s > .15 && t > .15 ? Math.min(d, 360 - d) / 180 : 0); };
+const LEDER = W('leder narbenleder wildleder lack flechtleder kroko nappa saffiano nubuk pythonleder'), ledern = x => LEDER.has(stoff(x)), farbab = (a, b) => { const [h, s, l] = hsl(a), [i, t, m] = hsl(b), d = Math.abs(h - i); return Math.abs(l - m) + Math.abs(s - t) * .25 + (s > .15 && t > .15 ? Math.min(d, 360 - d) / 180 : 0); };
 
 const satz = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' und ' + l.at(-1), grad = t => `${String(t).replace('-', 'minus ')} Grad`;
 /** Umstände für die Bewertung: Wetter eines Tages oder nur «kalt» und «warm» */
@@ -82,7 +83,7 @@ function werten(teile, U) {
   if (typ('shorts') && (U.t < 17 || typ('mantel') || typ('boots'))) return null; if (schuh?.typ === 'sandale' && (U.t < 18 || U.nass || typ('mantel'))) return null;
   if (U.t > 23 && (typ('boots') || typ('mantel') || U.t > 26 && typ('pullover'))) return null;
   const warm = teile.reduce((s, x) => s + waerme(x), 0), fehl = warm - bedarf(U.t), F = farbregel(teile), S = stilVon(teile, U.anlass); let p = 0;
-  p -= Math.max(0, Math.abs(fehl) - .12) * 6; p += F.p * .55; p -= S.bruch * 1.1 + Math.abs(S.stufe - ZIEL[U.anlass]) * .7; p += teile.reduce((s, x) => s + saisonwert(x, U.jz), 0) / teile.length;
+  p -= Math.max(0, Math.abs(fehl) - .12) * 6; p += F.p * .55; p -= S.bruch * 1.1 + Math.abs(S.stufe - ZIEL[U.anlass]) * .7; p += teile.reduce((s, x) => s + Math.min(.5, saisonwert(x, U.jz) * (saisonwert(x, U.jz) < 0 ? 1.2 : .3)), 0);
   const K = STILWERTE[STUFENKEY[Math.round(S.stufe)]]; if (K) { if (schuh && K.schuhe.includes(eigen(schuh))) p += .4; if (S.stufe >= 3 && teile.some(x => x.muster && x.muster !== 'strick' && !K.muster.includes(x.muster))) p -= .8; }
   const aussen = [...teile].reverse().find(x => zone(x) === 'schicht'); if (!aussen && (U.t < 11 || U.nass && U.t < 18)) p -= 1.6; if (aussen?.typ === 'blazer' && U.t < 4) p -= .8;
   if (U.schnee && schuh && schuh.typ !== 'boots') p -= 1.2; if (U.nass) { if (schuh && heikel(schuh)) p -= 4; if (schuh && ['boots'].includes(schuh.typ)) p += .6; if (aussen && dicht(aussen)) p += 1.4; else if (aussen && heikel(aussen)) p -= 1; }
@@ -91,7 +92,7 @@ function werten(teile, U) {
 const tageHer = x => x.zuletzt ? kl((Date.now() - x.zuletzt) / 864e5, 0, 60) : 60;
 /** Stücke, die für Anlass, Wetter und Geschlecht in Frage kommen */
 function auswahl(alle, U) {
-  return alle.filter(x => { const v = eigen(x); if (x.wasch || !passtZu(x, U.fuer) || !(x.anlass || []).includes(U.anlass) && zone(x) !== 'acc') return false; if (SPEZIAL.has(v) && !(v === 'gummistiefel' && U.nass) && !(U.anlass === 'sport' && U.t < 3 && v === 'skihose')) return false; return x.saison === 'kalt' ? U.t < 18 : x.saison === 'warm' ? U.t > 12 : true; });
+  return alle.filter(x => { const v = eigen(x); if (x.wasch || !passtZu(x, U.fuer) || !(x.anlass || []).includes(U.anlass) && zone(x) !== 'acc') return false; if ((SPEZIAL.has(v) || SPEZIAL.has(stamm(x))) && !(v === 'gummistiefel' && U.nass) && !(U.anlass === 'sport' && U.t < 3 && v === 'skihose')) return false; return x.saison === 'kalt' ? U.t < 18 : x.saison === 'warm' ? U.t > 12 : true; });
 }
 /** Ergänzt Accessoires, die zum Look passen: Gürtel, Krawatte, Schal, Mütze, Handschuhe, Tasche, Sonnenbrille, Uhr */
 function schmuecken(teile, acc, U, R) {
@@ -100,7 +101,7 @@ function schmuecken(teile, acc, U, R) {
   const zuSchuh = x => R.schuh && ledern(x) && ledern(R.schuh) ? 1 - farbab(x.farbe, R.schuh.farbe) * 3 : 0, kalt = R.fehl < .15;
   if (['hose', 'jeans', 'shorts'].some(typ)) dazu(x => x.typ === 'guertel' && !/hosentraeger|taillen/.test(x.vorlage || ''), zuSchuh, 0);
   const sakko = teile.some(x => x.typ === 'blazer' && !istWeste(x)); if (U.anlass !== 'alltag' && typ('hemd') && sakko && stufe >= 3.5 && fuerVon(teile.find(x => x.typ === 'hemd')) !== 'damen') dazu(x => x.typ === 'krawatte' && platz(x, 'acc') === 'krawatte', () => 0, .4);
-  if (U.t < 9 && kalt) dazu(x => x.typ === 'schal' && waerme(x) > .06); if (U.t < 5 && kalt && stufe < 4) dazu(x => x.typ === 'muetze' && waerme(x) > .05); if (U.t < 4) dazu(x => x.typ === 'waesche' && /hands|faeust/.test(x.vorlage || ''));
+  if (U.t < 9 && kalt) dazu(x => x.typ === 'schal' && waerme(x) > .06); if (U.t < 5 && kalt && stufe < 4) dazu(x => x.typ === 'muetze' && waerme(x) > .05); if (U.t < 4) dazu(x => x.typ === 'waesche' && /hands|handschuh|faeust/.test(x.vorlage || ''));
   if (U.t < 16 && (typ('rock') || typ('kleid'))) dazu(x => x.vorlage === 'strumpfhose'); if (U.tag && U.tag.code <= 1 && U.t > 14) dazu(x => x.typ === 'brille' && /sonnen|piloten|katzen/.test(x.vorlage || ''));
   dazu(x => x.typ === 'tasche' && (U.anlass === 'sport' || x.vorlage !== 'sporttasche') && !(U.nass && heikel(x)), zuSchuh, .2); return o;
 }
