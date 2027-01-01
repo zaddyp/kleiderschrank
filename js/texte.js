@@ -1,9 +1,10 @@
 // Versionsverlauf, Neuigkeiten, Tutorials und Anleitung.
 // Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TUTORIALS und ANLEITUNG nachführen.
-export const VERSION = '1.8';
+export const VERSION = '1.9';
 
 /** Patch Notes, neuste Version zuoberst: höchstens vier Stichworte pro Version, nur was neu ist */
 export const VERLAUF = [
+  { v: '1.9', d: '1. Januar 2027', t: ['Sammlung mit 755 Stücken und 104 Stoffen', 'Stile neu zugeordnet, auch bei den Anzügen', 'Farben pro Modell', 'Filter für Damen und Herren'] },
   { v: '1.8', d: '1. Januar 2027', t: ['Kurze Tutorials zu jeder Funktion', 'Anleitung mit Suche', 'Patch Notes und Neuigkeiten'] },
   { v: '1.7', d: '31. Dezember 2026', t: ['Körperscan für die eigene Figur', 'Zwei neue Standardfiguren'] },
   { v: '1.6', d: '31. Dezember 2026', t: ['Figur nach deinen Massen', 'Kleider fallen am Körper wie echter Stoff', 'Krawatten und Fliegen in allen Farben und Mustern'] },
@@ -17,6 +18,7 @@ export const VERLAUF = [
 
 /** Erscheint nach einem Update einmal. go: Reiter oder Blatt zum Ausprobieren */
 export const NEWS = [
+  { v: '1.9', ic: 'M8.500 4l-5.500 3 2 4.500 2-.8V20h10v-9.300l2 .8 2-4.500L15.500 4a3.500 3.500 0 0 1-7 0z', t: 'Grössere Sammlung', x: '755 Stücke aus 104 Stoffen. Unter dem Bild siehst du, in wie vielen Farben es ein Modell gibt, und bei Anzügen, zu welchem Stil deine Auswahl passt.', go: 'fundus', b: 'Zur Sammlung' },
   { v: '1.8', ic: 'M8 5l11 7-11 7z', t: 'Tutorials', x: 'Beim ersten Benutzen zeigt dir ein kurzes Tutorial, wie eine Funktion geht. Alle findest du unter «Mehr».', go: 'tutorials', b: 'Zu den Tutorials' },
   { v: '1.8', ic: 'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14', t: 'Anleitung', x: 'Alles zum Nachlesen, mit Suche. Die Patch Notes zeigen dir, was in welcher Version neu ist.', go: 'anleitung', b: 'Zur Anleitung' },
   { v: '1.7', ic: 'M14.300 5a2.300 2.300 0 1 1-4.600 0a2.300 2.300 0 0 1 4.600 0zM7 10.500c3-1.500 7-1.500 10 0M9 10v5l1 6M15 10v5l-1 6M9 15h6', t: 'Körperscan', x: 'Zwei Aufnahmen genügen, und die Figur übernimmt deine Masse. Die Bilder werden nie gespeichert.', go: 'anprobe', b: 'Zur Anprobe' },
@@ -34,9 +36,9 @@ export const TUTORIALS = [
   { id: 'sammlung', t: 'Sammlung nutzen', x: 'Fertige Schnitte und ganze Anzüge', s: [
     ['schrank', '#fab', 'Neues Stück', 'Tippe auf das Plus.'],
     ['neu', '[data-act=fundus]', 'Sammlung öffnen', 'Tippe auf «Aus der Sammlung wählen».'],
-    ['fundus', '[aria-label=Stil]', 'Stil wählen', 'Zeigt nur, was zu Business, Business Casual oder Smart Casual passt.'],
+    ['fundus', '[aria-label=Stil]', 'Stil wählen', 'Zeigt nur, was zu Business, Business Casual, Smart Casual, Freizeit, Festlich oder Sport passt. Darunter wählst du Damen oder Herren.'],
     ['fundus', '[aria-label=Kategorie]', 'Kategorie wählen', 'Wische seitwärts, um alle zu sehen.'],
-    ['fundus', '#sbody .raster .karte', 'Stück antippen', 'Tippe auf das Stück, das deinem am nächsten kommt.'],
+    ['fundus', '#sbody .raster .karte', 'Stück antippen', 'Die Punkte unter dem Bild zeigen, in welchen Farben es das Modell gibt. Tippe auf das Stück, das deinem am nächsten kommt.'],
     ['anzug', '[data-act=anzugrein]', 'Ganzer Anzug', 'Passe oben Farbe, Stoff und Muster an. Die Teile kommen einzeln in den Schrank und zusammen als Look.', 1],
     ['form', '.duo:has(#e-stoff)', 'Stoff und Muster', 'Das Bild ändert sich sofort mit. Gib dem Stück noch einen Namen und speichere es.']] },
   { id: 'nummer', t: 'Nummer und Strichcode', x: 'Angaben übernehmen statt tippen', s: [
@@ -84,7 +86,7 @@ export const TUTORIALS = [
 export const ANLEITUNG = [
   ['Erste Schritte', ['Der Schrank enthält am Anfang erfundene Beispiele. Unter «Kleider» entfernst du sie mit einem Tipp.', 'Erfasse dann dein erstes Stück mit dem Plus. Beim ersten Benutzen einer Funktion zeigt dir ein kurzes Tutorial, wie sie geht. Unter «Mehr» bei «Tutorials» schaltest du das aus.'], ['erfassen']],
   ['Kleider scannen', ['Lege das Stück glatt und ganz sichtbar auf einen ruhigen, andersfarbigen Hintergrund und halte die Kamera gerade darüber. Ein Foto aus der Mediathek geht ebenso.', 'Nach der Aufnahme wechselst du zwischen Foto, «Wie neu», Anzeigebild und 3D. Stimmt der Rand nicht, tippe auf «Nachbessern». Stimmt die Farbe nicht, tippe auf «Farbe abgleichen».', 'Für eine echte Rückseite brauchst du eine zweite Aufnahme. Die Wölbung in 3D ist geschätzt.', 'Beim ersten Mal lädt die App einige Megabyte. Danach läuft der Scan auch ohne Internet.'], ['erfassen']],
-  ['Sammlung und Anzüge', ['In der Sammlung findest du fertige Schnitte für Kleider, Schuhe und Accessoires. Farbe, Stoff und Muster stellst du danach selbst ein.', 'Ein Anzug kommt in einzelnen Teilen in den Schrank und zusätzlich als Look.', 'Bei den Krawatten wählst du zuerst Form und Muster, dann die Farbe.'], ['sammlung']],
+  ['Sammlung und Anzüge', ['In der Sammlung findest du fertige Schnitte für Kleider, Schuhe und Accessoires. Farbe, Stoff und Muster stellst du danach selbst ein.', 'Steht auf der Karte «4 Farben», gibt es das Modell in vier fertigen Farben. Beim Öffnen tippst du die gewünschte an, oder du mischst eine eigene.', 'Der Stil richtet sich nach Schnitt, Stoff, Muster und Farbe. Das lockerste Merkmal entscheidet: Ein Anzug aus dunkler Schurwolle ist Business, derselbe Anzug aus Leinen Smart Casual. Ein Smoking gehört zu Festlich.', 'Ein Anzug kommt in einzelnen Teilen in den Schrank und zusätzlich als Look.', 'Bei den Krawatten wählst du zuerst Form und Muster, dann die Farbe.'], ['sammlung']],
   ['Nummer, Strichcode und Produktseite', ['Nummer und Strichcode sucht die App nur in deiner privaten Datei. Ohne diese Datei kannst du die Nummer trotzdem beim Stück speichern.', 'Eine Produktseite sicherst du in Chrome als MHTML oder in Safari als Webarchiv und liest sie beim Erfassen ein. Prüfe die Angaben danach kurz.'], ['nummer']],
   ['Private Datei', ['Die private Datei ist eine ZIP mit Bildern und Angaben zu deinen Kleidern. Du liest sie unter «Mehr» ein.', 'Sie bleibt auf diesem Gerät und fehlt in der Sicherung. Löschst du sie, bleiben übernommene Kleider im Schrank.', 'Zum Ausprobieren gibt es unter «Mehr» erfundene Einträge.'], ['nummer']],
   ['Schrank', ['Ziehe, um den Schrank zu drehen, und tippe auf ein Kleid, um es zu öffnen. Die Knöpfe oben führen zu den einzelnen Fächern.', 'Unter «Schrank einrichten» bestimmst du Masse, Holz und bis zu acht Fächer.', 'Die App räumt von selbst ein. Im Stück wählst du unter «Platz im Schrank» ein festes Fach.'], ['schrank']],

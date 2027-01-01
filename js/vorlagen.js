@@ -122,7 +122,7 @@ import { LISTE } from './sammlung.js';
 export const VORLAGEN = LISTE({ top, bein, rockbau, recht, bogen });
 export const KATEGORIEN = {}; for (const [id, v] of Object.entries(VORLAGEN)) (KATEGORIEN[v.kat] ||= []).push(id);
 export const STANDARD = { tshirt: 'tshirt', hemd: 'hemd', pullover: 'pullover', blazer: 'blazer', jacke: 'jeansjacke', mantel: 'mantel', hose: 'chino', jeans: 'jeans', shorts: 'shorts', rock: 'faltenrock', kleid: 'kleid', sneaker: 'sneaker', boots: 'chelsea', halbschuh: 'derby', sandale: 'sandale', tasche: 'handtasche', schal: 'schal', muetze: 'muetze', guertel: 'guertel', krawatte: 'krawatte', brille: 'sonnenbrille', schmuck: 'uhr', waesche: 'socken' };
-const WESTE = new Set(['gilet', 'westezweireihig', 'tweedweste']), EIGEN = { einstecktuch: 'tuch', einstecktuchmuster: 'tuch', einstecktuchgerade: 'tuch', einstecktuchbausch: 'tuch', mknoepfe: 'mknopf', mknoepfegold: 'mknopf', klammer: 'klammer' };
+const WESTE = new Set(['gilet', 'westezweireihig', 'tweedweste', 'giletfein', 'giletflanell', 'giletkaro', 'giletleinen', 'smokingweste', 'giletjacquard']), EIGEN = { einstecktuch: 'tuch', einstecktuchmuster: 'tuch', einstecktuchgerade: 'tuch', einstecktuchbausch: 'tuch', einstecktuchseide: 'tuch', einstecktuchwolle: 'tuch', mknoepfe: 'mknopf', mknoepfegold: 'mknopf', klammer: 'klammer' };
 export const istWeste = x => x.typ === 'blazer' && WESTE.has(x.vorlage);
 /** Platz am Körper: Was denselben Platz braucht, ersetzt sich gegenseitig. Westen passen unter das Sakko, Einstecktücher zur Krawatte */
 export const platz = (x, zone) => istWeste(x) ? 'weste' : zone === 'acc' ? EIGEN[x.vorlage] || x.typ : zone;
