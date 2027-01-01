@@ -161,7 +161,7 @@ def pack(f):
     return j['meta'], r
 teile = {}; brauch = set()
 LISTE = {'augen': 'eyes_high-poly', 'brauen': 'eyebrows_eyebrow001', 'brauen2': 'eyebrows_eyebrow010', 'wimpern': 'eyelashes_eyelashes01', 'wimpern2': 'eyelashes_eyelashes04'}
-for n in 'short01 short02 short03 short04 bob01 bob02 long01 ponytail01 braid01 afro01 rehmanpolanski_hair_bun_brown toigo_curled_under_bob toigo_blunt_bob_with_bangs toigo_inverted_bob'.split(): LISTE['haar_' + n] = 'hair_' + n
+for n in 'short01 short04 long01 toigo_curled_under_bob'.split(): LISTE['haar_' + n] = 'hair_' + n
 def tri(sz, *L):
     o = [[] for _ in L]; i = 0
     for s in map(int, sz):

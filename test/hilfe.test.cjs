@@ -1,4 +1,4 @@
-// Tutorials, Anleitung, Patch Notes und Neuigkeiten: node test/hilfe.test.cjs (Server auf Port 8123). BILD=<pfad> speichert Bildschirmfotos.
+// Tutorials, Anleitung, Patch Notes und Neuigkeiten: node test/hilfe.test.cjs (Server auf Port 8123). BILD=<pfad> speichert Bildschirmfotos, ART=handy|klein|computer|ablauf prüft nur einen Teil.
 const { chromium } = require(process.env.PW || 'playwright'), a = require('node:assert/strict');
 const HIN = { neu: '#fab', fundus: '[data-act=fundus]', anzug: '.raster [data-act=anzug]', einrichten: '[data-act=einrichten]', stueck: '.karte', look: '[data-act=lookneu]' };
 (async () => {
@@ -7,6 +7,7 @@ const HIN = { neu: '#fab', fundus: '[data-act=fundus]', anzug: '.raster [data-ac
   const shot = async (p, n) => { if (process.env.BILD) { await p.waitForTimeout(500); await p.screenshot({ path: `${process.env.BILD}${n}.png` }); } }, tip = '#tut:not([hidden]) .tip';
   const breit = async (p, w) => a.ok(await p.evaluate(() => { const s = document.querySelector('#sheet'); return document.documentElement.scrollWidth <= innerWidth && s.scrollWidth <= s.clientWidth + 1; }), 'zu breit: ' + w);
   for (const [art, o] of [['handy', {}], ['klein', { viewport: { width: 360, height: 640 } }], ['computer', { viewport: { width: 1280, height: 800 } }]]) {
+    if (process.env.ART && process.env.ART !== art) continue;
     const { c, p } = await neu(o), { VERSION, VERLAUF, TUTORIALS, ANLEITUNG } = await p.evaluate(async () => ({ ...await import('/js/texte.js') }));
     await p.waitForTimeout(600); a.equal(await p.locator('#pop[open]').count(), 0, 'keine Neuigkeiten ohne Update');
     if (art === 'handy') {
@@ -28,6 +29,7 @@ const HIN = { neu: '#fab', fundus: '[data-act=fundus]', anzug: '.raster [data-ac
     }
     await c.close();
   }
+  if (process.env.ART && process.env.ART !== 'ablauf') { a.deepEqual(err, []); console.log('Hilfe in Ordnung:', process.env.ART); return b.close(); }
   // Nach einem Update: Neuigkeiten genau einmal. Tutorials kommen beim ersten Benutzen von selbst, aber nur einmal
   const { c, p } = await neu({}, { seen: null, tuts: {} }); await p.waitForSelector('#pop[open]'); a.match(await p.textContent('#pop'), /Tutorials/); await shot(p, 'neuigkeiten'); await p.click('[data-act=newsweiter]'); await p.click('[data-act=newsgo]'); await p.waitForSelector('#kapitel'); await p.click('[data-act=zu]');
   await p.click('nav [data-id=kleider]'); await p.waitForSelector(tip); await p.click('[data-tu=x]'); await p.waitForTimeout(700); a.equal(await p.locator('#tut').count(), 0); await p.reload(); await p.click('nav [data-id=kleider]'); await p.waitForTimeout(900); a.equal(await p.locator('#tut').count(), 0); a.equal(await p.locator('#pop[open]').count(), 0);

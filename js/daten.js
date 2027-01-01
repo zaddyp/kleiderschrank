@@ -19,12 +19,22 @@ export const HOLZ = { eiche: { name: 'Eiche', f: '#d2b48e', d: '#b08d63' }, nuss
 
 export const SCHRANK = { b: 300, h: 236, t: 60, holz: 'eiche', module: [{ typ: 'stange', b: 34 }, { typ: 'boden', b: 22 }, { typ: 'doppel', b: 28 }, { typ: 'schuhe', b: 16 }] };
 /** Standardfiguren: übliche Masse, ein Tipp in «Meine Figur» stellt sie ein. Haut, Haar- und Augenfarbe bleiben */
-export const STANDARD = { weiblich: { name: 'Standard Frau', groesse: 166, schulter: 39, brust: 90, taille: 73, huefte: 98, frisur: 'lang' }, maennlich: { name: 'Standard Mann', groesse: 179, schulter: 46, brust: 100, taille: 86, huefte: 100, frisur: 'kurzwild' } };
+export const STANDARD = { weiblich: { name: 'Standard Frau', groesse: 166, schulter: 39, brust: 90, taille: 73, huefte: 98, frisur: 'lang' }, maennlich: { name: 'Standard Mann', groesse: 179, schulter: 46, brust: 100, taille: 86, huefte: 100, frisur: 'mittel' } };
 /** Freiwillige Zusatzmasse in cm, etwa aus dem Körperscan: [von, bis] */
 export const ZUSATZMASSE = { hals: [26, 56], oberarm: [18, 56], oberschenkel: [36, 92], wade: [24, 62], beinlaenge: [60, 104], armlaenge: [38, 76] };
-export const KOERPER = { groesse: 176, schulter: 44, brust: 96, taille: 82, huefte: 98, haut: '#dcab8a', haar: '#3a2a22', frisur: 'kurz', figur: 'neutral', augen: 'braun' };
-export const FIGUREN = { weiblich: 'Weiblich', neutral: 'Neutral', maennlich: 'Männlich' }, AUGEN = { braun: 'Braun', dunkelbraun: 'Dunkelbraun', bernstein: 'Hellbraun', gruen: 'Grün', blau: 'Blau', hellblau: 'Hellblau', grau: 'Grau' };
-export const FRISUREN = { kurz: 'Kurz', kurzseite: 'Kurz, gescheitelt', kurzlocker: 'Kurz, locker', kurzwild: 'Kurz, voll', afro: 'Afro', bob: 'Bob', bobwellig: 'Bob, wellig', bobrund: 'Bob, nach innen', bobpony: 'Bob mit Pony', bobschraeg: 'Bob, schräg', lang: 'Lang', zopf: 'Pferdeschwanz', geflochten: 'Geflochten', dutt: 'Dutt', keine: 'Keine Haare' };
+export const KOERPER = { groesse: 166, schulter: 39, brust: 90, taille: 73, huefte: 98, haut: '#dcab8a', haar: '#3a2a22', frisur: 'lang', figur: 'weiblich', augen: 'braun' };
+export const FIGUREN = { weiblich: 'Frau', maennlich: 'Mann' }, AUGEN = { braun: { name: 'Braun', f: '#6b4423' }, gruen: { name: 'Grün', f: '#6f8a55' }, blau: { name: 'Blau', f: '#5b86ad' }, grau: { name: 'Grau', f: '#8b959c' } };
+export const FRISUREN = { kurz: 'Kurz', mittel: 'Mittel', lang: 'Lang' };
+/** Natürliche Haarfarben und Hauttöne */
+export const HAARE = { '#14110f': 'Schwarz', '#3a2a22': 'Dunkelbraun', '#6b4a32': 'Braun', '#8f6a45': 'Hellbraun', '#a8854f': 'Dunkelblond', '#d6b67c': 'Blond', '#96482a': 'Rot', '#8f8d8b': 'Grau', '#dedad4': 'Weiss' };
+export const HAUT = { '#f3d3bd': 'Sehr hell', '#e8bf9f': 'Hell', '#dcab8a': 'Hell, warm', '#c98f6b': 'Mittel', '#a9714c': 'Gebräunt', '#7f5033': 'Dunkel', '#4f3021': 'Sehr dunkel' };
+/** Nächste Farbe aus einer Liste */
+const nah = (f, L) => { const z = q => [1, 3, 5].map(i => parseInt(q.slice(i, i + 2), 16)), a = z(f); return Object.keys(L).sort((p, q) => z(p).reduce((s, v, i) => s + (v - a[i]) ** 2, 0) - z(q).reduce((s, v, i) => s + (v - a[i]) ** 2, 0))[0]; };
+/** Aussehen prüfen und frühere Angaben (mehr Frisuren, freie Farben, «Neutral») auf die heutige Auswahl legen */
+export function aussehen(k = {}) {
+  const alt = String(k.frisur || ''), lang = /^(lang|zopf|geflochten)$/.test(alt), figur = Object.hasOwn(FIGUREN, k.figur) ? k.figur : k.figur ? lang || /^bob|dutt/.test(alt) ? 'weiblich' : 'maennlich' : KOERPER.figur, farbe = (f, L, s) => /^#[0-9a-f]{6}$/i.test(f || '') ? nah(f, L) : s;
+  return { figur, frisur: Object.hasOwn(FRISUREN, alt) ? alt : lang ? 'lang' : /^bob|dutt/.test(alt) || alt === 'kurzwild' && figur === 'maennlich' ? 'mittel' : alt ? 'kurz' : KOERPER.frisur, haar: farbe(k.haar, HAARE, KOERPER.haar), haut: farbe(k.haut, HAUT, KOERPER.haut), augen: Object.hasOwn(AUGEN, k.augen) ? k.augen : k.augen === 'hellblau' ? 'blau' : 'braun' };
+}
 
 const k = (id, name, typ, farbe, x = {}) => ({ id, name, typ, farbe, muster: 'uni', saison: 'ganz', anlass: ['alltag'], preis: 0, getragen: 0, zuletzt: null, beispiel: true, ...x });
 export const BEISPIELE = [

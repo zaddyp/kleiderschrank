@@ -4,8 +4,8 @@ import * as T from '../lib/three.module.min.js'; import { datei, einmal, form } 
 const V3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), PFAD = n => new URL(`../koerper/${n}`, import.meta.url);
 /** Auswahl in den Einstellungen */
 import { AUGEN } from './daten.js';
-/** Haarnetz je Frisur, Namen stehen in daten.js */
-const FRISUREN = { kurz: 'short02', kurzseite: 'short04', kurzlocker: 'short03', kurzwild: 'short01', afro: 'afro01', bob: 'bob02', bobwellig: 'bob01', bobrund: 'toigo_curled_under_bob', bobpony: 'toigo_blunt_bob_with_bangs', bobschraeg: 'toigo_inverted_bob', lang: 'long01', zopf: 'ponytail01', geflochten: 'braid01', dutt: 'rehmanpolanski_hair_bun_brown', keine: '' };
+/** Haarnetz je Körperbau und Länge: [Datei, Anteil der Länge unterhalb der Ohren] */
+const FRISUREN = { weiblich: { kurz: ['short01', 1], mittel: ['toigo_curled_under_bob', 1], lang: ['long01', 1] }, maennlich: { kurz: ['short04', 1], mittel: ['short01', 1], lang: ['long01', .4] } };
 
 const tex = (n, farbe = true) => einmal(n + farbe, async () => { const i = new Image(); i.src = PFAD(n + '.webp'); await i.decode(); const t = new T.Texture(i); t.colorSpace = farbe ? T.SRGBColorSpace : T.NoColorSpace; t.anisotropy = 8; t.needsUpdate = true; t.bleibt = true; return t; });
 
@@ -65,7 +65,7 @@ function augenMat(map) { const M = new T.MeshPhysicalMaterial({ map, roughness: 
 async function haarMat(n, farbe) {
   const t = await tex(n, false), c = new T.Color(farbe), l = c.r * .3 + c.g * .59 + c.b * .11, M = new T.MeshPhysicalMaterial({ map: t, color: c.clone().lerp(new T.Color(l, l, l), .12).multiplyScalar(l < .02 ? 1.5 : l > .25 ? .8 : 1), roughness: .82, specularIntensity: .3, side: T.DoubleSide, alphaTest: .5 });
   M.uHut = { value: 9 }; M.onBeforeCompile = s => { s.uniforms.uHut = M.uHut;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 tu, tv; varying vec3 vTu, vTv; varying float vHoch;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHoch = position.y; vTu = normalMatrix * tu; vTv = normalMatrix * tv;');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 tu, tv; attribute float hoehe; varying vec3 vTu, vTv; varying float vHoch;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHoch = hoehe; vTu = normalMatrix * tu; vTv = normalMatrix * tv;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTu, vTv; varying float vHoch; uniform float uHut; vec3 gFaser; float gZug;')
       .replace('#include <map_fragment>', `vec4 hb = texture2D(map, vMapUv); if (vHoch > uHut) discard; diffuseColor.a *= hb.a; gZug = hb.r;
   { vec2 q = hb.gb * 2. - 1.; float w = atan(q.y, q.x) * .5; gFaser = vTu * cos(w) - vTv * sin(w); diffuseColor.rgb *= mix(.42, 1.3, smoothstep(.15, .95, hb.r)); if (!gl_FrontFacing) diffuseColor.rgb *= .5; }`)
@@ -77,17 +77,17 @@ async function haarMat(n, farbe) {
 	reflectedLight.directDiffuse += directLight.color * rund * mix(1., sqrt(max(0., 1. - fl * fl)), .5) * BRDF_Lambert( material.diffuseColor );`)); }; M.customProgramCacheKey = () => 'haar';
   const W = M.clone(); W.uHut = M.uHut; W.onBeforeCompile = M.onBeforeCompile; W.customProgramCacheKey = M.customProgramCacheKey; Object.assign(W, { transparent: true, alphaTest: .02, depthWrite: false }); return [M, W]; }
 /** Haarnetz: grobe Flächen runden, Normalen dem Kopf nach beruhigen, Richtung des Strähnenbilds je Punkt */
-function haarNetz(g, F, flach, dicht) {
+function haarNetz(g, F, laenge, dicht) {
   const A = [...dicht]; let P = [...g.attributes.position.array], N = [...g.attributes.normal.array], U = [...g.attributes.uv.array], I = [...g.index.array];
   for (let lauf = 0; lauf < 2 && I.length < 30000; lauf++) { const mitte = new Map(), J = [], m = (a, b) => { const s = a < b ? a * 1e6 + b : b * 1e6 + a; let i = mitte.get(s); if (i !== undefined) return i; i = P.length / 3; mitte.set(s, i); A.push((A[a] + A[b]) / 2); const p = [0, 1, 2].map(c => (P[a * 3 + c] + P[b * 3 + c]) / 2), h = v => [0, 1, 2].reduce((q, c) => q + (p[c] - P[v * 3 + c]) * N[v * 3 + c], 0), ha = h(a), hb = h(b), n = [0, 1, 2].map(c => N[a * 3 + c] + N[b * 3 + c]), l = Math.hypot(...n) || 1, gut = l > 1 ? .4 : 0; for (let c = 0; c < 3; c++) { P.push(p[c] - (ha * N[a * 3 + c] + hb * N[b * 3 + c]) * gut); N.push(n[c] / l); } U.push((U[a * 2] + U[b * 2]) / 2, (U[a * 2 + 1] + U[b * 2 + 1]) / 2); return i; };
     for (let t = 0; t < I.length; t += 3) { const [a, b, c] = [I[t], I[t + 1], I[t + 2]], x = m(a, b), y = m(b, c), z = m(c, a); J.push(a, x, z, x, b, y, z, y, c, x, y, z); } I = J; }
   const n = P.length / 3, tu = new Float32Array(n * 3), tv = new Float32Array(n * 3), k = F.G.head, e = F.G['l-eye'], y0 = e[1], z0 = (k[2] + e[2]) / 2 - .02;
   for (let t = 0; t < I.length; t += 3) { const [a, b, c] = [I[t], I[t + 1], I[t + 2]], u1 = U[b * 2] - U[a * 2], v1 = U[b * 2 + 1] - U[a * 2 + 1], u2 = U[c * 2] - U[a * 2], v2 = U[c * 2 + 1] - U[a * 2 + 1], d = u1 * v2 - u2 * v1; if (Math.abs(d) < 1e-12) continue; const f = Math.sign(d); for (let q = 0; q < 3; q++) { const p1 = P[b * 3 + q] - P[a * 3 + q], p2 = P[c * 3 + q] - P[a * 3 + q], x = (p1 * v2 - p2 * v1) * f, w = (p2 * u1 - p1 * u2) * f; for (const i of [a, b, c]) { tu[i * 3 + q] += x; tv[i * 3 + q] += w; } } }
-  // Zu bauschige Kurzhaarfrisur näher an die Kopfhaut legen
-  if (flach) { const X = F.X, K = []; for (let i = 0; i < F.B.nk; i++) if (F.B.f.gew[i * 5 + 4] > 200 && F.B.f.zone[i * 4 + 3] < 40) K.push(i * 3); for (let i = 0; i < n; i++) { const j = i * 3; let d = 1; for (const q of K) d = Math.min(d, (X[q] - P[j]) ** 2 + (X[q + 1] - P[j + 1]) ** 2 + (X[q + 2] - P[j + 2]) ** 2); const r = [P[j], P[j + 1] - y0 - .01, P[j + 2] - z0], w = Math.max(0, Math.sqrt(d) - .006) * flach / Math.hypot(...r); for (let c = 0; c < 3; c++) P[j + c] -= r[c] * w; } }
+  // Dieselbe Frisur kürzer: unterhalb der Ohren gestaucht, damit die Spitzen fein auslaufen
+  if (laenge < 1) for (let i = 1; i < P.length; i += 3) { const t = e[1] - .02 - P[i]; if (t > 0) { const w = Math.min(1, t / .3), f = 1 - .3 * w * (2 - w); P[i] = e[1] - .02 - t * laenge; P[i - 1] *= f; P[i + 1] = z0 - .03 + (P[i + 1] - z0 + .03) * f; } }
   for (let i = 0; i < n; i++) { const j = i * 3, l = Math.hypot(tu[j], tu[j + 1], tu[j + 2]) || 1, l2 = Math.hypot(tv[j], tv[j + 1], tv[j + 2]) || 1; for (let c = 0; c < 3; c++) { tu[j + c] /= l; tv[j + c] /= l2; }
     const r = [P[j], Math.max(0, P[j + 1] - y0), P[j + 2] - z0], lr = Math.hypot(...r) || 1; let s = 0; for (let c = 0; c < 3; c++) s += r[c] / lr * N[j + c]; const w = .75 * (s < 0 ? -1 : 1) * Math.min(1, Math.abs(s) * 2); let q = 0; for (let c = 0; c < 3; c++) { N[j + c] = N[j + c] * .5 + r[c] / lr * w; q += N[j + c] ** 2; } q = Math.sqrt(q) || 1; for (let c = 0; c < 3; c++) N[j + c] /= q; }
-  const o = new T.BufferGeometry(); for (const [k, a, z] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['tu', tu, 3], ['tv', tv, 3]]) o.setAttribute(k, new T.Float32BufferAttribute(a, z)); o.setIndex(I); o.dicht = A; return o;
+  const o = new T.BufferGeometry(); for (const [k, a, z] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['tu', tu, 3], ['tv', tv, 3]]) o.setAttribute(k, new T.Float32BufferAttribute(a, z)); o.setAttribute('hoehe', new T.Float32BufferAttribute(Float32Array.from({ length: n }, (_, i) => P[i * 3 + 1]), 1)); o.setIndex(I); o.dicht = A; return o;
 }
 /** Kopfhaut unter dem Haar einfärben: Nähe zum Haarnetz, nur auf Ober- und Hinterkopf. Macht den Haaransatz weich */
 function haarboden(F, h, zone) {
@@ -98,10 +98,10 @@ function haarboden(F, h, zone) {
 
 /** Fertige Person: { gruppe, K } mit K als Vermessung für die Kleider */
 export async function person(k) {
-  const F = await form(k), B = F.B, g = new T.Group(), haarId = FRISUREN[k.frisur] ?? 'short02', wm = F.m > .4 ? ['eyebrow001', 'brauen', 'eyelashes01', 'wimpern'] : ['eyebrow010', 'brauen2', 'eyelashes01', 'wimpern'];
+  const F = await form(k), B = F.B, g = new T.Group(), [haarId, laenge] = (FRISUREN[k.figur] || FRISUREN[F.m > .4 ? 'maennlich' : 'weiblich'])[k.frisur] || FRISUREN.maennlich.kurz, wm = F.m > .4 ? ['eyebrow001', 'brauen', 'eyelashes01', 'wimpern'] : ['eyebrow010', 'brauen2', 'eyelashes01', 'wimpern'];
   const [haut, auge, braue, wimper, H] = await Promise.all([hautMat(k.haut, F.m), tex('auge-' + (AUGEN[k.augen] ? k.augen : 'braun')), tex(wm[0]), tex(wm[2]), haarId ? Promise.all([datei('haar_' + haarId), haarMat('haar_' + haarId, k.haar)]) : null]);
   const zone = new Float32Array(B.n * 4); for (let i = 0; i < B.n; i++) for (let c = 0; c < 3; c++) zone[i * 4 + c] = B.f.zone[i * 4 + c] / 255;
-  const hn = H && haarNetz(anheften(F, H[0], 'haar_' + haarId), F, haarId === 'short02' ? .45 : 0, H[0].f['haar_' + haarId + ':a']); if (hn) haarboden(F, hn, zone); haut.uni.uBart.value = F.m > .7 ? 1 : 0; haut.uni.uHaar.value.set(k.haar);
+  const hn = H && haarNetz(anheften(F, H[0], 'haar_' + haarId), F, laenge, H[0].f['haar_' + haarId + ':a']); if (hn) haarboden(F, hn, zone); haut.uni.uBart.value = F.m > .7 ? 1 : 0; haut.uni.uHaar.value.set(k.haar);
   // Lage für die Grundwäsche: echte Form, auf feste Marken (Knöchel, Hüftgelenk, Schulter, Augen) gestreckt. So bleiben die Säume glatt
   const wz = new Float32Array(B.n * 4), ma = [[0, 0], ...['l-ankle', 'l-upper-leg', 'l-shoulder', 'l-eye'].map(q => [F.G[q][1], B.marken[q][1]]), [F.H, 1]], sx = B.marken['l-shoulder'][0] / F.G['l-shoulder'][0], hoch = y => { let j = 1; while (j < ma.length - 1 && y > ma[j][0]) j++; const [a, b] = [ma[j - 1], ma[j]]; return a[1] + (y - a[0]) / (b[0] - a[0]) * (b[1] - a[1]); };
   for (let i = 0; i < B.n; i++) { wz[i * 4] = F.X[i * 3] * sx; wz[i * 4 + 1] = hoch(F.X[i * 3 + 1]); wz[i * 4 + 2] = (F.X[i * 3 + 2] - F.G['l-shoulder'][2]) / F.H + B.marken['l-shoulder'][2]; wz[i * 4 + 3] = B.f.gew[i * 5] / 255; } const hf3 = new Float32Array(B.n * 3); for (let i = 0; i < B.n; i++) { hf3[i * 3 + 1] = B.f.gew[i * 5 + 1] / 255;  }

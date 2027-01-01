@@ -62,4 +62,4 @@ def haar(n):
     Image.fromarray((o * 255).round().astype(np.uint8), 'RGBA').save(f'{OUT}/haar_{n}.webp', quality=84, method=6, exact=True); print(n, os.path.getsize(f'{OUT}/haar_{n}.webp'))
 if __name__ == '__main__':
     from concurrent.futures import ProcessPoolExecutor
-    with ProcessPoolExecutor(4) as E: list(E.map(haar, [n for n in sys.argv[3:] if n != 'ohne'] if NUR else 'short01 short02 short03 short04 bob01 bob02 long01 ponytail01 braid01 afro01 rehmanpolanski_hair_bun_brown toigo_curled_under_bob toigo_blunt_bob_with_bangs toigo_inverted_bob'.split()))
+    with ProcessPoolExecutor(4) as E: list(E.map(haar, [n for n in sys.argv[3:] if n != 'ohne'] if NUR else 'short01 short04 long01 toigo_curled_under_bob'.split()))

@@ -1,8 +1,8 @@
 // Kurze Tutorials: heben in der laufenden App ein Element hervor, die App bleibt bedienbar.
-// Ein Schritt ist [Ort, Selektor, Titel, Text, Ende?]. Ort: Reiter oder Name eines Blatts. Folgt ein Schritt an einem anderen Ort,
-// geht es dort von selbst weiter. «Ende» erlaubt, das Tutorial an dieser Stelle abzuschliessen, ohne etwas einzutragen.
+// Ein Schritt ist [Ort, Selektor, Titel, Text, Ende?, Teil?]. Ort: Reiter oder Name eines Blatts. Folgt ein Schritt an einem anderen Ort,
+// geht es dort von selbst weiter. «Ende» erlaubt, das Tutorial an dieser Stelle abzuschliessen, ohne etwas einzutragen. «Teil» öffnet in der Anprobe den passenden Bereich.
 import { TUTORIALS } from './texte.js';
-let H = null, run = null; // H: { ort(), frei(), erstes(), stand(), merken(stand), toast(text) }
+let H = null, run = null; // H: { ort(), frei(), erstes(), teil(id), stand(), merken(stand), toast(text) }
 const X = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>', blatt = () => document.querySelector('#sheet[open]');
 export const finde = id => TUTORIALS.find(t => t.id === id);
 const stand = () => { const s = H.stand() || {}; return { seen: s.seen || {}, done: s.done || {}, off: !!s.off }; };
@@ -24,7 +24,7 @@ export function stop() { run?.el.remove(); run = null; }
 function ende(fertig, sagen) { if (!run) return; const { id } = run.t; stop(); if (fertig) merke('done', id); if (sagen) H.toast('Tutorial beendet. Du findest es unter «Mehr» bei «Tutorials».'); }
 const weiter = () => { const { t, i } = run; i + 1 >= t.s.length || t.s[i + 1][0] !== t.s[i][0] ? ende(true) : zeige(i + 1); };
 function zeige(i) {
-  const { t, el } = run, s = t.s[i], n = t.s[i + 1], z = ziel(s), zurueck = t.s[i - 1]?.[0] === s[0]; run.i = i; run.weg = 0;
+  const { t, el } = run, s = t.s[i]; if (s[5] && H.ort() === s[0]) H.teil(s[5]); const n = t.s[i + 1], z = ziel(s), zurueck = t.s[i - 1]?.[0] === s[0]; run.i = i; run.weg = 0;
   const tipp = n && n[0] !== s[0] && z && !z.disabled, knopf = !tipp ? (n && n[0] === s[0] ? 'Weiter' : 'Fertig') : s[4] ? 'Fertig' : ''; el.classList.toggle('tippen', !!tipp);
   el.lastChild.innerHTML = `<div class="kopf"><small>${t.t}</small><small>${i + 1}/${t.s.length}</small><button type="button" class="round" data-tu="x" aria-label="Tutorial beenden">${X}</button></div><h2>${s[2]}</h2><p>${s[3]}</p>${knopf || zurueck ? `<div class="row">${zurueck ? '<button type="button" class="btn leise" data-tu="z">Zurück</button>' : ''}<span style="flex:1"></span>${knopf ? `<button type="button" class="btn ${tipp ? 'leise' : ''}" data-tu="w">${knopf}</button>` : ''}</div>` : ''}`;
   sync(); hin(); lage(); setTimeout(() => { if (run?.i === i && run.t === t) { hin(); lage(); } }, 350);
@@ -41,12 +41,14 @@ function sync() {
 }
 /** Bildschirmtastatur offen: Platz machen */
 const tippt = () => { const v = window.visualViewport; return v && innerHeight - v.height * v.scale > 150 && /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName); };
+/** Auf dem Handy bleibt die Figur der Anprobe samt Reitern oben stehen */
+const steht = () => { const e = blatt() ? null : document.querySelector('.probe .teile'); return e && getComputedStyle(e.closest('aside')).overflowY === 'visible' ? e.getBoundingClientRect().bottom : 0; };
 const rand = () => ({ oben: (blatt()?.querySelector('.bar') || document.querySelector('header')).getBoundingClientRect().bottom, unten: blatt() ? innerHeight - 10 : document.querySelector('nav').getBoundingClientRect().top - 8 });
 /** Nächstes Element, das senkrecht rollt: Blatt, Seitenspalte der Anprobe oder die Seite */
 function rolle(z) { for (let e = z.parentElement; e && e !== document.body; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY)) return e; return document.scrollingElement; }
 function hin() {
-  if (!run) return; const z = ziel(run.t.s[run.i]); if (!z || getComputedStyle(z).position === 'fixed') return; const r = z.getBoundingClientRect(), { oben, unten } = rand(), h = run.el.lastChild.offsetHeight + 24, sicht = r.top >= oben && r.bottom <= unten;
-  if (sicht && (unten - r.bottom > h || r.top - oben > h)) return; rolle(z).scrollBy({ top: r.top - oben - 16, behavior: 'instant' });
+  if (!run) return; const z = ziel(run.t.s[run.i]); if (!z || getComputedStyle(z).position === 'fixed' || steht() && z.closest('.teile,.buehne')) return; const r = z.getBoundingClientRect(), { unten } = rand(), frei = rand().oben, oben = Math.max(frei, steht()), h = run.el.lastChild.offsetHeight + 24, sicht = r.top >= oben && r.bottom <= unten;
+  if (sicht && (unten - r.bottom > h || r.top - frei > h)) return; rolle(z).scrollBy({ top: r.top - oben - 16, behavior: 'instant' });
 }
 function lage() {
   if (!run || !run.el.parentNode) return; const { el, t, i } = run, s = t.s[i], ring = el.firstChild, tip = el.lastChild; el.hidden = !H.frei() || H.ort() !== s[0] || tippt(); if (el.hidden) return;

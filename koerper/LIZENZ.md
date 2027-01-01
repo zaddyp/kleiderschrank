@@ -5,9 +5,8 @@ Körpernetz, Körperformen, Augen, Brauen, Wimpern, Hauttexturen und Frisuren in
 | Was | Quelle | Urheber |
 | --- | --- | --- |
 | Körpernetz, Formen, Gelenke und Gewichte | MPFB2, Ordner `src/mpfb/data`, https://github.com/makehumancommunity/mpfb2 | MakeHuman, freigegeben im September 2020 durch Data Collection AB, Joel Palmius und Jonas Hauquier |
-| Haut, Augen, Brauen, Wimpern, Frisuren `short*`, `bob*`, `long01`, `ponytail01`, `braid01`, `afro01` | npm-Paket `ara3d-data` 1.4.0 (CC0-1.0) mit den MakeHuman-Dateien | wie oben |
-| Frisuren `toigo_*` | Sammlung der MakeHuman-Community | Margaret Toigo |
-| Frisur `rehmanpolanski_*` | Sammlung der MakeHuman-Community | RehmanPolanski |
+| Haut, Augen, Brauen, Wimpern, Frisuren `short01`, `short04`, `long01` | npm-Paket `ara3d-data` 1.4.0 (CC0-1.0) mit den MakeHuman-Dateien | wie oben |
+| Frisur `toigo_curled_under_bob` | Sammlung der MakeHuman-Community | Margaret Toigo |
 
 Programmcode von MakeHuman oder MPFB ist nicht enthalten.
 
