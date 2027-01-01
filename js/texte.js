@@ -4,7 +4,7 @@ export const VERSION = '1.15';
 
 /** Patch Notes, neuste Version zuoberst: höchstens vier Stichworte pro Version, nur was neu ist */
 export const VERLAUF = [
-  { v: '1.15', d: '1. Januar 2027', t: ['Anprobezimmer mit Spiegel und sechs Räumen', 'Neun Posen', 'Masse auch als Zahl eingeben, Figur bleibt sichtbar', 'Haare, Haut und Augen übersichtlicher'] },
+  { v: '1.15', d: '1. Januar 2027', t: ['Anprobezimmer mit Spiegel und sechs Räumen', 'Neun Posen, und Ärmel sitzen sauber unter Westen', 'Masse auch als Zahl eingeben, Figur bleibt sichtbar', 'Haare, Haut und Augen übersichtlicher'] },
   { v: '1.14', d: '1. Januar 2027', t: ['Wissensdatenbank mit 252 Artikeln', 'Zu jedem Artikel ein 3D-Modell', 'Passende Artikel bei jedem Stück'] },
   { v: '1.13', d: '1. Januar 2027', t: ['Kleiderständer oder Stuhl für Getragenes', 'Wäschekorb oder Kleiderberg für die Wäsche', 'Zähler seit der letzten Wäsche'] },
   { v: '1.12', d: '1. Januar 2027', t: ['Kalender für geplante und getragene Looks', 'Reisen mit Packliste aus deinen Looks'] },
