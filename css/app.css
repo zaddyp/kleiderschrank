@@ -53,4 +53,4 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;f
 @media(prefers-reduced-motion:reduce){#tut .ring{transition:none}#tut.tippen .ring{animation:none}}
 /* Getragenes und Wäsche */
 .wahl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}.wahl .chip{padding-inline:6px}.ablage{border-bottom:1px solid var(--line);padding-bottom:12px}.ablage .zeile{border:0}.paar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
-#toast{width:max-content}#toast button{white-space:nowrap}#sheet #toast{bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
+#toast{width:max-content}#toast button{white-space:nowrap;flex:none}#sheet #toast{bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}

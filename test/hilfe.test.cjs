@@ -29,7 +29,7 @@ const HIN = { neu: '#fab', fundus: '[data-act=fundus]', anzug: '.raster [data-ac
     await c.close();
   }
   // Nach einem Update: Neuigkeiten genau einmal. Tutorials kommen beim ersten Benutzen von selbst, aber nur einmal
-  const { c, p } = await neu({}, { seen: null, tuts: {} }); await p.waitForSelector('#pop[open]'); a.match(await p.textContent('#pop'), /Tutorials/); await shot(p, 'neuigkeiten'); await p.click('[data-act=newsweiter]'); await p.click('[data-act=newsgo]'); await p.waitForSelector('#kapitel'); await p.click('[data-act=zu]');
+  const { c, p } = await neu({}, { seen: null, tuts: {} }); await p.waitForSelector('#pop[open]'); a.match(await p.textContent('#pop'), /Neu in Version/); await shot(p, 'neuigkeiten'); while (!await p.locator('#pop [data-id=anleitung]').count()) await p.click('[data-act=newsweiter]'); await p.click('[data-act=newsgo]'); await p.waitForSelector('#kapitel'); await p.click('[data-act=zu]');
   await p.click('nav [data-id=kleider]'); await p.waitForSelector(tip); await p.click('[data-tu=x]'); await p.waitForTimeout(700); a.equal(await p.locator('#tut').count(), 0); await p.reload(); await p.click('nav [data-id=kleider]'); await p.waitForTimeout(900); a.equal(await p.locator('#tut').count(), 0); a.equal(await p.locator('#pop[open]').count(), 0);
   // Scan über dem Tutorial: pausiert und endet, wenn man abbricht
   await p.click('#fab'); await p.waitForSelector(tip); await p.click('#sbody [data-act=scan]'); await p.waitForSelector('dialog.scan'); await p.waitForTimeout(700); a.equal(await p.locator(tip).count(), 0); a.equal(await p.locator('#tut').count(), 1); await p.click('[data-s=zu]'); await p.waitForFunction(() => !document.querySelector('#tut'));

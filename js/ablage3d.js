@@ -66,11 +66,11 @@ function biegen(m, box, { P, nx, ny }) {
   for (const o of weg) o.removeFromParent(); m.traverse(o => { if (!o.isMesh) { o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); } }); return m;
 }
 async function haufen(liste, art, o, da, dazu) {
-  const k = art === 'korb', L = liste.slice(0, ZEIGT[art]).reverse(), voll = k ? kl(.5 - L.length * .07, .05, .43) : 0, H = feld((x, z) => { if (!k) return 0; const d = Math.hypot(x, z); return d < KORB.r - .02 ? voll : d < KORB.r + .03 ? KORB.h + .012 : 0; });
+  const k = art === 'korb', L = liste.slice(0, ZEIGT[art]).reverse(), voll = k ? kl(.5 - L.length * .06, .05, .43) : 0, H = feld((x, z) => { if (!k) return 0; const d = Math.hypot(x, z); return d < KORB.r - .02 ? voll : d < KORB.r + .1 ? KORB.h + .016 : 0; });
   for (const [i, x] of L.entries()) {
     if (!da()) return; const z = zufall(x.id + i), w = i * 2.4 + z(), weit = k ? .05 : Math.min(.2, .05 + i * .02), mitte = [Math.cos(w) * weit, Math.sin(w) * weit * (k ? 1 : .8)], G = new T.Group(); G.userData = { id: x.id, art: 'haufen', ablage: 'w' };
     if (istSchuh(x) || TYPEN[x.typ].zone === 'acc' && x.typ !== 'waesche') { const m = await modell(x, { ...o, lage: 'liegt' }); m.rotation.y = z() * 6; G.add(m); m.position.set(mitte[0], hoehe(H, ...mitte) + .005, mitte[1]); }
-    else { const m = await modell(x, { ...o, fein: 1, buegel: false }); m.updateMatrixWorld(true); const b = new T.Box3().setFromObject(m), g = b.getSize(V3()); biegen(m, b, fallen(H, g.x, g.y, z, { eng: k ? .46 : .5, grenze: k ? KORB.r + (i > L.length - 3 ? .03 : -.035) : 0, mitte })); G.add(m); }
+    else { const m = await modell(x, { ...o, fein: 1, buegel: false }); m.updateMatrixWorld(true); const b = new T.Box3().setFromObject(m), g = b.getSize(V3()); biegen(m, b, fallen(H, g.x, g.y, z, { eng: k ? .46 : .5, grenze: k ? KORB.r + (i > L.length - 3 ? -.005 : -.035) : 0, mitte })); G.add(m); }
     await dazu(G);
   }
 }
