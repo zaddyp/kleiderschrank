@@ -80,7 +80,7 @@ function umstaende({ tag = null, saison = 'kalt', datum = new Date(), fuer = 'be
 function werten(teile, U) {
   const d = new Set(teile.map(fuerVon)); if (d.has('damen') && d.has('herren')) return null; const typ = t => teile.find(x => x.typ === t), schuh = teile.find(x => zone(x) === 'schuhe');
   if (typ('shorts') && (U.t < 17 || typ('mantel') || typ('boots'))) return null; if (schuh?.typ === 'sandale' && (U.t < 18 || U.nass || typ('mantel'))) return null;
-  if (typ('boots') && U.t > 23) return null;
+  if (U.t > 23 && (typ('boots') || typ('mantel') || U.t > 26 && typ('pullover'))) return null;
   const warm = teile.reduce((s, x) => s + waerme(x), 0), fehl = warm - bedarf(U.t), F = farbregel(teile), S = stilVon(teile, U.anlass); let p = 0;
   p -= Math.max(0, Math.abs(fehl) - .12) * 6; p += F.p * .55; p -= S.bruch * 1.1 + Math.abs(S.stufe - ZIEL[U.anlass]) * .7; p += teile.reduce((s, x) => s + saisonwert(x, U.jz), 0) / teile.length;
   const K = STILWERTE[STUFENKEY[Math.round(S.stufe)]]; if (K) { if (schuh && K.schuhe.includes(eigen(schuh))) p += .4; if (S.stufe >= 3 && teile.some(x => x.muster && x.muster !== 'strick' && !K.muster.includes(x.muster))) p -= .8; }

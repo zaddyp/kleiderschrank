@@ -52,7 +52,8 @@ const rund = v => Math.round(v * 100) / 100;
 export async function setzOrt(o) { lauf = null; Z = { ort: o && { name: String(o.name).slice(0, 80), lat: rund(o.lat), lon: rund(o.lon) }, am: 0, h: [] }; await sichern(); }
 /** Orte zu einem Namen oder einer Postleitzahl, Schweizer Orte zuerst */
 export async function suche(name) {
-  const j = await hol(`${SUCHE}?${new URLSearchParams({ name, count: 10, language: 'de', format: 'json' })}`);
+  const j = await hol(`${SUCHE}?${new URLSearchParams({ name, count: 10, language: 'de', format: 'json', ...(/^\d{4}$/.test(name) && { countryCode: 'CH' }) })}`);
+  // Vier Ziffern sind eine Schweizer Postleitzahl
   return (Array.isArray(j.results) ? j.results : []).filter(r => Number.isFinite(r.latitude) && Number.isFinite(r.longitude)).map(r => ({ name: String(r.name), wo: [r.admin1, r.country].filter(Boolean).join(', '), lat: r.latitude, lon: r.longitude, ch: r.country_code === 'CH' })).sort((a, b) => b.ch - a.ch);
 }
 export const standort = () => new Promise((ok, no) => { if (!navigator.geolocation) return no(new Error('Dieses Gerät gibt keinen Standort frei.')); navigator.geolocation.getCurrentPosition(p => ok({ name: 'Mein Standort', lat: p.coords.latitude, lon: p.coords.longitude }), e => no(new Error(e.code === 1 ? 'Der Standort ist nicht freigegeben. Gib den Ort von Hand ein.' : 'Der Standort liess sich nicht bestimmen. Gib den Ort von Hand ein.')), { timeout: 15000, maximumAge: 6e5 }); });
