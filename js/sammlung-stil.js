@@ -1,66 +1,142 @@
-// Stile der Sammlung und ganze Anzüge. Ein Stück darf mehrere Stile haben.
-export const STILE = { business: 'Business', bcasual: 'Business Casual', smart: 'Smart Casual' };
-const L = s => s.trim().split(/\s+/), LISTE = {
-  business: L(`hemd hemdslim hemdhai hemdumschlag hemdverdeckt hemdstreifen hemdnadel hemdkontrast hemdfeinkaro smokinghemd twillhemd businessbluse seidenbluse bluse schluppenbluse blusevauschnitt merinov pullunderfein strickweste rollkragen
-    blazer blazer1 zweireiher smoking gilet sakkoslim sakkodrei sakkonadel sakkoglencheck fischgratsakko samtsakko dinnerjacket damenblazer spitzblazer longblazer westezweireihig
-    mantel mantelzweireihig trenchcoat tweedmantel chesterfield mantelschmal kurzmantel polomantel balmacaan carcoat kragenlosmantel glencheckmantel steppmantel
-    anzughose smokinghose anzughoseslim anzughosenadel anzughosecheck anzughoseumschlag bundfaltenhose zigarettenhose marlenehose
-    bleistiftrock bleistiftnadel kostuemrock midirock etuikleid etuiarm blazerkleid
-    derby oxford oxfordbraun wholecut monk doppelmonk halbbrogue lackschuh pumps kittenpumps chelsea
-    aktentasche aktenschmal laptoptasche dokumentenmappe businesstote handtasche
-    guertelschwarz guertelbraun guertelcognac guertelplatte guertelkroko guertelschmal
-    krawatte krawattestreif krawattebordeaux krawattepunkte krawattekaro krawattegrenadine krawattesilber krawattepaisley krawatteschmal krawattebreit krawattemattseide fliege fliegegross fliegeschmal fliegespitz schleife einstecktuch einstecktuchmuster einstecktuchgerade einstecktuchbausch klammer mknoepfe mknoepfegold hosentraeger
-    uhr uhrstahl uhrschlicht perlenkette kaschmirschal seidenschal handschuhe anzugsocken`),
-  bcasual: L(`oxfordhemd hemdslim hemdvichy hemdstreifen buttondown buttondownstreif twillhemd chambrayhemd leinenhemd cordhemd businessbluse bluse blusevauschnitt wickelbluse
-    polo pololang poloslim polokontrast pololangpique polostrick polozip polodame
-    pullover pulloverv rollkragen cardigan merinorund merinov halfzip kaschmirpullover pullunderfein strickweste schalcardigan strickblazer polopullover troyer twinset
-    tweedsakko leinensakko boucleblazer blazer fischgratsakko goldknopfblazer zweireihergold hopsacksakko cordsakko jerseysakko seersuckersakko longblazer damenblazer tweedweste
-    mantel wickelmantel trenchcoat kurzmantel balmacaan carcoat kurztrench kragenlosmantel mantelschmal steppmantel caban
-    chino chinoschmal cordhose weitehose culotte chinofalte chinoumschlag chinostein chinomarine wollchino feincordhose kordelhose gurkhahose bundfaltenhose anzughoseslim zigarettenhose
-    bleistiftrock arock midirock satinrock faltenrock hemdkleid wickelkleid strickkleid etuiarm
-    derby brogue loafer schnallenloafer pennyloafer quastenloafer derbywild monk ballerina blockpumps kittenpumps chelsea chelseawild chukka broguestiefel stiefelette
-    umhaengetasche shopper aktentasche businesstote laptoptasche businessrucksack lederrucksack
-    guertel guertelbraun guertelcognac guertelwild guertelflecht guertelnaht guertelschmal
-    strickkrawatte krawattewolle krawattestrickgerade krawattepunkte krawatteleinen krawattemattseide schleife fliegestrick einstecktuch einstecktuchmuster einstecktuchbausch uhr uhrstahl uhrschlicht hosentraeger schal schalkaro kaschmirschal seidentuch handschuhe handschuhwild anzugsocken`),
-  smart: L(`tshirtfein henley leinenhemd stehkragenhemd ueberhemd jeanshemd chambrayhemd cordhemd seersuckerhemd leinenkurz kurzarmhemd buttondown hemdvichy tunika
-    polo poloslim polotasche polostreifen polozip polostrick polooffen polokontrast polodame pololang
-    pullover rollkragen zopfpullover cardigan merinorund halfzip kaschmirpullover schalcardigan polopullover strickblazer
-    leinensakko hopsacksakko cordsakko jerseysakko seersuckersakko tweedsakko goldknopfblazer longblazer
-    harrington bomber wildlederblouson blousonfein wolloverhemd wachsjacke safarijacke caban steppblazer lederjacke fieldjacket daunenleicht steppjacke
-    kurztrench dufflecoat carcoat
-    chino chinoschmal chinofalte chinoumschlag chinostein chinomarine chinorost feincordhose cordhose leinenhose kordelhose gurkhahose jeans jeansslim schwarzejeans weissejeans shorts bermuda
-    arock wickelrock jeansrockknopf midirock polokleid hemdkleid strickkleid slipdress
-    sneaker ledersneakerbraun wildsneaker slipon loafer pennyloafer quastenloafer mokassin bootsschuh derbywild chukka chelsea chelseawild broguestiefel espadrille
-    guertel guertelwild guertelflecht guertelstoffflecht guertelnaht stoffguertel guertelcognac
-    weekender lederrucksack umhaengetasche businessrucksack uhr uhrstahl uhrschlicht sonnenbrille seidentuch schalkaro strickkrawatte krawatteleinen fliegestrick handschuhwild`),
+// Stile der Sammlung, Damen und Herren, ganze Anzüge. Ein Stück hat einen Hauptstil und darf zu einem weiteren passen.
+import { VORLAGEN, vorlageVon } from './vorlagen.js'; import { STOFFE } from './stoffe.js';
+export const STILE = { business: 'Business', bcasual: 'Business Casual', smart: 'Smart Casual', freizeit: 'Freizeit', fest: 'Festlich', sport: 'Sport' };
+const KURZ = { b: 'business', c: 'bcasual', s: 'smart', f: 'freizeit', a: 'fest', p: 'sport' }, L = s => s.trim().split(/\s+/);
+// Zuordnung der Grundmodelle, der Hauptstil steht zuerst. Abgeleitete Modelle (Feld «von») erben sie, Stoff, Muster und Farbe schieben sie danach weiter (stileVon).
+// Sakkos, Anzughosen und Anzugwesten stehen hier nur, wenn die Regel in anzugStil nicht gelten soll.
+const ZUORDNUNG = {
+  b: `hemdhai hemdumschlag hemdverdeckt hemdnadel hemdkontrast hemdtwill hemdfischgrat hemdsatinstreif businessbluse aktenschmal dokumentenmappe guertelplatte guertelsaffiano krawattestreif krawattebordeaux krawattepaisley krawattebreit krawattegrenadine krawattetwill krawattefoulard klammer anzugsocken anzugsockenmerino hosentraeger chesterfield mantelzweireihig bleistiftnadel kostuemrock einstecktuchgerade aktensaffiano`,
+  ba: `oxford wholecut guertelschwarz krawatte krawattesilber krawatteschmal einstecktuch mknoepfe mknoepfegold seidenschal etuikleid blazerkleid pumps perlenkette derbyglatt hemddobby`,
+  bc: `hemd hemdslim hemdstreifen hemdbengal hemdpinpoint hemdfilafil hemdbuegelfrei merinov merinovfein pullunderfein strickwestemerino derby oxfordbraun halbbrogue monk doppelmonk kittenpumps chelseaschwarz ballerinaspitz aktentasche businesstote laptoptasche handtaschesaffiano guertelbraun guertelkroko krawattepunkte krawattekaro krawatteclub krawattemattseide einstecktuchmuster einstecktuchbausch einstecktuchseide uhrschlicht uhrbraunstahl handschuhe handschuhnappa kaschmirschal kaschmirfischgrat mantel mantelschmal mantelkamel mantelkaschmir mantellang trenchcoat polomantel bleistiftrock etuiarm twinsetlurex- bluse blusestreif blusecrepe blusestehkragen seidenbluse schluppenbluse rollkragenmerino brilleeckig brillemetall covertcoat chesterfieldfischgrat`,
+  c: `oxfordhemd buttondownstreif hemdfenster hemdclub twillhemd blusevauschnitt wickelbluse blusekurz bluseoxford blusetupfen pulloverv strickweste twinset milanoblazer pololangfein balmacaan kragenlosmantel carcoat glencheckmantel wollchino cavalryhose zigarettenhose culotte weitehose faltenrock midirock wickelkleid strickkleidmerino brogue schnallenloafer derbywild- blockpumps stiefeletteleder krawattewolle krawattekaschmir krawattestrickgerade krawattefischgrat krawattedupion schleife shopper handtasche boucleblazer kragenlosblazer messenger- wickelmantel einstecktuchwolle lederrucksack- businessrucksack slingwild cardiganmerino rollkragen merinofein kaschmirpullover`,
+  cs: `hemdvichy hemdfeinkaro hemdtattersall buttondown chambrayhemd leinenhemd- jerseyhemd poloslim polo pololang pololangpique polodame polomerz pullover merinorund cardigan halfzip halfzipkaschmir polopullover schalcardigan strickblazer stehkragenpulli rollkragenkaschmir blousonfein steppmantel kurzmantel tweedmantel kurztrench caban cabankamel chino chinoschmal chinofalte chinoumschlag chinostein chinomarine chinoweit chinostretch moleskinhose kordelhose reisehose bundfaltenhose arock satinrock strickrock hemdkleid strickkleid etuitweed strickkleidmilano loafer pennyloafer quastenloafer broguewild oxfordwild derbywild doppelmonkwild abendslipper- chelsea chelseawild chukkaleder broguestiefel stiefelette ballerina umhaengetasche businessrucksack- guertel guertelcognac guertelnaht guertelflecht guertelwild guertelschmal guertelpython strickkrawatte krawatteleinen fliegestrick uhr uhrstahl uhrgold schal schalkaro schallambswool seidentuch seidentuchblumen handschuhwild handschuhkaschmir lesebrille kettesilber`,
+  s: `tshirtfein tshirtseide seidentop henley stehkragenhemd stehkragenfein leinenhemd leinenkurz leinenstreif lyocellhemd seersuckerhemd cordhemd ueberhemd ueberhemdtwill ueberhemdwolle ueberhemdmoleskin tunika polokontrast polotasche polostreifen polozip polostrick polooffen poloajour rollishirt uboot neckholder wasserfall zopfpullover lammwollpulli perlpullover streifenpulli argylepulli pullunderargyle troyer troyergrob pullunder kurzcardigan strickmantel langcardigan harrington wildlederblouson lederjacke caferacer wolloverhemd hemdjackefischgrat safarijacke lodenjacke wollgilet steppblazer blousontechnik bomberwolle dufflecoat mantelweit feincordhose chinorost cordhose gurkhahose leinenhose leinenfalte palazzo karottenhose paperbaghose lederhose bermuda leinenbermuda schwarzejeans jeansroh midirockkaro wickelrock lederrock minirock polokleid slipdress leinenkleid hemdkleidlyocell- ledersneakerbraun sneakernappa sneakerwildweiss wildsneaker mokassin fahrmokassin chukka loaferprofil sliponleder espadrilleleder langschaft lederrucksack messenger weekender weekenderleder schultertasche kettentasche beuteltasche clutchleder guertelstoffflecht stoffguertel taillenguertel sonnenbrille sonnenrund pilotenbrille katzenbrille kette fedora filzhutschmal panamahut capwolle baske muetzemerino muetzekaschmir musselintuch uhrtextil muselinhose- cape`,
+  sf: `tshirtpima tshirtleinen kurzarmhemd madrashemd kurzarmstruktur hawaiihemd bowlinghemd strandhemd musselinhemd hemdweit flanellhemdfein flanellglencheck jeanshemd longsleeve bretonshirt henleykurz puffbluse bluseballon bodyshirt baumwollpulli mohairpullover glitzerpulli patentpulli rollkragenpatent alpakapulli cardiganalpaka sweatpolo wachsjacke wachsjackeoliv fieldjacket daunenleicht steppjacke bomber shearling bikerjacke bikerwildleder truckercord truckerwildleder chorejackecord chorejackemoleskin hemdjackewalk teddymantel musselinhose seersuckerhose schlaghose jeans jeansslim jeansgrau jeansverwaschen jeanskonisch marlenejeans weissejeans shorts cordshorts seersuckershorts jeansrockknopf arockcord tellerrock maxirock kariertrock kleid maxikleid tshirtkleid babydoll volantkleid sneaker slipon bootsschuh espadrille sandale cowboy langschaftwild strohtasche shopperwild strickschal strickschalpatent strohhut sonnenhut fischerhutcord strickhandschuhe wollsocken- bauchtascheleder`,
+  f: `tshirt tshirtv tshirtweit tshirttasche tshirtdruck tshirtringel tshirtschwer tshirtgewaschen tshirtbox waffelshirt pololeinen rugbyshirt raglan crop tanktop muskelshirt flanellhemd westernhemd grobstrick rollkragengrob norweger fairisle grobcardigan sweatshirt sweatshirtterry hoodie hoodieleicht zipphoodie fleecejacke teddyfleece jeansjacke jeansjackeschwarz bombersatin collegejacke daunenjacke daunenjackeglanz daunenkapuze daunenkurz daunenweste daunenwestematt windjacke regenjacke teddyjacke arbeitsjacke fieldjacketwachs parka parkawachs daunenmantel regenmantel cargohose cargoripstop jogginghose terryhose pyjamahose jeanshell jeansweit jeansecru mom bootcut zerrissen umschlagjeans jeansshorts leinenshorts cargoshorts badeshorts sweatshorts jeansrock stufenrock jeanskleid sneakerretro sneakercanvas hightop basketball dadschuh sneakerlauf strickschuh schnuerboot schnuerbootschwarz plateauboot gummistiefel derbydick zweiriemen badeschuh flipflop stofftasche rucksack rucksackcanvas bauchtasche koffer muetze bommelmuetze cap capcord fischerhut socken wollsocken boxershorts slip bh bikini badeanzug strumpfhose faeustlinge`,
+  a: `smoking smokingspitz smokingzweireihig dinnerjacket samtsakko jacquardsakko blazersatin smokingweste giletjacquard smokinghemd smokinghemdpique smokinghose smokinghosemohair hemdschwarzfein blusesatinschwarz puffblusebroderie traegertop satinhose tuellkleid festkleiddupion festkleidorganza abendkleid abendkleidsamt paillettenkleid spitzenkleid cocktailkleid samtkleid slipdressseide paillettenrock tuellrock tellerjacquard lackschuh abendslipper pumpssatin pumpslack sandalette sandalettemetall clutch clutchsamt kettentaschesamt fliege fliegepunkte fliegesamt fliegegross fliegeschmal fliegespitz krawattejacquard guertellack smokingschal`,
+  ab: `etuischwarz blazerkleidweiss`,
+  p: `sporttop funktionsshirt softshell hardshell trainingsjacke trainingsjackevelours trackpants leggings yogahose skihose wanderhose sportshorts laufshorts radlerhose tennisrock tenniskleid laufschuh wanderschuh sporttasche sportsocken captechnik`,
 };
-export const STIL_IDS = Object.fromEntries(Object.entries(LISTE).map(([k, l]) => [k, new Set(l)]));
-/** Vorschlag für den Anlass eines neuen Stücks */
-export const anlassVon = id => { const s = k => STIL_IDS[k].has(id), a = [!s('business') && (s('bcasual') || s('smart')) && 'alltag', (s('business') || s('bcasual')) && 'arbeit', s('smart') && 'abend'].filter(Boolean); return a.length ? a : ['alltag']; };
+const CODE = {}; for (const [c, l] of Object.entries(ZUORDNUNG)) for (const id of L(l)) if (!id.endsWith('-')) { if (CODE[id]) throw new Error('Doppelt zugeordnet: ' + id); CODE[id] = c; }
 
-const t = (typ, vorlage, name, x = {}) => ({ typ, vorlage, name, ...x }), sakko = (v, x) => t('blazer', v, 'Sakko', x), hose = (v, x) => t('hose', v, 'Hose', x), weste = (v, x) => t('blazer', v, 'Weste', x);
+/* Regeln: 3 Business, 2 Business Casual, 1 Smart Casual, 0 Freizeit. Das lockerste Merkmal entscheidet. */
+const rang = o => Object.fromEntries(Object.entries(o).flatMap(([r, l]) => L(l).map(k => [k, +r])));
+const STOFF_ANZUG = rang({ 3: 'anzug tropical kammgarn pickpick vogelauge fischgratfein mohairwolle mikrofaser gabardine crepe', 2: 'wollflanell flanell panama fresco wollmeliert fischgrat kaschmir milano cavalry boucle viskose', 1: 'tweed donegal leinen cord feincord breitcord seersucker moleskin chino melange walk loden wildleder nubuk lammwolle kamelhaar feinstrick popeline popelinestretch interlock lyocell mantelwolle leder nappa jersey jerseydick pique alpaka neopren' });
+const STOFF_SONST = rang({ 3: 'popeline hemdtwill pinpoint filafil dobby hemdfischgrat popelinestretch batist satin seidentwill crepedechine crepe anzug tropical kammgarn pickpick vogelauge fischgratfein mohairwolle gabardine viskose merino feinstrick mantelwolle mikrofaser', 2: 'oxford chambray lyocell wollflanell wollmeliert panama fresco kaschmir interlock pique cavalry fischgrat milano chino jacquard dupion samt nappa leder boucle kamelhaar moleskin seersucker', 1: 'leinen musselin flanell denim rohdenim cord feincord breitcord tweed donegal loden walk lammwolle perlstrick patent ajour rippstrick alpaka mohair zopf lurex jersey waffel wildleder nubuk spitze organza chiffon' });
+const MUSTER_RANG = rang({ 3: 'uni nadel feinstreif laengs satinstreif', 2: 'kreide glencheck ueberkaro fensterkaro vichy hahnentritt tattersall tupfen foulard doppelstreif punkte', 1: 'gunclub schotten madras rauten breton streifen paisley bluetchen millefleurs blumen ikat zickzack leo schlange club' });
+const hsl = f => { const [r, g, b] = [1, 3, 5].map(i => parseInt(f.slice(i, i + 2), 16) / 255), a = Math.max(r, g, b), i = Math.min(r, g, b), d = a - i, l = (a + i) / 2; return [d ? (a === r ? (g - b) / d + 6 : a === g ? (b - r) / d + 2 : (r - g) / d + 4) % 6 * 60 : 0, d ? d / (1 - Math.abs(2 * l - 1)) : 0, l]; };
+/** Farbe eines Anzugs: dunkles Blau und Grau sind Business, Braun, Grün und kräftiges Blau lockerer, helle und bunte Töne noch mehr */
+const farbRang = f => { const [h, s, l] = hsl(f); if (l < .16) return 3; if (s < .1 || s < .2 && h > 180 && h < 280) return l < .56 ? 3 : l < .78 ? 2 : 1; if (h > 195 && h < 262) return l < .34 || s < .3 && l < .48 ? 3 : l < .5 || s < .3 && l < .58 ? 2 : 1; return l < .3 ? 2 : 1; };
+const schwarz = f => { const [, s, l] = hsl(f); return l < .1 || l < .15 && s < .15; }, dunkel = f => hsl(f)[2] < .32;
+// Aufgesetzte Taschen und weiche Schultern nehmen einem Sakko die Strenge
+const SCHNITT = rang({ 2: 'hopsacksakko goldknopfblazer zweireihergold leinensakko sakkoleinenmarine sakkofresco sakkofenster sakkokaschmir longblazer longblazerleinen oversizeblazer stehkragenjacke jerseysakko sakkobaumwolle', 1: 'cordsakko sakkobreitcord sakkodonegal sakkowalk sakkowildleder' });
+const TUCHHOSE = new Set(L('anzughose anzughoseslim anzughosenadel anzughosecheck anzughoseumschlag marlenehose anzughosehoch anzughosekurz')), wurzel = id => VORLAGEN[id].von || id;
+const streng = id => !CODE[id] && (VORLAGEN[id].typ === 'blazer' || TUCHHOSE.has(wurzel(id))), hex = f => /^#[0-9a-f]{6}$/i.test(f || '') ? f : '#999999';
+/** Wie streng wirkt ein Anzugteil, und welches Merkmal macht es lockerer? Einzeln darf ein Sakko oder eine Hose auch hell sein */
+function strenge(id, { stoff, muster, farbe }, einzeln) { const g = [['schnitt', SCHNITT[id] ?? 3], ['stoff', STOFF_ANZUG[stoff] ?? 0], ['muster', MUSTER_RANG[muster] ?? 0], ['farbe', einzeln && hsl(farbe)[1] < .5 ? Math.max(2, farbRang(farbe)) : farbRang(farbe)]], r = Math.min(...g.map(q => q[1])); return { r, warum: r < 3 ? g.filter(q => q[1] === r).map(q => q[0]) : [] }; }
+const RANG = ['freizeit', 'smart', 'bcasual', 'business'], voll = x => { const id = vorlageVon(x), V = VORLAGEN[id]; return { id, V, stoff: STOFFE[x.stoff] ? x.stoff : V.stoff, muster: !x.muster || x.muster === 'strick' ? 'uni' : x.muster, farbe: hex(x.farbe || V.farbe) }; };
+/** Stile eines Stücks ({ typ, vorlage, stoff, farbe, muster }), der wichtigste zuerst. Stoff, Farbe und Muster zählen mit */
+export function stileVon(x) {
+  const q = voll(x), { id, V, stoff, muster, farbe } = q;
+  if (streng(id)) { const { r } = strenge(id, q, 1); if (['samt', 'jacquard', 'satin', 'pailletten', 'lurex', 'dupion', 'lack'].includes(stoff)) return ['fest']; return r === 3 ? schwarz(farbe) ? ['business', 'fest'] : ['business', 'bcasual'] : r === 2 ? ['bcasual', 'smart'] : [RANG[r]]; }
+  const W = VORLAGEN[CODE[id] ? id : wurzel(id)], l = [...(CODE[id] || CODE[wurzel(id)] || 'f')].map(c => KURZ[c]); let r = 3;
+  if (V.zubehoer) { if (['halbschuh', 'boots'].includes(V.typ) && l.includes('business')) { if (hsl(farbe)[2] > .42 || ['wildleder', 'nubuk'].includes(stoff)) r = 2; if (hsl(farbe)[2] > .7) r = 1; } }
+  else { if (stoff !== W.stoff) r = Math.min(r, STOFF_SONST[stoff] ?? 0); if (muster !== (W.muster || 'uni')) r = Math.min(r, Math.max(MUSTER_RANG[muster] ?? 0, ['rock', 'kleid'].includes(V.typ) && MUSTER_RANG[muster] ? 2 : 0)); if (V.typ === 'hemd' && hsl(farbe)[2] < .5 && l[0] === 'business') r = Math.min(r, 2); }
+  const o = l.filter(s => s === 'sport' || s === 'fest' ? s === 'sport' || r > 1 : RANG.indexOf(s) <= r); return o.length ? o : [RANG[r]];
+}
+/** Stile eines ganzen Anzugs: alle Teile zusammen, mit Begründung */
+export function anzugStil(id, w = {}) {
+  const t = garnitur(id, w), A = ANZUEGE[id], a = t[0]; if (A.fest) return { stile: ['fest'], warum: A.fest };
+  if (['samt', 'jacquard', 'satin', 'pailletten', 'lurex', 'dupion'].includes(a.stoff)) return { stile: ['fest'], warum: 'Ein glänzender Stoff gehört an den Abend.' };
+  const s = t.map(p => strenge(p.vorlage, p)), r = Math.min(...s.map(q => q.r)), m = [...new Set(s.filter(q => q.r === r).flatMap(q => q.warum))], text = { schnitt: 'der Schnitt', stoff: 'der Stoff', muster: 'das Muster', farbe: 'die Farbe' }, und = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' und ' + l.at(-1) : l[0];
+  if (r === 3) return schwarz(a.farbe) ? { stile: ['fest', 'business'], warum: 'Schwarz ist die Farbe für Feiern und den Abend, im Büro wirkt es streng.' } : a.muster === 'uni' && dunkel(a.farbe) ? { stile: ['business', 'fest'], warum: 'Dunkel, glatt und uni: passt ins Büro und zu Feiern.' } : { stile: ['business'], warum: 'Feiner Stoff und ruhige Farbe, wie im Büro üblich.' };
+  const k = und(m.map(q => text[q])), g = k[0].toUpperCase() + k.slice(1), v = m.length > 1 ? 'nehmen' : 'nimmt'; return { stile: [RANG[r]], warum: `${g} ${v} ihm die Strenge.` };
+}
+/** Was zu einem ganzen Anzug passt */
+export const DAZU = { business: 'Helles Hemd, Seidenkrawatte, Oxford oder Derby und ein Gürtel in derselben Lederfarbe.', bcasual: 'Offenes Hemd oder feiner Strick, dazu Loafer, Monkstrap oder Brogue.', smart: 'Polo, Leinenhemd oder Rollkragen, dazu Loafer aus Wildleder oder schlichte Sneaker.', freizeit: 'T-Shirt oder Strick und Sneaker.', fest: 'Weisses Hemd, dunkle Krawatte oder Fliege, Einstecktuch und glatte schwarze Schuhe.' };
+DAZU.smoking = 'Smokinghemd, schwarze Fliege, Lackschuhe und weisses Einstecktuch.';
+DAZU.damen = { business: 'Schlichte Bluse oder feiner Strick, dazu Pumps oder Loafer und eine feste Tasche.', bcasual: 'Seidenbluse oder Rollkragen, dazu Loafer, Ballerinas oder kleine Absätze.', smart: 'T-Shirt oder Top, dazu Loafer, Sandalen oder schlichte Sneaker.', freizeit: 'T-Shirt und Sneaker.', fest: 'Seidentop oder Abendbluse, feiner Schmuck, Abendtasche und Pumps.' };
+
+/* Damen, Herren oder beide */
+const DAMEN = new Set(L(`crop traegertop neckholder bodyshirt wasserfall polodame seidentop rollishirt uboot bluse schluppenbluse puffbluse tunika wickelbluse businessbluse seidenbluse blusevauschnitt twinset mohairpullover langcardigan kurzcardigan glitzerpulli blazer1 boucleblazer damenblazer longblazer spitzblazer oversizeblazer teddymantel wickelmantel cape kragenlosmantel bombersatin
+  weitehose palazzo culotte leggings schlaghose karottenhose zigarettenhose marlenehose paperbaghose mom bootcut marlenejeans radlerhose lederhose stiefelette langschaft plateauboot ballerina pumps blockpumps kittenpumps sandale sandalette handtasche shopper kettentasche beuteltasche schultertasche clutch strohtasche businesstote sonnenhut taillenguertel guertelschmal katzenbrille perlenkette kette slip bh bikini badeanzug strumpfhose seidentuch daunenkurz`)),
+  HERREN = new Set(L(`muskelshirt hemd oxfordhemd flanellhemd leinenhemd stehkragenhemd kurzarmhemd hawaiihemd hemdslim hemdhai hemdumschlag hemdverdeckt hemdstreifen hemdnadel hemdkontrast hemdvichy hemdfeinkaro buttondown buttondownstreif smokinghemd twillhemd chambrayhemd cordhemd seersuckerhemd leinenkurz polo pololang poloslim polokontrast polotasche polostreifen polozip pololangpique polostrick polooffen henley polopullover pullunderfein strickweste strickblazer
+  blazer zweireiher tweedsakko smoking leinensakko gilet sakkoslim sakkodrei sakkonadel sakkoglencheck fischgratsakko goldknopfblazer zweireihergold hopsacksakko cordsakko samtsakko dinnerjacket jerseysakko seersuckersakko westezweireihig tweedweste harrington blousonfein chesterfield polomantel kurzmantel balmacaan
+  anzughose smokinghose anzughoseslim anzughosenadel anzughosecheck anzughoseumschlag bundfaltenhose gurkhahose kordelhose wollchino chinofalte oxfordbraun wholecut halbbrogue monk doppelmonk lackschuh oxford broguestiefel aktenschmal guertelschwarz guertelplatte hosentraeger krawatte krawattestreif strickkrawatte fliege krawattebordeaux krawattesilber krawattepunkte krawattekaro krawattepaisley krawattegrenadine krawattewolle krawattestrickgerade fliegepunkte fliegesamt krawatteschmal krawattebreit krawattemattseide krawatteleinen fliegegross fliegeschmal fliegespitz schleife fliegestrick einstecktuch einstecktuchmuster einstecktuchgerade einstecktuchbausch mknoepfe mknoepfegold klammer boxershorts anzugsocken seidenschal`)), BEIDE = new Set(L('hemdweit jeansjacke milanoblazer langschaftwild- sweatpolo rugbyshirt henleykurz loaferkroko abendslipper chinoweit chelseaschwarz derbydick mantelweit flanellhemdfein flanellglencheck musselinhemd westernhemd'));
+/** Für wen ist ein Modell geschnitten? id ist der Schlüssel aus VORLAGEN */
+export const fuerVon = id => { if (!VORLAGEN[id] || BEIDE.has(id)) return 'beide'; for (const k of [id, wurzel(id)]) { if (DAMEN.has(k)) return 'damen'; if (HERREN.has(k)) return 'herren'; if (['rock', 'kleid'].includes(VORLAGEN[k].typ)) return 'damen'; } return 'beide'; };
+/** Dasselbe Modell in anderer Farbe: bleibt für bestehende Stücke erhalten, steht in der Sammlung aber als Farbe beim Grundmodell */
+export const VARIANTE = { chinomarine: 'chino', chinorost: 'chinoschmal', chinostein: 'chinoschmal', guertelbraun: 'guertelschwarz', oxfordbraun: 'oxford', krawattebordeaux: 'krawatte', krawattesilber: 'krawatte' };
+
+const grund = id => { const V = VORLAGEN[id]; return { typ: V.typ, vorlage: id, stoff: V.stoff, farbe: V.farbe, muster: V.muster || 'uni' }; };
+/** Alle Modelle je Stil, in der Ausführung der Sammlung */
+export const STIL_IDS = Object.fromEntries(Object.keys(STILE).map(k => [k, new Set()])); for (const id of Object.keys(VORLAGEN)) for (const s of stileVon(grund(id))) STIL_IDS[s].add(id);
+const ANLAESSE = { business: ['arbeit'], bcasual: ['arbeit'], smart: ['alltag', 'abend'], freizeit: ['alltag'], fest: ['abend'], sport: ['sport'] };
+export const anlassAus = stile => ['alltag', 'arbeit', 'abend', 'sport'].filter(a => stile.some(s => ANLAESSE[s].includes(a)));
+/** Vorschlag für den Anlass eines neuen Stücks: Id aus der Sammlung oder ganzes Stück */
+export const anlassVon = x => anlassAus(stileVon(typeof x === 'string' ? grund(x) : x));
+
+const t = (typ, vorlage, name, x = {}) => ({ typ, vorlage, name, ...x }), sakko = (v, x) => t('blazer', v, 'Sakko', x), hose = (v, x) => t('hose', v, 'Hose', x), weste = (v, x) => t('blazer', v, 'Weste', x), blz = v => t('blazer', v, 'Blazer'), rock = v => t('rock', v, 'Rock');
+const SMOKING = 'Seidenrevers und Schwarz gehören an den Abend.', FR = { fuer: 'damen' };
 /** Ganze Anzüge: Alle Teile teilen Farbe, Stoff und Muster */
 export const ANZUEGE = Object.fromEntries([
+  // Business
   ['anzugmarine', 'Anzug, zweiteilig', '#232d47', 'anzug', [sakko('blazer'), hose('anzughose')]],
   ['anzuggrau', 'Anzug, schmal geschnitten', '#5b616b', 'anzug', [sakko('sakkoslim'), hose('anzughoseslim')]],
-  ['anzugschwarz', 'Schwarzer Anzug', '#1b1b1f', 'anzug', [sakko('sakkoslim'), hose('anzughoseslim')], { stile: ['business'] }],
+  ['anzugkammgarn', 'Anzug aus Kammgarn, steigendes Revers', '#1f2740', 'kammgarn', [sakko('sakkospitz'), hose('anzughosekammgarn')]],
+  ['anzugpick', 'Anzug, Pick-and-Pick', '#4b5261', 'pickpick', [sakko('sakkobillet'), hose('anzughosepick')]],
+  ['anzugvogelauge', 'Anzug mit Vogelauge', '#39425a', 'vogelauge', [sakko('sakkovogelauge'), hose('anzughose')]],
+  ['anzugfischgrat', 'Anzug mit feinem Fischgrat', '#3c4048', 'fischgratfein', [sakko('sakkofischfein'), hose('anzughose')]],
+  ['anzugtropical', 'Sommeranzug aus leichter Wolle', '#2c3a5a', 'tropical', [sakko('sakkotropical'), hose('anzughosetropical')]],
+  ['anzugreise', 'Reiseanzug, knitterarm', '#2a2c33', 'mikrofaser', [sakko('sakkostretch'), hose('anzughosereise')]],
   ['anzugdreiteilig', 'Anzug, dreiteilig', '#3a4356', 'anzug', [sakko('blazer'), weste('gilet'), hose('anzughose')]],
+  ['anzugdreigrau', 'Anzug mit zweireihiger Weste', '#4a4d55', 'kammgarn', [sakko('sakkospitz'), weste('westezweireihig'), hose('anzughosehoch')]],
   ['anzugnadel', 'Nadelstreifenanzug', '#20283c', 'anzug', [sakko('sakkonadel'), hose('anzughosenadel')], { muster: 'nadel', farbe2: '#aab3c6' }],
-  ['anzugglencheck', 'Glencheck-Anzug', '#b9bbbd', 'anzug', [sakko('sakkoglencheck'), hose('anzughosecheck')], { muster: 'glencheck', farbe2: '#4a4e57' }],
   ['anzugzweireiher', 'Zweireihiger Anzug', '#2b303b', 'anzug', [sakko('zweireiher'), hose('anzughoseumschlag')]],
-  ['anzugflanell', 'Flanellanzug, drei Knöpfe', '#6a6c72', 'wollmeliert', [sakko('sakkodrei'), hose('anzughoseumschlag')], { stile: ['business', 'bcasual'] }],
-  ['anzugtweed', 'Tweedanzug mit Weste', '#7a6a50', 'tweed', [sakko('tweedsakko'), weste('tweedweste'), hose('anzughoseumschlag')], { stile: ['bcasual', 'smart'] }],
-  ['anzugleinen', 'Leinenanzug', '#cbb894', 'leinen', [sakko('leinensakko'), hose('chino')], { stile: ['bcasual', 'smart'] }],
-  ['anzugbaumwolle', 'Baumwollanzug', '#5f6f86', 'chino', [sakko('hopsacksakko'), hose('chinoschmal')], { stile: ['bcasual', 'smart'] }],
-  ['anzugcord', 'Cordanzug', '#6d4a2f', 'feincord', [sakko('cordsakko'), hose('feincordhose')], { stile: ['bcasual', 'smart'] }],
-  ['anzugseersucker', 'Seersuckeranzug', '#eef0f0', 'seersucker', [sakko('seersuckersakko'), hose('chinoschmal')], { muster: 'laengs', farbe2: '#8ea8c8', stile: ['smart'] }],
-  ['smokinganzug', 'Smoking', '#141416', 'anzug', [sakko('smoking'), hose('smokinghose')], { stile: ['business'] }],
-  ['hosenanzug', 'Hosenanzug, tailliert', '#1f2430', 'anzug', [t('blazer', 'damenblazer', 'Blazer'), hose('zigarettenhose')], { stile: ['business', 'bcasual'] }],
-  ['hosenanzugweit', 'Hosenanzug mit weiter Hose', '#c9bca6', 'gabardine', [t('blazer', 'spitzblazer', 'Blazer'), hose('marlenehose')], { stile: ['business', 'bcasual'] }],
-  ['kostuem', 'Kostüm mit Bleistiftrock', '#2a2f3d', 'anzug', [t('blazer', 'damenblazer', 'Blazer'), t('rock', 'kostuemrock', 'Rock')], { stile: ['business'] }],
-].map(([id, name, farbe, stoff, teile, x = {}]) => [id, { name, farbe, stoff, muster: 'uni', stile: ['business'], ...x, teile }]));
+  // Business Casual
+  ['anzugglencheck', 'Glencheck-Anzug', '#b9bbbd', 'anzug', [sakko('sakkoglencheck'), hose('anzughosecheck')], { muster: 'glencheck', farbe2: '#4a4e57' }],
+  ['anzugueberkaro', 'Glencheck-Anzug mit Überkaro', '#aeb0b4', 'wollflanell', [sakko('sakkoueberkaro'), hose('anzughose')], { muster: 'ueberkaro', farbe2: '#4a4b50' }],
+  ['anzugfenster', 'Anzug mit Fensterkaro', '#35415c', 'panama', [sakko('sakkofenster'), hose('anzughoseslim')], { muster: 'fensterkaro', farbe2: '#8ea3c6' }],
+  ['anzugkreide', 'Anzug mit Kreidestreifen', '#3a3e49', 'wollflanell', [sakko('zweireiherkreide'), hose('anzughosekreide')], { muster: 'kreide', farbe2: '#c9ccd4' }],
+  ['anzugflanell', 'Flanellanzug, drei Knöpfe', '#6a6c72', 'wollflanell', [sakko('sakkodrei'), hose('anzughoseumschlag')]],
+  ['anzugflanelldrei', 'Flanellanzug, dreiteilig', '#4a4c54', 'wollflanell', [sakko('sakkoflanell'), weste('giletflanell'), hose('flanellhose')]],
+  ['anzugfresco', 'Frescoanzug, luftig', '#4a5f86', 'fresco', [sakko('sakkofresco'), hose('frescohose')]],
+  ['anzughopsack', 'Hopsack-Anzug', '#3f5378', 'panama', [sakko('hopsacksakko'), hose('anzughoseslim')]],
+  ['anzugbraun', 'Brauner Anzug', '#4a3527', 'anzug', [sakko('sakkodrei'), hose('anzughose')]],
+  ['anzuggruen', 'Dunkelgrüner Anzug', '#26382f', 'kammgarn', [sakko('sakkoslim'), hose('anzughoseslim')]],
+  // Smart Casual
+  ['anzugtweed', 'Tweedanzug mit Weste', '#7a6a50', 'tweed', [sakko('tweedsakko'), weste('tweedweste'), hose('anzughoseumschlag')]],
+  ['anzugdonegal', 'Anzug aus Donegal-Tweed', '#5d6470', 'donegal', [sakko('sakkodonegal'), hose('tweedhose')]],
+  ['anzugleinen', 'Leinenanzug', '#cbb894', 'leinen', [sakko('leinensakko'), hose('chino')]],
+  ['anzugleinenzwei', 'Zweireihiger Leinenanzug', '#dfd4bc', 'leinen', [sakko('zweireiherleinen'), hose('leinenfalte')]],
+  ['anzugbaumwolle', 'Baumwollanzug', '#5f6f86', 'chino', [sakko('hopsacksakko'), hose('chinoschmal')]],
+  ['anzugmoleskin', 'Anzug aus Moleskin', '#6f6048', 'moleskin', [sakko('sakkobaumwolle'), hose('moleskinhose')]],
+  ['anzugcord', 'Cordanzug', '#6d4a2f', 'feincord', [sakko('cordsakko'), hose('feincordhose')]],
+  ['anzugbreitcord', 'Anzug aus Breitcord', '#3f4a3c', 'breitcord', [sakko('sakkobreitcord'), hose('breitcordhose')]],
+  ['anzugseersucker', 'Seersuckeranzug', '#eef0f0', 'seersucker', [sakko('seersuckersakko'), hose('seersuckerhose')], { muster: 'laengs', farbe2: '#8ea8c8' }],
+  ['anzugjersey', 'Weicher Anzug mit Kordelzug', '#3c4048', 'milano', [sakko('jerseysakko'), hose('kordelhose')]],
+  // Festlich
+  ['anzugschwarz', 'Schwarzer Anzug', '#1b1b1f', 'anzug', [sakko('sakkoslim'), hose('anzughoseslim')]],
+  ['smokinganzug', 'Smoking', '#141416', 'anzug', [sakko('smoking'), hose('smokinghose')], { fest: SMOKING }],
+  ['smokingspitzanzug', 'Smoking mit Weste', '#141416', 'mohairwolle', [sakko('smokingspitz'), weste('smokingweste'), hose('smokinghosemohair')], { fest: SMOKING }],
+  ['smokingblau', 'Zweireihiger Smoking', '#171b2b', 'mohairwolle', [sakko('smokingzweireihig'), hose('smokinghosemohair')], { fest: 'Mitternachtsblau mit Seidenrevers ist so festlich wie Schwarz.' }],
+  ['hochzeitsanzug', 'Hochzeitsanzug mit Weste', '#2a3a66', 'mohairwolle', [sakko('sakkospitz'), weste('giletfein'), hose('anzughoseslim')], { fest: 'Feiner Glanz, steigendes Revers und Weste sind für Feiern gedacht.' }],
+  // Damen
+  ['hosenanzug', 'Hosenanzug, tailliert', '#1f2430', 'anzug', [blz('damenblazer'), hose('zigarettenhose')], FR],
+  ['kostuem', 'Kostüm mit Bleistiftrock', '#2a2f3d', 'anzug', [blz('damenblazer'), rock('kostuemrock')], FR],
+  ['hosenanzugnadel', 'Hosenanzug mit Nadelstreifen', '#23283a', 'anzug', [blz('damenblazer'), hose('marlenehose')], { ...FR, muster: 'nadel', farbe2: '#aab3c6' }],
+  ['kostuemkragenlos', 'Kostüm, kragenlos', '#3a3f4c', 'crepe', [blz('kragenlosblazer'), rock('bleistiftrock')], FR],
+  ['hosenanzugkurz', 'Hosenanzug mit kurzem Blazer', '#2a3046', 'crepe', [blz('kurzblazer'), hose('marlenehose')], FR],
+  ['hosenanzugflanell', 'Hosenanzug aus Flanell', '#8a8880', 'wollflanell', [blz('damenblazerflanell'), hose('marleneflanell')], FR],
+  ['kostuemtweed', 'Tweedkostüm', '#8b7f72', 'donegal', [blz('damenblazertweed'), rock('bleistifttweed')], FR],
+  ['kostuembordeaux', 'Kostüm in Bordeaux', '#4f1b29', 'wollflanell', [blz('damenblazer'), rock('kostuemflanell')], FR],
+  ['hosenanzugweit', 'Hosenanzug mit weiter Hose', '#c9bca6', 'gabardine', [blz('spitzblazer'), hose('marlenehose')], FR],
+  ['hosenanzugleinen', 'Hosenanzug aus Leinen', '#e2d6bd', 'leinen', [blz('longblazerleinen'), hose('culotteleinen')], FR],
+  ['hosenanzugsatin', 'Abendanzug aus Satin', '#1a1a1e', 'satin', [blz('blazersatin'), hose('satinhose')], FR],
+].map(([id, name, farbe, stoff, teile, x = {}]) => [id, { name, farbe, stoff, muster: 'uni', fuer: 'herren', ...x, teile }]));
 /** Teile eines Anzugs in der gewählten Ausführung */
-export const garnitur = (id, w = {}) => { const A = ANZUEGE[id], q = { farbe: A.farbe, stoff: A.stoff, muster: A.muster, farbe2: A.farbe2, ...w }; return A.teile.map(p => ({ typ: p.typ, vorlage: p.vorlage, name: p.name, farbe: q.farbe, stoff: q.stoff, muster: q.muster, ...(q.farbe2 && { farbe2: q.farbe2 }) })); };
+export function garnitur(id, w = {}) { const A = ANZUEGE[id], q = { farbe: A.farbe, stoff: A.stoff, muster: A.muster, farbe2: A.farbe2, ...w }; return A.teile.map(p => ({ typ: p.typ, vorlage: p.vorlage, name: p.name, farbe: q.farbe, stoff: q.stoff, muster: q.muster, ...(q.farbe2 && { farbe2: q.farbe2 }) })); }
+for (const [id, A] of Object.entries(ANZUEGE)) A.stile = anzugStil(id).stile;
 /** Krawatten, Fliegen und Einstecktücher gibt es in jeder Farbe und jedem Muster */
 export const BINDER = { krawatte: 'Krawatte', krawatteschmal: 'Schmal', krawattebreit: 'Breit', krawattegrenadine: 'Grenadine', krawattewolle: 'Wolle', krawattestrickgerade: 'Strick', krawatteleinen: 'Leinen', krawattemattseide: 'Matte Seide', fliege: 'Fliege', fliegegross: 'Fliege, gross', fliegeschmal: 'Fliege, schmal', fliegespitz: 'Fliege, spitz', schleife: 'Zum Selbstbinden', fliegesamt: 'Samtfliege', fliegestrick: 'Strickfliege', einstecktuch: 'Einstecktuch', einstecktuchgerade: 'Einstecktuch, gerade', einstecktuchbausch: 'Einstecktuch, gebauscht' };
 export const FARBEN = { Weiss: '#f6f4ef', Creme: '#ebe0c8', Beige: '#c9b391', Camel: '#b98a55', Cognac: '#a5642f', Braun: '#5a3a26', Schwarz: '#18181b', Anthrazit: '#3b3d44', Grau: '#7b7d84', Silber: '#b4b8bf', Marine: '#1f2b4a', Königsblau: '#2b4a9b', Himmelblau: '#8fb4da', Petrol: '#1f5560', Türkis: '#3aa3a0', Mint: '#a9d3bf', Smaragd: '#1f6b4c', Waldgrün: '#25423c', Oliv: '#6b6b3a', Salbei: '#9caf94', Gelb: '#e3c04a', Senf: '#c39326', Orange: '#d9742f', Terrakotta: '#b4532f', Rot: '#b3262e', Bordeaux: '#5c1a2b', Rosa: '#e3b0b9', Pink: '#cf4f86', Flieder: '#b7a3d0', Violett: '#5b3a78', Aubergine: '#3f2238' };

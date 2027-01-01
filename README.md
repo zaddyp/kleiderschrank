@@ -19,11 +19,12 @@ App für den eigenen Kleiderschrank: 3D-Schrank, Kleider, Looks und Anprobe an e
 | `sw.js`, `manifest.webmanifest` | Installierte App, Start ohne Internet |
 | `js/daten.js`, `js/logik.js`, `js/speicher.js` | Typen und Beispiele, Regeln (Nummern, Strichcode, Farben, Einräumen), Speicher |
 | `js/formen.js` | Gezeichnete Kleider, Platzhalter bis die 3D-Vorschau fertig ist |
-| `js/sammlung.js`, `js/sammlung-business.js`, `js/sammlung-zubehoer.js` | Die Sammlung: 397 Stücke, davon 248 Kleider und 149 Schuhe, Taschen und Accessoires |
-| `js/sammlung-stil.js` | Stile (Business, Business Casual, Smart Casual) und 17 ganze Anzüge |
+| `js/sammlung.js`, `js/sammlung-business.js`, `js/sammlung-zubehoer.js`, `js/sammlung-mehr.js`, `js/sammlung-mehr-zubehoer.js` | Die Sammlung: 714 Modelle, davon 493 Kleider und 221 Schuhe, Taschen und Accessoires. Sieben davon sind reine Farbvarianten und stehen nicht einzeln in der Liste |
+| `js/sammlung-stil.js` | Sechs Stile (Business, Business Casual, Smart Casual, Freizeit, Festlich, Sport), Damen/Herren/beide (`fuerVon`) und 48 ganze Anzüge |
+| `js/sammlung-farben.js` | In welchen Farben es ein Modell gibt (`farbenVon`), für den Vermerk auf der Karte |
 | `js/schnitt.js`, `js/vorlagen.js` | Schnittmuster in Metern, dazu Taschen, Kragen, Knöpfe und Nähte |
 | `js/stoffsim.js`, `js/rechnen.js` | Stoffsimulation: Schnitt vernetzen, zusammennähen, auf den Bügel fallen lassen |
-| `js/stoffe.js`, `js/material.js` | 55 Stoffe und 42 Muster, alle berechnet, dazu Stoffmaterial und Studiolicht |
+| `js/stoffe.js`, `js/material.js` | 104 Stoffe und 47 Muster, alle berechnet, dazu Stoffmaterial und Studiolicht |
 | `js/modell.js`, `js/netz.js`, `js/zubehoer.js` | Baut aus Schnitt, Stoff, Farbe und Muster das 3D-Modell |
 | `js/eigenschnitt.js`, `js/schnitt-arbeiter.js` | Schnittmuster aus dem Umriss eines gescannten Stücks |
 | `js/bilder.js`, `js/ansicht3d.js` | Vorschaubilder der Modelle, drehbare Einzelansicht |
@@ -67,7 +68,7 @@ Neue Dateien in `js/` oder `css/` gehören in die Liste `FILES` in `sw.js`, der 
 
 ## Neuer Schnitt
 
-Eintrag in `js/sammlung.js` ergänzen, dann `node tools/vorlagen-bauen.mjs <id>`. Das rechnet den Faltenwurf und legt `vorlagen/<id>.bin` ab. Danach `node tools/anziehen.mjs <id>` für den Sitz an der Figur (`getragen/<id>.bin`), auch wenn sich ein Schnitt ändert. Hat ein Eintrag denselben Umriss wie ein anderer, reicht `netz: '<id>'`, dann entfällt dieser Schritt. Schuhe und Accessoires in `js/sammlung-zubehoer.js` brauchen ihn auch nicht. Stile trägt man in `js/sammlung-stil.js` ein. Fehlt eine Datei, rechnet die App sie selbst.
+Eintrag in `js/sammlung.js` ergänzen, dann `node tools/vorlagen-bauen.mjs <id>`. Das rechnet den Faltenwurf und legt `vorlagen/<id>.bin` ab. Danach `node tools/anziehen.mjs <id>` für den Sitz an der Figur (`getragen/<id>.bin`), auch wenn sich ein Schnitt ändert. Hat ein Eintrag denselben Umriss wie ein anderer, reicht `netz: '<id>'`, dann entfällt dieser Schritt. Schuhe und Accessoires in `js/sammlung-zubehoer.js` brauchen ihn auch nicht. Stil und Damen/Herren trägt man in `js/sammlung-stil.js` ein; ein Modell in `js/sammlung-mehr.js` erbt beides von dem Modell, von dem es abgeleitet ist. Bei Anzügen, Sakkos, Westen und Anzughosen rechnet `strenge` den Stil aus Schnitt, Stoff, Muster und Farbe, das lockerste Merkmal entscheidet. Farben kommen aus der Palette in `js/sammlung-farben.js`; gibt es ein Modell nur in einer Farbe, gehört es dort in `EINE`. Fehlt eine Datei, rechnet die App sie selbst.
 
 ## Private Datei
 
