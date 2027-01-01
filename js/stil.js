@@ -43,7 +43,6 @@ export function stilVon(teile, anlass = 'alltag') {
 const WARM = { tshirt: .14, hemd: .22, pullover: .32, blazer: .36, jacke: .42, mantel: .66, hose: .25, jeans: .27, shorts: .08, rock: .14, kleid: .27, sneaker: .05, boots: .12, halbschuh: .05, sandale: .01, schal: .12, muetze: .08, waesche: 0 };
 /** Übliche Wärme des Stoffs je Art auf der Skala der Wissensdatenbank (0 bis 5), jede Stufe mehr oder weniger zählt STUFE_WARM */
 const STOFF_MITTE = { tshirt: 1, hemd: 1, pullover: 3, blazer: 2, jacke: 2, mantel: 4, hose: 2, jeans: 2, rock: 1, kleid: 1, schal: 4, muetze: 3 }, STUFE_WARM = .05, 
-  // Stoffe, zu denen es noch keinen eigenen Artikel gibt: [Wärme, Nässe] auf derselben Skala
   stoffwert = (s, i) => STOFFWERTE[s]?.[i], wert = (x, i) => stoffwert(stoff(x), i), stamm = x => VORLAGEN[eigen(x)]?.von || '';
 const EINZELN = { daunenjacke: .8, daunenmantel: 1, teddymantel: .85, daunenleicht: .52, daunenweste: .34, steppblazer: .32, steppjacke: .5, shearling: .75, parka: .78, cape: .5, skihose: .5, regenjacke: .32, regenmantel: .36, windjacke: .3, trainingsjacke: .28, wolloverhemd: .36, trenchcoat: .5, kurztrench: .46, carcoat: .52, langschaft: .16, cap: .01, capcord: .03, strohhut: 0, sonnenhut: 0, fischerhut: .01, fedora: .04, seidentuch: .02, seidenschal: .05, handschuhe: .06, strickhandschuhe: .06, faeustlinge: .08, handschuhwild: .06, strumpfhose: .1 };
 export function waerme(x) {
