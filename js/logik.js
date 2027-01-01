@@ -73,6 +73,13 @@ export const proTragen = x => x.preis && x.getragen ? x.preis / x.getragen : nul
 
 /** Eingeräumt: liegt im Schrank und steht damit für Anprobe und Looks bereit. raus = erfasst, aber noch ohne Platz */
 export const imSchrank = x => !x.raus;
+/** Wo ein Stück gerade ist: 'schrank', 'getragen' (Kleiderständer oder Stuhl) oder 'wasch' (Wäschekorb) */
+export const zustand = x => x.wasch ? 'wasch' : x.staender ? 'getragen' : 'schrank';
+/** Legt ein Stück an einen anderen Ort. Aus der Wäsche kommt es sauber zurück, der Zähler beginnt neu */
+export function setzZustand(x, z) { if (x.wasch && z !== 'wasch') delete x.seitWasch; delete x.wasch; delete x.staender; if (z === 'wasch') x.wasch = true; if (z === 'getragen') x.staender = true; return x; }
+/** Wohin ein Stück nach dem Tragen kommt: Socken und Unterwäsche in die Wäsche, Schuhe und Accessoires zurück in den Schrank */
+export const nachTragen = x => x.typ === 'waesche' ? 'wasch' : ['schuhe', 'acc'].includes(zone(x)) ? 'schrank' : 'getragen';
+
 /** Das Fach, in das ein Stück von selbst käme. voll: wie viele Stücke schon in jedem Fach sind */
 export function fachFuer(x, module, voll = module.map(() => 0)) {
   const hat = o => module.map((m, i) => i).filter(i => FACH[module[i].typ].orte.includes(o)), o = TYPEN[x.typ].ort; let c = hat(o); if (['mantel', 'kleid'].includes(x.typ)) { const l = c.filter(i => module[i].typ === 'stange'); if (l.length) c = l; }
@@ -83,7 +90,7 @@ export function fachFuer(x, module, voll = module.map(() => 0)) {
 /** Verteilt die eingeräumten Stücke auf die Fächer. Was keinen Platz findet, steht unter «ohne» */
 export function einraeumen(kleider, schrank) {
   const M = schrank.module, out = M.map(() => []), ohne = [];
-  for (const x of kleider) { if (!imSchrank(x)) continue; const i = Number.isInteger(x.fach) && M[x.fach] ? x.fach : fachFuer(x, M, out.map(f => f.length)); i < 0 ? ohne.push(x) : out[i].push(x); }
+  for (const x of kleider) { if (!imSchrank(x) || zustand(x) !== 'schrank') continue; const i = Number.isInteger(x.fach) && M[x.fach] ? x.fach : fachFuer(x, M, out.map(f => f.length)); i < 0 ? ohne.push(x) : out[i].push(x); }
   return { faecher: out, ohne };
 }
 
