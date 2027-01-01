@@ -60,6 +60,7 @@ export const proTragen = x => x.preis && x.getragen ? x.preis / x.getragen : nul
 
 /** Eingeräumt: liegt im Schrank und steht damit für Anprobe und Looks bereit. raus = erfasst, aber noch ohne Platz */
 export const imSchrank = x => !x.raus;
+const zone = x => TYPEN[x.typ].zone;
 /** Wo ein Stück gerade ist: 'schrank', 'getragen' (Kleiderständer oder Stuhl) oder 'wasch' (Wäschekorb) */
 export const zustand = x => x.wasch ? 'wasch' : x.staender ? 'getragen' : 'schrank';
 /** Legt ein Stück an einen anderen Ort. Aus der Wäsche kommt es sauber zurück, der Zähler beginnt neu */
