@@ -1,10 +1,11 @@
 // Versionsverlauf, Neuigkeiten, Tutorials und Anleitung.
 // Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TUTORIALS und ANLEITUNG nachführen.
-export const VERSION = '1.14';
+export const VERSION = '1.15';
 
 /** Patch Notes, neuste Version zuoberst: höchstens vier Stichworte pro Version, nur was neu ist */
 export const VERLAUF = [
-  { v: '1.14', d: '1. Januar 2027', t: ['Anprobezimmer mit Spiegel und sechs Räumen', 'Neun Posen', 'Masse auch als Zahl eingeben, Figur bleibt sichtbar', 'Haare, Haut und Augen übersichtlicher'] },
+  { v: '1.15', d: '1. Januar 2027', t: ['Anprobezimmer mit Spiegel und sechs Räumen', 'Neun Posen', 'Masse auch als Zahl eingeben, Figur bleibt sichtbar', 'Haare, Haut und Augen übersichtlicher'] },
+  { v: '1.14', d: '1. Januar 2027', t: ['Wissensdatenbank mit 252 Artikeln', 'Zu jedem Artikel ein 3D-Modell', 'Passende Artikel bei jedem Stück'] },
   { v: '1.13', d: '1. Januar 2027', t: ['Kleiderständer oder Stuhl für Getragenes', 'Wäschekorb oder Kleiderberg für die Wäsche', 'Zähler seit der letzten Wäsche'] },
   { v: '1.12', d: '1. Januar 2027', t: ['Kalender für geplante und getragene Looks', 'Reisen mit Packliste aus deinen Looks'] },
   { v: '1.11', d: '1. Januar 2027', t: ['Sammlung mit 755 Stücken und 104 Stoffen', 'Stile neu zugeordnet, auch bei den Anzügen', 'Farben pro Modell', 'Filter für Damen und Herren'] },
@@ -23,8 +24,9 @@ export const VERLAUF = [
 
 /** Erscheint nach einem Update einmal. go: Reiter oder Blatt zum Ausprobieren */
 export const NEWS = [
-  { v: '1.14', ic: 'M7 21V8a5 5 0 0 1 10 0v13zM5 21h14M10 12l3-3M10 16l5-5', t: 'Anprobezimmer', x: 'Im Spiegel siehst du dich auch von hinten. Wähle dazu einen von sechs Räumen.', go: 'anprobe', b: 'Zur Anprobe' },
-  { v: '1.14', ic: 'M12 8l-.5 7M11.500 15l4 3 1 4M11.500 15l-2 4-3.500 1.500M12 9l-3.500 3-.5 2.500M12 9l3 3 2.500-.5M14 4.500a2 2 0 1 1-4 0a2 2 0 0 1 4 0z', t: 'Posen', x: 'Deine Figur läuft, sitzt oder steht lässig da, und die Kleider bewegen sich mit.', go: 'anprobe', b: 'Zur Anprobe' },
+  { v: '1.15', ic: 'M7 21V8a5 5 0 0 1 10 0v13zM5 21h14M10 12l3-3M10 16l5-5', t: 'Anprobezimmer', x: 'Im Spiegel siehst du dich auch von hinten. Wähle dazu einen von sechs Räumen.', go: 'anprobe', b: 'Zur Anprobe' },
+  { v: '1.15', ic: 'M12 8l-.5 7M11.500 15l4 3 1 4M11.500 15l-2 4-3.500 1.500M12 9l-3.500 3-.5 2.500M12 9l3 3 2.500-.5M14 4.500a2 2 0 1 1-4 0a2 2 0 0 1 4 0z', t: 'Posen', x: 'Deine Figur läuft, sitzt oder steht lässig da, und die Kleider bewegen sich mit.', go: 'anprobe', b: 'Zur Anprobe' },
+  { v: '1.14', ic: 'M12 6.500C10 4.800 7 4.500 3.500 5v13.500c3.500-.5 6.500-.2 8.500 1.500 2-1.700 5-2 8.500-1.500V5c-3.500-.5-6.500-.2-8.500 1.500zM12 6.500V20', t: 'Wissensdatenbank', x: 'Stoffe, Kleidungsstücke, Styles, Do’s & Don’ts und Pflege, zu jedem Artikel mit drehbarem 3D-Modell. Du findest sie oben rechts.', go: 'wissen', b: 'Zum Wissen' },
   { v: '1.13', ic: 'M5 9h14l-1.500 11h-11zM3.500 9h17M8 9c0-3 1.500-5 4-5s4 2 4 5M9.500 12.500v4M14.500 12.500v4', t: 'Getragen und Wäsche', x: 'Neben dem Schrank stehen jetzt ein Kleiderständer für Getragenes und ein Wäschekorb. «Heute getragen» hängt deine Kleider von selbst dorthin.', go: 'schrank', b: 'Zum Schrank' },
   { v: '1.12', ic: 'M4 6h16v14H4zM4 10h16M8 3.500V7M16 3.500V7M8.500 15l2.500 2.500 4.500-4.500', t: 'Look-Kalender', x: 'Plane, was du wann anziehst, und sieh nach, was du wann getragen hast.', go: 'kalender', b: 'Zum Kalender' },
   { v: '1.12', ic: 'M5 8h14v12H5zM9 8V4h6v4M9 12v4M15 12v4', t: 'Reisen und Packliste', x: 'Verteile Looks auf die Reisetage. Die App schreibt die Packliste, und du hakst ab.', go: 'reisen', b: 'Zu den Reisen' },
@@ -102,6 +104,10 @@ export const TUTORIALS = [
     ['anprobe', '[data-act=koerperscan]', 'Körper scannen', 'Zwei Aufnahmen ergeben deine Masse. Die Bilder bleiben auf dem Gerät und werden danach gelöscht.', 0, 'figur'],
     ['anprobe', '.mass:has(#k-groesse)', 'Masse', 'Zieh am Schieber oder tippe auf die Zahl und gib sie ein.', 0, 'figur'],
     ['anprobe', '[data-act=standard]', 'Standardmasse', 'Setzt übliche Masse für Frau oder Mann. Haare, Haut und Augen wählst du weiter unten.', 0, 'figur']] },
+  { id: 'wissen', t: 'Wissen nachschlagen', x: 'Stoffe, Styles, Do’s & Don’ts', s: [
+    ['wissen', '#wsuche', 'Suchen', 'Gib einen Stoff, ein Kleidungsstück oder ein Stichwort wie «Motten» ein.'],
+    ['wissen', '#wliste button', 'Stöbern', 'Oder wähle einen Bereich und tippe auf einen Artikel.'],
+    ['artikel', '#w3d', '3D-Modell', 'Ziehe, um es zu drehen. Gibt es mehrere Ansichten, wechselst du darunter.']] },
   { id: 'sichern', t: 'Sicherung', x: 'Daten speichern und einlesen', s: [
     ['mehr', '[data-act=sichern]', 'Sicherung speichern', 'Alles liegt nur auf diesem Gerät. Leg die Datei ausserhalb davon ab, zum Beispiel in einer Cloud.'],
     ['mehr', 'label:has(#erinnern)', 'Erinnern', 'Die App meldet sich, wenn seit der letzten Sicherung etwas dazugekommen ist. Hier wählst du, wie oft.'],
@@ -123,6 +129,7 @@ export const ANLEITUNG = [
   ['Reisen und Packliste', ['Erfasse unter «Looks» bei «Reisen» Ziel und Daten. Die Looks der Reise stehen auch im Kalender.', '«Alle Tage füllen» nimmt gespeicherte Looks, die zu Wetter und Anlass passen, und wählt so, dass du wenig mitnimmst.', 'Die Packliste nennt jedes Stück einmal, dazu Grundlagen wie Unterwäsche und Ladegerät. Du ergänzt Eigenes, entfernst Unnötiges und hakst ab.'], ['reise']],
   ['Anprobe', ['Tippe Kleider an, um sie der Figur anzuziehen. Ein neues Stück ersetzt das bisherige an derselben Stelle.', 'Unter «Pose» wählst du die Haltung, unter «Raum» das Anprobezimmer. Im Spiegel siehst du dich von hinten.', 'Die Anprobe zeigt Farbe, Länge und Kombination. Welche Grösse du brauchst, zeigt sie nicht.'], ['anprobe']],
   ['Eigene Figur und Körperscan', ['In der Anprobe unter «Figur» stellst du Masse und Aussehen ein, mit dem Schieber oder als Zahl. «Standardmasse» setzt übliche Masse.', 'Unter «Weitere Masse» passt du Hals, Arme und Beine an. Ohne eigene Zahl rechnet die App sie aus den anderen Massen.', 'Der Körperscan braucht zwei Aufnahmen, von vorne und von der Seite, am besten in enger Kleidung. Die Umfänge liegen meist zwei bis vier Zentimeter neben dem Massband, manchmal auch mehr.', 'Die Aufnahmen werden nie gespeichert. Es bleiben nur die Masse, die du übernimmst. Fotos aus deiner Mediathek musst du dort selbst löschen.'], ['figur']],
+  ['Wissen', ['Oben rechts öffnet «Wissen» Artikel zu Stoffen, Kleidungsstücken, Mustern, Styles, Do’s & Don’ts und Pflege. Die Suche findet auch Wörter im Text.', 'Im Blatt eines Kleidungsstücks führt «Wissen dazu» direkt zu Art, Stoff und Muster. Umgekehrt zeigt ein Artikel, was davon in deinem Schrank liegt.', 'Bei den Do’s & Don’ts wechselst du zwischen «Besser so» und «Lieber nicht». Die Regeln sind Orientierung, kein Gesetz.'], ['wissen']],
   ['App installieren', ['Unter «Mehr» zeigt «App installieren» die Schritte für dein Gerät. Nach dem ersten Öffnen startet die App auch ohne Internet.', 'Wähle Icon und Name vorher, denn eine schon installierte App übernimmt ein neues Icon nicht.', 'Auf dem iPhone hat die installierte App einen eigenen Speicher. Speichere vorher eine Sicherung und lies sie dort ein.'], ['sichern']],
   ['Sicherung und Datenschutz', ['Alles liegt nur auf diesem Gerät. Speichere unter «Mehr» regelmässig eine Sicherung und leg die Datei ausserhalb des Geräts ab.', 'Die App erinnert dich daran, sobald zehn neue Stücke dazugekommen sind oder der gewählte Abstand um ist. «Später» schiebt den Hinweis drei Tage auf. Ob die Datei wirklich gespeichert ist, kann die App nicht prüfen.', 'Beim Einlesen werden gleiche Einträge ersetzt, andere bleiben. Schrank und Figur kommen aus der Sicherung.', 'Es gibt kein Konto, keine Werbung und keine Auswertung.'], ['sichern']],
 ];

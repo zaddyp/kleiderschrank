@@ -113,17 +113,18 @@ export async function ankleiden(k, teile) {
   g.traverse(o => { if (o.isMesh && !['augen', 'brauen', 'wimpern', 'haarrand'].includes(o.name)) o.castShadow = o.receiveShadow = true; }); return gelenkig({ g, P, L, hoch: S.hoch });
 }
 let nr = 0;
-/** Anprobe im Anprobezimmer. wahl: { pose, raum } */
+/** Anprobe im Anprobezimmer. wahl: { pose, raum }, raum «ohne» zeigt nur die Figur */
 export function avatar3d(el, wahl = {}) {
-  let H = 1.76, A = null, Z = null, pose = wahl.pose || 'ruhig', raum = null; const B = buehne(el, { ziel: () => [-.16, H * .49, 0], ab: a => { const f = Math.tan(16 * Math.PI / 180), d = Math.max(H * 1.2 / 2 / f, .66 / f / a); return [.06 * d, H * .6, d]; }, min: .55, max: 7, nah: .7, fern: 1.6 }); if (!B) return null; let lauf = 0;
+  let H = 1.76, A = null, Z = null, pose = wahl.pose || 'ruhig', raum = null; const B = buehne(el, { ziel: () => [wahl.raum === 'ohne' ? 0 : -.16, H * .49, 0], ab: a => { const f = Math.tan(16 * Math.PI / 180), d = Math.max(H * 1.2 / 2 / f, .66 / f / a); return [.06 * d, H * .6, d]; }, min: .55, max: 7, nah: .7, fern: 1.6 }); if (!B) return null; let lauf = 0;
   const hinweis = Object.assign(document.createElement('p'), { className: 'laedt', textContent: 'Figur wird angezogen …', hidden: true }); hinweis.setAttribute('role', 'status'); el.append(hinweis); Object.assign(B.l.shadow.camera, { left: -2.2, right: 2.2, top: 2.6, bottom: -1.8 }); B.l.shadow.camera.updateProjectionMatrix();
   const lampe = new T.PointLight('#fff', 0, 6, 1.6); lampe.position.set(-.5, 2.05, -.9); B.s.add(lampe); B.o.addEventListener('change', () => Z?.sicht(B.k));
   const stelle = () => { if (!A) return; const r = einnehmen(A, pose); Z?.setz(r.sitz, r.z); Z?.sicht(B.k); B.zeichne(); };
   function zimmerWahl(id) { if (Z && raum === id) return; raum = id; if (Z) { Z.ende(); B.s.remove(Z.g); entsorgen(Z.g); } Z = zimmer(id, H); B.s.add(Z.g); const [f, st, um, lf, ls] = Z.R.licht; B.l.color.set(f); B.l.intensity = st; B.s.environmentIntensity = um; lampe.color.set(lf); lampe.intensity = ls; el.classList.toggle('zimmer', !!Z.R.wand); B.s.background = Z.R.wand ? new T.Color(Z.R.wand[1]).multiplyScalar(.5) : null; stelle(); Z.sicht(B.k); B.zeichne(); }
-  zimmerWahl(wahl.raum || 'atelier');
+  if (wahl.raum === 'ohne') { const p = new T.Mesh(new T.CylinderGeometry(.42, .44, .035, 64), mat('#f0dcd8', { roughness: .8 })), b = new T.Mesh(new T.PlaneGeometry(200, 200), new T.ShadowMaterial({ opacity: .18 })); p.position.y = -.018; b.rotation.x = -Math.PI / 2; b.position.y = -.036; p.receiveShadow = b.receiveShadow = true; B.s.add(p, b); }
+  else zimmerWahl(wahl.raum || 'atelier');
   async function bau(k, teile) {
     const ich = ++lauf, uhr = setTimeout(() => { hinweis.hidden = false; }, B.g.children.length ? 700 : 150); await 0; if (ich !== lauf) { clearTimeout(uhr); return; } let neu; try { neu = await ankleiden(k, teile); } finally { clearTimeout(uhr); if (ich === lauf) hinweis.hidden = true; } if (ich !== lauf) { entsorgen(neu.g); return; }
     const neuH = neu.P.K.H !== H || !B.g.children.length; H = neu.P.K.H; entsorgen(B.g); B.g.add(neu.g); A = neu; stelle(); if (neuH) B.blick(); B.zeichne();
   }
-  return { bau, blick: B.blick, pose: id => { pose = id; stelle(); }, raum: zimmerWahl, zusatz: () => A?.P.F.zusatz, ende: () => { lauf++; hinweis.remove(); Z?.ende(); entsorgen(Z.g); B.ende(); }, B };
+  return { bau, blick: B.blick, pose: id => { pose = id; stelle(); }, raum: zimmerWahl, zusatz: () => A?.P.F.zusatz, ende: () => { lauf++; hinweis.remove(); if (Z) { Z.ende(); entsorgen(Z.g); } B.ende(); }, B };
 }
