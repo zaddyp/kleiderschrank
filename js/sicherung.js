@@ -2,7 +2,7 @@
 // stand: { am: letzte Sicherung, seit: erste Änderung danach, pause: bis dann nicht melden, tage: Abstand, 0 = nie }
 export const TAG = 864e5, ABSTAND = { 7: 'Jede Woche', 14: 'Alle zwei Wochen', 30: 'Jeden Monat', 0: 'Nie' }, VIELE = 10, PAUSE = 3 * TAG;
 /** Was in der Sicherung steht. Kommt dort etwas dazu, gehört es auch hierher, sonst erinnert die App nicht daran */
-const DRIN = { kleider: 1, looks: 1, info: ['schrank', 'koerper'] };
+const DRIN = { kleider: 1, looks: 1, info: ['schrank', 'koerper', 'ablage', 'kalender', 'reisen'] };
 export const zaehlt = (n, schluessel) => Array.isArray(DRIN[n]) ? DRIN[n].includes(schluessel) : !!DRIN[n];
 
 const zeit = (v, jetzt) => Number.isFinite(v) && v > 0 ? Math.min(v, jetzt) : 0;
