@@ -15,20 +15,20 @@ function vorhersage() {
   await require('./ohne-einstieg.cjs')(p); await p.goto('http://localhost:8123/index.html#looks'); await p.waitForSelector('.wort'); await breit('ohne Ort'); a.equal(rufe.length, 0, 'ohne Ort kein Abruf'); a.equal(await p.locator('#vsaison').count(), 1); await shot('ohne-ort');
   // Ort suchen: Schweiz zuerst, Standort gerundet
   await p.click('[data-act=ort]'); await p.fill('#ortname', 'Nirgends'); await p.click('[data-act=ortsuch]'); await p.waitForFunction(() => /Kein Ort/.test(document.querySelector('#ortliste').textContent)); await p.fill('#ortname', 'Bern'); await p.keyboard.press('Enter'); await p.waitForSelector('[data-act=ortnimm]'); a.match(await p.textContent('[data-act=ortnimm]'), /Kanton Bern/); await breit('ort'); await shot('ort'); await p.click('[data-act=ortnimm]');
-  await p.waitForSelector('.tage'); a.equal(await p.locator('.tage button').count(), 7); a.equal(await p.locator('#vsaison').count(), 0); await breit('wetter'); await shot('looks', true);
+  await p.waitForSelector('.wtage'); a.equal(await p.locator('.wtage button').count(), 7); a.equal(await p.locator('#vsaison').count(), 0); await breit('wetter'); await shot('looks', true);
   const q = rufe.find(u => u.host === 'api.open-meteo.com').searchParams; a.equal(q.get('latitude'), '46.95'); a.equal(q.get('longitude'), '7.45'); a.ok(!/Bern/.test(q.toString()));
   // Tage wählen, Gründe stehen da
-  for (const [i, n] of [[1, 'schnee'], [4, 'heiss']]) { await p.click(`.tage [data-id="${i}"]`); a.ok(await p.locator('.gruende li').count() > 0); await breit(n); await shot(n); }
+  for (const [i, n] of [[1, 'schnee'], [4, 'heiss']]) { await p.click(`.wtage [data-id="${i}"]`); a.ok(await p.locator('.gruende li').count() > 0); await breit(n); await shot(n); }
   await p.click('[data-act=vorneu]'); await p.waitForSelector('.gruende'); await p.click('[data-act=wetter]'); await p.waitForSelector('.stunden'); await breit('wetterblatt'); await shot('wetterblatt'); await p.click('#sheet [data-act=zu]');
   // Herren: keine Handtasche und kein Rock. Die Wahl bleibt nach dem Neuladen, das Wetter auch ohne Internet
   await p.selectOption('#vfuer', 'herren'); for (let i = 0; i < 12; i++) { const t = await p.locator('.vor .collage img').evaluateAll(l => l.map(x => x.alt)); a.ok(!t.some(x => /Ledertasche|rock|kleid/i.test(x)), t.join()); await p.click('[data-act=vorneu]'); }
-  kaputt = true; await p.reload(); await p.waitForSelector('.tage'); a.equal(await p.inputValue('#vfuer'), 'herren');
+  kaputt = true; await p.reload(); await p.waitForSelector('.wtage'); a.equal(await p.inputValue('#vfuer'), 'herren');
   // Fehlende Stücke: ansehen, ausblenden, erfassen
   await p.locator('.fehlt .karte').first().click(); await breit('fehlt'); await shot('fehlt'); const n = await p.textContent('#stitle'); await p.click('[data-act=fehltweg]'); await p.waitForFunction(() => !document.querySelector('#sheet').open); a.ok(!(await p.locator('.fehlt .karte b').allTextContents()).includes(n)); await p.locator('.fehlt .karte').first().click(); await p.click('[data-act=fehltda]'); a.ok((await p.inputValue('#e-name')).length > 3); await p.selectOption('#e-fuer', 'beide'); await p.click('[data-act=speichern]');
   a.equal(await p.evaluate(async () => { const DB = await import('/js/speicher.js'); await DB.auf(); return (await DB.alle('kleider')).filter(x => x.fuer === 'beide').length; }), 1);
   // Standort freigeben, danach Ort entfernen; ohne Netz und ohne Stand bleibt die Wahl von Hand
   await p.click('nav [data-id=mehr]'); await p.click('[data-act=ort]'); await p.click('[data-act=ortgps]'); await p.waitForFunction(() => /nicht laden/.test(document.querySelector('.wort')?.textContent)); a.equal(await p.locator('#vsaison').count(), 1); a.equal(rufe.at(-1).searchParams.get('latitude'), '47.12'); await breit('kein Netz'); kaputt = false;
   await p.click('[data-act=ort]'); await p.click('[data-act=ortweg]'); await p.waitForFunction(() => /Ort wählen/.test(document.querySelector('.wort').textContent));
-  await p.setViewportSize({ width: 1280, height: 800 }); await p.click('[data-act=ort]'); await p.click('[data-act=ortgps]'); await p.waitForSelector('.tage'); await breit('computer'); await shot('computer');
+  await p.setViewportSize({ width: 1280, height: 800 }); await p.click('[data-act=ort]'); await p.click('[data-act=ortgps]'); await p.waitForSelector('.wtage'); await breit('computer'); await shot('computer');
   a.deepEqual(err, []); console.log('Wetter in Ordnung'); await b.close();
 })().catch(e => { console.error(e); process.exit(1); });
