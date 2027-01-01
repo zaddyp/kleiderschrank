@@ -70,10 +70,18 @@ export function vorschlag(alle, { anlass = 'alltag', saison = 'kalt' } = {}, zuf
 }
 export const proTragen = x => x.preis && x.getragen ? x.preis / x.getragen : null;
 
+/** Wo ein Stück gerade ist: 'schrank', 'getragen' (Kleiderständer oder Stuhl) oder 'wasch' (Wäschekorb) */
+export const zustand = x => x.wasch ? 'wasch' : x.staender ? 'getragen' : 'schrank';
+/** Legt ein Stück an einen anderen Ort. Aus der Wäsche kommt es sauber zurück, der Zähler beginnt neu */
+export function setzZustand(x, z) { if (x.wasch && z !== 'wasch') delete x.seitWasch; delete x.wasch; delete x.staender; if (z === 'wasch') x.wasch = true; if (z === 'getragen') x.staender = true; return x; }
+/** Wohin ein Stück nach dem Tragen kommt: Socken und Unterwäsche in die Wäsche, Schuhe und Accessoires zurück in den Schrank */
+export const nachTragen = x => x.typ === 'waesche' ? 'wasch' : ['schuhe', 'acc'].includes(zone(x)) ? 'schrank' : 'getragen';
+
 /** Verteilt die Stücke auf die Fächer: { fach: [ids] }, Rest unter «ohne» */
 export function einraeumen(kleider, schrank) {
   const M = schrank.module, out = M.map(() => []), ohne = [], hat = o => M.map((m, i) => [m, i]).filter(([m]) => m.typ === o || o === 'stange' && m.typ === 'doppel').map(x => x[1]);
   for (const x of kleider) {
+    if (zustand(x) !== 'schrank') continue;
     if (Number.isInteger(x.fach) && M[x.fach]) { out[x.fach].push(x); continue; }
     const o = TYPEN[x.typ].ort; let c = hat(o); if (o === 'stange' && ['mantel', 'kleid'].includes(x.typ)) { const l = c.filter(i => M[i].typ === 'stange'); if (l.length) c = l; }
     if (!c.length) c = hat('boden').concat(hat('schub')); if (!c.length) c = M.map((_, i) => i); if (!c.length) { ohne.push(x); continue; }

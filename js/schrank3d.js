@@ -3,6 +3,7 @@ import { T, mat, istSchuh, entsorgen, buehne, textur } from './szene.js';
 import { HOLZ, TYPEN } from './daten.js';
 import { modell } from './modell.js';
 import { einraeumen } from './logik.js';
+import { ablage, BREITE } from './ablage3d.js';
 
 function holz(f, d, hoch) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d'); g.fillStyle = f; g.fillRect(0, 0, 256, 256); let z = 7; const r = () => (z = z * 16807 % 2147483647) / 2147483647;
@@ -11,10 +12,12 @@ function holz(f, d, hoch) {
 }
 export function schrank3d(el, { tipp }) {
   let S, breit = 3, hoch = 2.36, fk = null, lage = [];
-  const B = buehne(el, { ziel: () => [fk ? fk[0] : 0, hoch / 2 - .02, 0], ab: a => { const f = Math.tan(16 * Math.PI / 180), d = Math.max(((fk ? fk[1] : breit) + .3) / 2 / f / a, (hoch + (fk ? .12 : .36)) / 2 / f) + .3; return [(fk ? fk[0] : 0) + Math.sin(-.05) * d, hoch / 2 + .22, Math.cos(.05) * d]; }, min: 1.4, max: 16, nah: 1.1, fern: 1.6, dreh: 1.1 });
+  /** Was die Kamera zeigt: [Mitte, Breite, Höhe]. Ohne Wahl der Schrank samt dem Platz daneben */
+  const sicht = () => fk ? [fk[0], fk[1], fk[2] || hoch, fk[3]] : [BREITE / 2, breit + BREITE, hoch];
+  const B = buehne(el, { ziel: () => { const [x, , h] = sicht(); return [x, h / 2 - .02, 0]; }, ab: a => { const [x, b, h, tief] = sicht(), f = Math.tan(16 * Math.PI / 180), d = Math.max((b + .3) / 2 / f / a, (h + (fk ? .12 : .36)) / 2 / f) + .3 + (tief || 0); return [x + Math.sin(-.05) * d, h / 2 + .22 + (tief || 0), Math.cos(.05) * d]; }, min: 1.4, max: 16, nah: 1.1, fern: 1.6, dreh: 1.1 });
   if (!B) return null; const { g } = B, strahl = new T.Raycaster(), p2 = new T.Vector2(); let lauf = 0, hell = null;
 
-  async function bau(schrank, kleider) {
+  async function bau(schrank, kleider, was) {
     const ich = ++lauf; S = schrank; const neu = new T.Group(), sofort = !g.children.length, viele = kleider.length > 45, o1 = { fein: viele ? 0 : 1, ppm: viele ? 380 : 520 }, dazu = async G => { neu.add(G); if (sofort) { B.zeichne(); await new Promise(f => requestAnimationFrame(f)); } }, W = schrank.b / 100, H = schrank.h / 100, D = schrank.t / 100, h = HOLZ[schrank.holz] || HOLZ.eiche, dick = .022, ganz = W !== breit || H !== hoch || !g.children.length; const lg = [], spaeter = [];
     const mv = new T.MeshStandardMaterial({ map: holz(h.f, h.d, true), roughness: .7 }), mq = new T.MeshStandardMaterial({ map: holz(h.f, h.d, false), roughness: .7 }), rueck = new T.MeshStandardMaterial({ map: holz(h.f, h.d, true), color: '#cfc6be', roughness: .85 }), chrom = mat('#c9c5bf', { metalness: .85, roughness: .28 });
     const box = (b, y, t, m, x, yy, z, ziel = neu) => { const q = new T.Mesh(new T.BoxGeometry(b, y, t), m); q.position.set(x, yy, z); q.castShadow = q.receiveShadow = true; ziel.add(q); return q; };
@@ -36,6 +39,7 @@ export function schrank3d(el, { tipp }) {
     }
     // Zuerst steht der Schrank, dann kommen die Kleider Stück für Stück
     if (sofort) B.zeichne(); for (const f of spaeter) await f();
+    Object.assign(lg, await ablage(kleider, { x0: W / 2, holz: h, was, o: o1, da: () => ich === lauf, dazu: async G => { if (G) neu.add(G); if (sofort) { B.zeichne(); await new Promise(f => requestAnimationFrame(f)); } } }));
     async function liegen(L, hs, frei, cx, w) {
       let r = 0, px = -w / 2 + .03, hh = 0, stapel = null; const reihen = [], breite = [], merk = (G, x) => { (reihen[r] ||= []).push(G); breite[r] = x; }, alle = [];
       for (const it of L) {
@@ -51,10 +55,10 @@ export function schrank3d(el, { tipp }) {
   }
   const art = x => istSchuh(x) ? 'schuh' : x.typ === 'krawatte' ? (Number.isInteger(x.fach) && !['stange', 'doppel'].includes(S.module[x.fach]?.typ) ? 'ding' : 'haenger') : TYPEN[x.typ].zone === 'acc' ? x.typ === 'schal' ? 'falt' : 'ding' : ['stange'].includes(TYPEN[x.typ].ort) || TYPEN[x.typ].zone === 'schicht' ? 'haenger' : Number.isInteger(x.fach) && ['stange', 'doppel'].includes(S.module[x.fach]?.typ) ? 'haenger' : 'falt';
   async function haenger(it, platz, o) { const G = new T.Group(), m = await modell(it, o), h = m.userData.h + (m.userData.oben || .05); if (h > platz) m.scale.setScalar(platz / h); G.add(m); return G; }
-  const treff = e => { const r = B.r.domElement.getBoundingClientRect(); p2.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); strahl.setFromCamera(p2, B.k); for (const h of strahl.intersectObjects(g.children, true)) { let o = h.object; if (o.material.type === 'ShadowMaterial') continue; while (o && !o.userData.id && o.userData.fach == null && o !== g) o = o.parent; return o && o !== g ? o : null; } return null; };
-  const heben = o => { const alt = hell; hell = o; const ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches; for (const [q, an] of [[alt, 0], [o, 1]]) if (q) { const z0 = q.position.z, z1 = (q.userData.z0 ??= z0) + (an ? .13 : 0), r0 = q.rotation.y, r1 = q.userData.art === 'haenger' ? q.userData.ruhe - (an ? .75 : 0) : r0; let t = ruhig ? 1 : 0; q.userData.lauf = (q.userData.lauf || 0) + 1; const l = q.userData.lauf; B.jede.add(() => { if (l !== q.userData.lauf) return false; t = Math.min(1, t + .1); const e = t * (2 - t); q.position.z = z0 + (z1 - z0) * e; q.rotation.y = r0 + (r1 - r0) * e; return t < 1; }); } B.zeichne(); };
+  const treff = e => { const r = B.r.domElement.getBoundingClientRect(); p2.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); strahl.setFromCamera(p2, B.k); for (const h of strahl.intersectObjects(g.children, true)) { let o = h.object; if (o.material.type === 'ShadowMaterial') continue; while (o && !o.userData.id && o.userData.fach == null && !o.userData.ablage && o !== g) o = o.parent; return o && o !== g ? o : null; } return null; };
+  const heben = o => { const alt = hell; hell = o; const ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches; for (const [q, an] of [[alt, 0], [o, 1]]) if (q) { const a = q.userData.art === 'haufen' ? 'y' : 'z', z0 = q.position[a], z1 = (q.userData.z0 ??= z0) + (an ? .13 : 0), r0 = q.rotation.y, r1 = q.userData.art === 'haenger' ? q.userData.ruhe - (an ? .75 : 0) : r0; let t = ruhig ? 1 : 0; q.userData.lauf = (q.userData.lauf || 0) + 1; const l = q.userData.lauf; B.jede.add(() => { if (l !== q.userData.lauf) return false; t = Math.min(1, t + .1); const e = t * (2 - t); q.position[a] = z0 + (z1 - z0) * e; q.rotation.y = r0 + (r1 - r0) * e; return t < 1; }); } B.zeichne(); };
   let ab = null; const c = B.r.domElement;
-  c.addEventListener('pointerdown', e => { ab = [e.clientX, e.clientY]; }); c.addEventListener('pointerup', e => { if (!ab || Math.hypot(e.clientX - ab[0], e.clientY - ab[1]) > 7) return; const o = treff(e); if (o?.userData.id) { if (hell !== o) heben(o); tipp({ id: o.userData.id }); } else if (o) tipp({ fach: o.userData.fach }); else if (hell) heben(null); });
+  c.addEventListener('pointerdown', e => { ab = [e.clientX, e.clientY]; }); c.addEventListener('pointerup', e => { if (!ab || Math.hypot(e.clientX - ab[0], e.clientY - ab[1]) > 7) return; const o = treff(e); if (o?.userData.id) { if (hell !== o) heben(o); tipp({ id: o.userData.id }); } else if (o) tipp(o.userData.ablage ? { ablage: o.userData.ablage } : { fach: o.userData.fach }); else if (hell) heben(null); });
   c.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons) return; const o = treff(e), z = o?.userData.id ? o : null; c.style.cursor = o ? 'pointer' : 'grab'; if (z !== hell) heben(z); });
   return { bau, ende: () => { lauf++; B.ende(); }, fokus: i => { fk = lage[i] || null; B.blick(); }, B };
 }

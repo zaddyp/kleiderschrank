@@ -7,7 +7,7 @@ test('Prüfziffern', () => { a.ok(L.gtinOk('4006381333931')); a.ok(!L.gtinOk('40
 test('Nummern', () => { a.deepEqual(L.nummer('1234/567/800'), { art: 'artikel', nr: '1234/567/800', modell: '1234567' }); a.equal(L.nummer('REF. 1234/567').nr, '1234/567'); a.equal(L.nummer('1234567800').nr, '1234/567/800'); a.equal(L.nummer('4006381333931').intern, false); a.equal(L.nummer('2000000000015').intern, true); a.equal(L.nummer(' '), null); });
 test('Private Datei finden', () => { a.equal(L.finde(TESTKATALOG, '1234/567/800').name, 'Kurzmantel mit Karo'); a.equal(L.finde(TESTKATALOG, '2345/678').name, 'Leinenhemd'); a.equal(L.finde(TESTKATALOG, '2000000000039').name, 'Rippstrickkleid'); a.equal(L.finde(TESTKATALOG, '9999/999'), null); });
 test('Strichcode lesen', () => { for (const e of ['4006381333931', '2000000000015', '7612345678900']) for (const m of [2, 3.3, 7]) { a.equal(L.eanZeile(bild(e, m, 12)), e); a.equal(L.eanZeile(bild(e, m).reverse()), e); } a.equal(L.eanZeile(new Uint8ClampedArray(500).map((_, i) => i * 37 % 255)), null); });
-test('Einräumen verliert nichts', () => { const { faecher, ohne } = L.einraeumen(BEISPIELE, SCHRANK); a.equal(faecher.flat().length + ohne.length, BEISPIELE.length); a.equal(ohne.length, 0); });
+test('Einräumen verliert nichts', () => { const { faecher, ohne } = L.einraeumen(BEISPIELE, SCHRANK); const draussen = BEISPIELE.filter(x => L.zustand(x) !== 'schrank').length; a.equal(draussen, 4); a.equal(faecher.flat().length + ohne.length + draussen, BEISPIELE.length); a.equal(ohne.length, 0); });
 test('Vorschläge sind tragbar', () => { for (let i = 0; i < 50; i++) for (const s of ['kalt', 'warm']) { const v = L.vorschlag(BEISPIELE, { anlass: 'alltag', saison: s }); a.ok(v.teile.length >= 2); v.teile.forEach(t => { const x = BEISPIELE.find(b => b.id === t); a.ok(x.anlass.includes('alltag') && ['ganz', s].includes(x.saison)); }); } a.equal(L.vorschlag([], {}), null); });
 test('Beispiele stimmen', () => LOOKS.forEach(l => l.teile.forEach(t => a.ok(BEISPIELE.some(b => b.id === t)))));
 test('Fremde Daten', () => { const x = sauber({ name: '<img onerror=1>', typ: '__proto__', farbe: 'red;}', link: 'javascript:1', preis: '49,90' }); a.equal(x.typ, 'tshirt'); a.match(x.farbe, /^#/); a.equal(x.link, ''); a.equal(x.preis, 49.9); a.equal(typAus('Sweatshirt'), 'pullover'); a.equal(typAus('Strickkleid'), 'kleid'); a.equal(typAus('LINEN SHIRT'), 'hemd'); });
@@ -51,4 +51,11 @@ test('Anzeigebild: Form wird symmetrisch, eine einzelne Tasche bleibt auf ihrer 
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = x - 160, l = -u, arm = (q, s) => q > 50 && q < 125 && y > 30 + (q - 50) * s && y < 95 + (q - 50) * s, an = Math.abs(u) < 70 && y > 25 && y < 330 || arm(u, .9) || arm(l, .5), t = u > 18 && u < 50 && y > 110 && y < 150; if (an) d.set(t ? [200, 40, 40, 255] : [90, 130, 190, 255], (y * w + x) * 4); }
   const r = anzeigebild({ w, h, d }, { typ: 'tshirt', uni: false }), { bild: b } = r; let un = 0, voll = 0, links = 0, rechts = 0; for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) { const k = (y * b.w + x) * 4, m = (y * b.w + b.w - 1 - x) * 4; if (b.d[k + 3] > 127) { voll++; if (b.d[m + 3] <= 127) un++; if (b.d[k] > 140 && b.d[k + 2] < 90) x < b.w / 2 ? links++ : rechts++; } }
   a.ok(un / voll < .02, 'ungleich ' + un / voll); a.equal(links, 0); a.ok(rechts > 900 && rechts < 1800, 'Tasche ' + rechts);
+});
+test('Getragenes und Wäsche', () => {
+  const x = { id: 'a', typ: 'hemd', seitWasch: 2 }, s = { module: [{ typ: 'stange', b: 20 }] }, drin = () => L.einraeumen([x], s).faecher[0].length;
+  a.equal(L.zustand(x), 'schrank'); a.equal(drin(), 1); L.setzZustand(x, 'getragen'); a.equal(L.zustand(x), 'getragen'); a.equal(drin(), 0); a.equal(x.seitWasch, 2);
+  L.setzZustand(x, 'wasch'); a.equal(L.zustand(x), 'wasch'); a.equal(x.staender, undefined); a.equal(x.seitWasch, 2); a.equal(drin(), 0);
+  L.setzZustand(x, 'schrank'); a.deepEqual(x, { id: 'a', typ: 'hemd' }); a.equal(drin(), 1);
+  a.deepEqual(['hemd', 'waesche', 'sneaker', 'schal'].map(typ => L.nachTragen({ typ })), ['getragen', 'wasch', 'schrank', 'schrank']);
 });
