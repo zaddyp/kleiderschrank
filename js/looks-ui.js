@@ -4,7 +4,7 @@ import * as Stil from './stil.js';
 import * as Wetter from './wetter.js';
 
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-let H = null, tagNr = 0, v = null, fehler = '', treffer = []; // H siehe app.js: { S, img, collage, blatt, zu, zeig, toast, opt, form, merken, artikel }
+let H = null, tagNr = 0, v = null, fehler = '', treffer = []; // H siehe app.js: { S, kleider, img, collage, blatt, zu, zeig, toast, opt, form, merken, artikel }
 const BILD = {
   sonne: '<circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300L7 7M17 17l1.700 1.700M5.300 18.700L7 17M17 7l1.700-1.700"/>',
   teils: '<path d="M8 3v1.500M2.800 8.500h1.500M4.300 4.800l1.100 1.100M11.700 4.800l-1 1M5.300 10.500a3.300 3.300 0 0 1 5.600-3.400"/><path d="M8.500 19.500h8.300a3.700 3.700 0 0 0 .4-7.400 5.200 5.200 0 0 0-10 1.100 3.200 3.200 0 0 0 1.300 6.300z"/>',
@@ -21,7 +21,7 @@ const merk = () => H.S.stil ||= {}, fuer = () => Stil.modeFuer(merk().fuer, H.S.
 export function init(h) { H = h; }
 /** Nach jeder Änderung an Kleidern, Anlass oder Wetter: neuer Vorschlag beim nächsten Zeigen */
 export const neu = () => { v = null; };
-const mach = (meide = []) => { const t = gewaehlt(); return Stil.vorschlag(H.S.kleider, { anlass: H.S.anlass, saison: H.S.saison, tag: t, datum: t ? alsDatum(t.datum) : new Date(), fuer: fuer(), meide }) || {}; };
+const mach = (meide = []) => { const t = gewaehlt(); return Stil.vorschlag(H.kleider(), { anlass: H.S.anlass, saison: H.S.saison, tag: t, datum: t ? alsDatum(t.datum) : new Date(), fuer: fuer(), meide }) || {}; };
 export const teile = () => (v ||= mach()).teile || [];
 
 function wetter() {
@@ -40,7 +40,7 @@ export function oben() {
 let liste = []; const alsStueck = f => ({ ...f.stueck, id: 'fehlt-' + f.id });
 /** Unterer Teil des Reiters */
 export function unten() {
-  liste = Stil.fehlt(H.S.kleider, { fuer: fuer(), weg: merk().weg || [] }); return liste.length ? `<h2>Was mehr Looks ergäbe</h2><p class="mut" style="margin-bottom:14px">Stücke, die zu vielem passen, was du schon hast.</p><div class="raster fehlt">${liste.map((f, i) => `<button class="karte" data-act="fehlt" data-id="${i}"><span class="bild">${H.img(alsStueck(f))}</span><b>${esc(f.stueck.name)}</b><small>${esc(f.neu ? `${f.neu} neue Kombinationen` : f.id === 'regen' ? 'Gegen Regen' : 'Gegen Kälte')}</small></button>`).join('')}</div>` : '';
+  liste = Stil.fehlt(H.S.kleider.filter(x => !x.test), { fuer: fuer(), weg: merk().weg || [] }); return liste.length ? `<h2>Was mehr Looks ergäbe</h2><p class="mut" style="margin-bottom:14px">Stücke, die zu vielem passen, was du schon hast.</p><div class="raster fehlt">${liste.map((f, i) => `<button class="karte" data-act="fehlt" data-id="${i}"><span class="bild">${H.img(alsStueck(f))}</span><b>${esc(f.stueck.name)}</b><small>${esc(f.neu ? `${f.neu} neue Kombinationen` : f.id === 'regen' ? 'Gegen Regen' : 'Gegen Kälte')}</small></button>`).join('')}</div>` : '';
 }
 /** Einmal nach dem Zeigen: veraltete Vorhersage im Hintergrund holen */
 export async function auffrischen() { const b = $('.tage [aria-pressed=true]'); if (b) b.parentNode.scrollLeft = b.offsetLeft - b.parentNode.offsetLeft - (b.parentNode.clientWidth - b.offsetWidth) / 2; try { if (await Wetter.laden()) { fehler = ''; neu(); if (H.S.tab === 'looks' && !$('#sheet').open) H.zeig(); } } catch (e) { console.warn(e); if (!fehler) { fehler = 'ja'; if (!tage().length && H.S.tab === 'looks' && !$('#sheet').open) H.zeig(); } } }
