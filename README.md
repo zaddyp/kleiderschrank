@@ -33,6 +33,9 @@ App für den eigenen Kleiderschrank: 3D-Schrank, Kleider, Looks und Anprobe an e
 | `vorlagen/*.bin` | Fertig gerechneter Faltenwurf je Schnitt |
 | `js/koerper.js`, `js/figur.js`, `koerper/` | Körper nach den eigenen Massen, Haut, Augen, Haare, zwei Standardfiguren (Masse in `js/daten.js`) und freiwillige Zusatzmasse für den Körperscan. Bau mit `tools/koerper-bauen.py`, Gesichtszüge in `tools/koerper-zuege.json`, Bilder mit `tools/koerper-bilder.py`. Herkunft und Lizenz (CC0) in `koerper/LIZENZ.md` |
 | `js/getragen.js`, `getragen/*.bin` | Sitz jedes Schnitts am Körper, auf die eigene Figur übertragen, mehrere Lagen übereinander |
+| `js/anprobe.js` | Ansicht «Anprobe»: Kleider, Pose, Raum und Figur unter der stehenden 3D-Ansicht |
+| `js/pose.js` | Haltungen. Hände und Füsse haben Zielpunkte, daraus folgen die Gelenke. `gelenkig()` merkt je Punkt von Körper, Stoff und Zubehör, woran er hängt, `einnehmen()` bewegt alles gemeinsam aus der ruhigen Haltung. Neue Pose: Eintrag in `POSEN`, Zeichen in `js/anprobe.js` |
+| `js/anprobezimmer.js` | Räume mit Spiegel, Hocker und Licht, alle Oberflächen gerechnet. Neuer Raum: Eintrag in `RAEUME` |
 | `tools/anziehen.mjs` | Zieht einer Musterfigur jeden Schnitt an und schreibt `getragen/` |
 | `tools/koerper-bauen.py`, `tools/koerper-bilder.py` | Bauen `koerper/` aus den MakeHuman-Dateien |
 | `js/scan.js`, `css/scan.css` | Scan: Kamera, Rückseite, Nachbessern, Farbabgleich, Vorschau |

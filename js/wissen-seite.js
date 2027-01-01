@@ -32,7 +32,7 @@ function oeffne(id, neu = true) {
 async function zeige(m) {
   const ich = ++lauf, e = $('#w3d'), da = () => ich === lauf && e.isConnected && $('#sheet').open; let neu = null;
   try {
-    if (m.fig) { const [{ avatar3d }, { figur }] = await Promise.all([import('./avatar3d.js'), import('./wissen3d.js')]); if (!da()) return; const f = figur(m); if (buehne?.bau && buehne.e === e) return await buehne.bau(f.koerper, f.teile); ende(); lauf = ich; neu = avatar3d(e); if (!neu) throw new Error('Kein 3D'); neu.e = e; buehne = neu; ruhig(e); e.querySelector('.laedt')?.remove(); await neu.bau(f.koerper, f.teile); }
+    if (m.fig) { const [{ avatar3d }, { figur }] = await Promise.all([import('./avatar3d.js'), import('./wissen3d.js')]); if (!da()) return; const f = figur(m); if (buehne?.bau && buehne.e === e) return await buehne.bau(f.koerper, f.teile); ende(); lauf = ich; neu = avatar3d(e, { raum: 'ohne' }); if (!neu) throw new Error('Kein 3D'); neu.e = e; buehne = neu; ruhig(e); e.querySelector('.laedt')?.remove(); await neu.bau(f.koerper, f.teile); }
     else { const [{ ansicht3d }, { wissensModell, blick }] = await Promise.all([import('./ansicht3d.js'), import('./wissen3d.js')]), g = await wissensModell(m, { fein: 2, ppm: 1100 }); if (!da()) return; ende(); lauf = ich; neu = await ansicht3d(e, null, { fertig: g, blick: blick(m) }); if (!neu) throw new Error('Kein 3D'); neu.e = e; buehne = neu; ruhig(e); const l = e.querySelector('.laedt'); if (l) l.hidden = true; }
   } catch (x) { if (da()) { console.error(x); e.innerHTML = '<p class="none">Die 3D-Ansicht startet auf diesem Gerät nicht.</p>'; } }
 }

@@ -2,7 +2,7 @@
 import { T, mat, entsorgen, buehne } from './szene.js';
 import { modell, rohNetz, deutung } from './modell.js'; import { istWeste, platz } from './vorlagen.js';
 import { person, verdecken } from './figur.js'; import { tragen, schichten, einziehen, weit } from './getragen.js';
-import { LEIST } from './zubehoer.js'; import { auf } from './netz.js'; import { stoffMat, metall } from './material.js'; import { hex } from './formen.js'; import { TYPEN } from './daten.js';
+import { gelenkig, einnehmen } from './pose.js'; import { zimmer } from './anprobezimmer.js'; import { LEIST } from './zubehoer.js'; import { auf } from './netz.js'; import { stoffMat, metall } from './material.js'; import { hex } from './formen.js'; import { TYPEN } from './daten.js';
 const V3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), UNTEN = ['hose', 'jeans', 'shorts', 'rock'], bein = x => UNTEN.includes(x.typ), zone = x => TYPEN[x.typ].zone;
 /** Stoffmasse für einfache Körper nachtragen */
 const masse = (g, b, h) => { const u = g.attributes.uv, n = u.count, w = new Float32Array(n * 2); for (let i = 0; i < n; i++) { w[i * 2] = u.getX(i) * b; w[i * 2 + 1] = u.getY(i) * h; } g.setAttribute('uv1', new T.BufferAttribute(w, 2)); g.setAttribute('uv2', new T.BufferAttribute(w, 2)); g.setAttribute('ao', new T.BufferAttribute(new Float32Array(n).fill(1), 1)); return g; };
@@ -96,6 +96,8 @@ async function zubehoer(x, P, W, g) {
 /** Drehung um die Armachse, damit das Zifferblatt nach aussen zeigt */
 function drehZu(h, ziel) { h.updateMatrixWorld(true); const q = h.quaternion.clone().invert(), z = ziel.clone().applyQuaternion(q); return Math.atan2(-z.y, z.z); }
 
+/** Woran Zubehör hängt, wenn sich die Figur bewegt */
+const knochen = x => ({ muetze: 'kopf', brille: 'kopf', krawatte: 'rumpf', schal: 'rumpf', guertel: 'rumpf' })[x.typ] || (x.typ === 'schmuck' ? deutung(x).V.zubehoer === 'uhr' ? 'handgelenk' : 'rumpf' : x.typ === 'waesche' || ['tuch', 'klammer'].includes(platz(x, 'acc')) || deutung(x).V.zubehoer === 'hosentraeger' ? 'rumpf' : 'hand');
 /** Figur mit Kleidern als Gruppe */
 export async function ankleiden(k, teile) {
   const alle = [...teile], P = await person({ ...k, arm: alle.some(x => !x.foto && !TYPEN[x.typ].zone.match(/acc|schuhe/) && weit(deutung(x).V)) ? .17 : 0 }), g = new T.Group(), { F, K } = P, U = K.haut.uni, leib = new T.Group(); leib.add(P.gruppe); g.add(leib);
@@ -107,16 +109,22 @@ export async function ankleiden(k, teile) {
   let i = 0; for (const l of L) { l.g = await modell(l.x, { an: { key: `a${++nr}.${i++}`, M: l.M, rein: l.rein || 0 } }); leib.add(l.g); }
   const innen = L.filter(l => l.r < 7).map(l => l.M.X), kr = L.filter(l => l.x.typ === 'hemd')[0]?.g.userData, W = Object.assign([...L], { innen: [F.X, ...innen], hosen: hosen.map(l => l.M.X), bund, t: tiefe([F.X, ...innen]), kragen: K.G.neck[1] - .012 }); if (kr?.f) { const p = kr.f(0, 0, -kr.B.schnitt.m.tief - .002); if (p) W.kragen = p.p.y + .006; }
   const aussen = [...L].filter(l => l.r >= 8); W.tief = aussen;
-  for (const x of alle) { if (zone(x) === 'acc') { const w = x.typ === 'schal' ? Object.assign([...W], W, { t: tiefe([F.X, ...L.map(l => l.M.X)]) }) : W; await zubehoer(x, P, w, leib); } }
-  g.traverse(o => { if (o.isMesh && !['augen', 'brauen', 'wimpern', 'haarrand'].includes(o.name)) o.castShadow = o.receiveShadow = true; }); return { g, P, L };
+  for (const x of alle) { if (zone(x) === 'acc') { const w = x.typ === 'schal' ? Object.assign([...W], W, { t: tiefe([F.X, ...L.map(l => l.M.X)]) }) : W, da = leib.children.length; await zubehoer(x, P, w, leib); for (const c of leib.children.slice(da)) c.userData.knochen = knochen(x); } }
+  g.traverse(o => { if (o.isMesh && !['augen', 'brauen', 'wimpern', 'haarrand'].includes(o.name)) o.castShadow = o.receiveShadow = true; }); return gelenkig({ g, P, L, hoch: S.hoch });
 }
 let nr = 0;
-export function avatar3d(el) {
-  let H = 1.76; const B = buehne(el, { ziel: () => [0, H * .485, 0], ab: a => { const f = Math.tan(16 * Math.PI / 180), d = Math.max(H * 1.25 / 2 / f, .56 / f / a); return [-.42 * d * .5, H * .58, d]; }, min: .55, max: 7, nah: .7, fern: 1.65 }); if (!B) return null; let lauf = 0; const hinweis = Object.assign(document.createElement('p'), { className: 'laedt', textContent: 'Figur wird angezogen …', hidden: true }); hinweis.setAttribute('role', 'status'); el.append(hinweis); Object.assign(B.l.shadow.camera, { left: -1.2, right: 1.2, top: 2.2, bottom: -1.2 }); B.l.shadow.camera.updateProjectionMatrix();
+/** Anprobe im Anprobezimmer. wahl: { pose, raum }, raum «ohne» zeigt nur die Figur */
+export function avatar3d(el, wahl = {}) {
+  let H = 1.76, A = null, Z = null, pose = wahl.pose || 'ruhig', raum = null; const B = buehne(el, { ziel: () => [wahl.raum === 'ohne' ? 0 : -.16, H * .49, 0], ab: a => { const f = Math.tan(16 * Math.PI / 180), d = Math.max(H * 1.2 / 2 / f, .66 / f / a); return [.06 * d, H * .6, d]; }, min: .55, max: 7, nah: .7, fern: 1.6 }); if (!B) return null; let lauf = 0;
+  const hinweis = Object.assign(document.createElement('p'), { className: 'laedt', textContent: 'Figur wird angezogen …', hidden: true }); hinweis.setAttribute('role', 'status'); el.append(hinweis); Object.assign(B.l.shadow.camera, { left: -2.2, right: 2.2, top: 2.6, bottom: -1.8 }); B.l.shadow.camera.updateProjectionMatrix();
+  const lampe = new T.PointLight('#fff', 0, 6, 1.6); lampe.position.set(-.5, 2.05, -.9); B.s.add(lampe); B.o.addEventListener('change', () => Z?.sicht(B.k));
+  const stelle = () => { if (!A) return; const r = einnehmen(A, pose); Z?.setz(r.sitz, r.z); Z?.sicht(B.k); B.zeichne(); };
+  function zimmerWahl(id) { if (Z && raum === id) return; raum = id; if (Z) { Z.ende(); B.s.remove(Z.g); entsorgen(Z.g); } Z = zimmer(id, H); B.s.add(Z.g); const [f, st, um, lf, ls] = Z.R.licht; B.l.color.set(f); B.l.intensity = st; B.s.environmentIntensity = um; lampe.color.set(lf); lampe.intensity = ls; el.classList.toggle('zimmer', !!Z.R.wand); B.s.background = Z.R.wand ? new T.Color(Z.R.wand[1]).multiplyScalar(.5) : null; stelle(); Z.sicht(B.k); B.zeichne(); }
+  if (wahl.raum === 'ohne') { const p = new T.Mesh(new T.CylinderGeometry(.42, .44, .035, 64), mat('#f0dcd8', { roughness: .8 })), b = new T.Mesh(new T.PlaneGeometry(200, 200), new T.ShadowMaterial({ opacity: .18 })); p.position.y = -.018; b.rotation.x = -Math.PI / 2; b.position.y = -.036; p.receiveShadow = b.receiveShadow = true; B.s.add(p, b); }
+  else zimmerWahl(wahl.raum || 'atelier');
   async function bau(k, teile) {
-    const ich = ++lauf, uhr = setTimeout(() => { hinweis.hidden = false; }, B.g.children.length ? 700 : 150); await 0; if (ich !== lauf) { clearTimeout(uhr); return; } let neu, P; try { ({ g: neu, P } = await ankleiden(k, teile)); } finally { clearTimeout(uhr); if (ich === lauf) hinweis.hidden = true; } if (ich !== lauf) { entsorgen(neu); return; }
-    const p = new T.Mesh(new T.CylinderGeometry(.42, .44, .035, 64), mat('#f0dcd8', { roughness: .8 })); p.position.y = -.018; p.receiveShadow = true; neu.add(p); const b = new T.Mesh(new T.PlaneGeometry(200, 200), new T.ShadowMaterial({ opacity: .18 })); b.rotation.x = -Math.PI / 2; b.position.y = -.036; b.receiveShadow = true; neu.add(b);
-    const neuH = P.K.H !== H || !B.g.children.length; H = P.K.H; entsorgen(B.g); B.g.add(neu); if (neuH) B.blick(); B.zeichne();
+    const ich = ++lauf, uhr = setTimeout(() => { hinweis.hidden = false; }, B.g.children.length ? 700 : 150); await 0; if (ich !== lauf) { clearTimeout(uhr); return; } let neu; try { neu = await ankleiden(k, teile); } finally { clearTimeout(uhr); if (ich === lauf) hinweis.hidden = true; } if (ich !== lauf) { entsorgen(neu.g); return; }
+    const neuH = neu.P.K.H !== H || !B.g.children.length; H = neu.P.K.H; entsorgen(B.g); B.g.add(neu.g); A = neu; stelle(); if (neuH) B.blick(); B.zeichne();
   }
-  return { bau, blick: B.blick, ende: () => { lauf++; hinweis.remove(); B.ende(); }, B };
+  return { bau, blick: B.blick, pose: id => { pose = id; stelle(); }, raum: zimmerWahl, zusatz: () => A?.P.F.zusatz, ende: () => { lauf++; hinweis.remove(); if (Z) { Z.ende(); entsorgen(Z.g); } B.ende(); }, B };
 }
