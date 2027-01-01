@@ -4,7 +4,7 @@ App für den eigenen Kleiderschrank: 3D-Schrank, Kleider, Looks und Anprobe an e
 
 ## Starten
 
-`npx http-server -p 8123`, dann http://localhost:8123. Rechentests: `node --test test/logik.test.mjs`. Durchspielen im Browser: `node test/app.test.cjs <ordner mit testdaten>` (braucht Playwright). Scan mit simulierter Kamera: `node test/scan.test.cjs`. Einstieg, Installation und Start ohne Internet: `node test/einstieg.test.cjs`. Tutorials, Anleitung und Patch Notes: `node test/hilfe.test.cjs`. Schnitte und Stoffe: `node --test test/vorlagen.test.mjs` und `node test/sammlung.test.cjs`.
+`npx http-server -p 8123`, dann http://localhost:8123. Rechentests: `node --test test/logik.test.mjs`. Durchspielen im Browser: `node test/app.test.cjs <ordner mit testdaten>` (braucht Playwright). Scan mit simulierter Kamera: `node test/scan.test.cjs`. Einstieg, Installation und Start ohne Internet: `node test/einstieg.test.cjs`. Tutorials, Anleitung und Patch Notes: `node test/hilfe.test.cjs`. Kalender und Reisen: `node --test test/planer.test.mjs` und `node test/planer.test.cjs`. Schnitte und Stoffe: `node --test test/vorlagen.test.mjs` und `node test/sammlung.test.cjs`.
 
 ## Aufbau
 
@@ -39,6 +39,8 @@ App für den eigenen Kleiderschrank: 3D-Schrank, Kleider, Looks und Anprobe an e
 | `js/foto.js` | Einfaches Freistellen als Ersatz, wenn das Modell nicht startet |
 | `js/koerperscan.js`, `js/koerper-arbeiter.js` | Körperscan: Anleitung, Kamera, Ergebnis. Bilder nur im Arbeitsspeicher |
 | `js/koerperblick.js`, `js/koerpermass.js` | Person finden, Haltung prüfen, Umriss, Masse |
+| `js/kalender.js`, `js/reise.js` | Regeln für Kalender (geplant, getragen) und Packliste, ohne Oberfläche |
+| `js/planer.js`, `css/planer.css` | Oberfläche für Kalender und Reisen im Reiter «Looks» |
 | `js/schrank3d.js`, `js/avatar3d.js`, `js/szene.js` | Schrank, Figur mit Kleidern, gemeinsame 3D-Teile |
 | `js/einlesen.js` | Private Datei, gesicherte Produktseiten, Strichcode im Foto |
 
