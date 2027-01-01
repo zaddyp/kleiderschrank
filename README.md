@@ -4,7 +4,7 @@ App für den eigenen Kleiderschrank: 3D-Schrank, Kleider, Looks und Anprobe an e
 
 ## Starten
 
-`npx http-server -p 8123`, dann http://localhost:8123. Rechentests: `node --test test/logik.test.mjs`. Durchspielen im Browser: `node test/app.test.cjs <ordner mit testdaten>` (braucht Playwright). Scan mit simulierter Kamera: `node test/scan.test.cjs`. Einstieg, Installation und Start ohne Internet: `node test/einstieg.test.cjs`. Schnitte und Stoffe: `node --test test/vorlagen.test.mjs` und `node test/sammlung.test.cjs`.
+`npx http-server -p 8123`, dann http://localhost:8123. Rechentests: `node --test test/logik.test.mjs`. Durchspielen im Browser: `node test/app.test.cjs <ordner mit testdaten>` (braucht Playwright). Scan mit simulierter Kamera: `node test/scan.test.cjs`. Einstieg, Installation und Start ohne Internet: `node test/einstieg.test.cjs`. Tutorials, Anleitung und Patch Notes: `node test/hilfe.test.cjs`. Schnitte und Stoffe: `node --test test/vorlagen.test.mjs` und `node test/sammlung.test.cjs`.
 
 ## Aufbau
 
@@ -12,6 +12,8 @@ App für den eigenen Kleiderschrank: 3D-Schrank, Kleider, Looks und Anprobe an e
 | --- | --- |
 | `js/app.js` | Oberfläche und Aktionen |
 | `js/einstieg.js`, `css/einstieg.css` | Begrüssung, Bestimmungen, Icon, Installation, Einführung |
+| `js/texte.js` | Version, Patch Notes, Neuigkeiten, Tutorials, Anleitung |
+| `js/tutorial.js` | Zeigt die Tutorials in der laufenden App |
 | `js/geraet.js` | Gerät erkennen, Anleitungen, Name und Icon für die Installation bereitstellen |
 | `js/symbol.js`, `tools/icon.mjs` | App-Icon als SVG, schreibt die Dateien in `icons/` |
 | `sw.js`, `manifest.webmanifest` | Installierte App, Start ohne Internet |
@@ -51,6 +53,8 @@ Genauigkeit der Rechnung an Umrissen von 249 Personen mit 3D-vermessenen Massen 
 Tests: `node --test test/koerpermass.test.mjs`, `node test/koerper.test.cjs`. Beide nutzen die gerechnete Figur. Aufnahmen von Personen gehören nie in dieses Repo.
 
 ## Neue Dateien und Updates
+
+**Bei jeder Änderung an Funktionen** in `js/texte.js` Version, Patch Notes, Neuigkeiten, Tutorials und Anleitung nachführen. Patch Notes kurz halten: ein Stichwort pro Neuerung, nichts Internes. Blätter mit einem Tutorial brauchen in `blatt()` einen Namen als drittes Argument.
 
 Neue Dateien in `js/` oder `css/` gehören in die Liste `FILES` in `sw.js`, der Einstieg-Test prüft `js/`. Ändert sich etwas in `lib/` oder `icons/`, dort `VERSION` erhöhen. Ändern sich die Bestimmungen, `FASSUNG` in `js/einstieg.js` erhöhen, dann fragt die App nochmals.
 
