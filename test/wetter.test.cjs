@@ -30,5 +30,7 @@ function vorhersage() {
   await p.click('nav [data-id=mehr]'); await p.click('[data-act=wetterort]'); await p.click('[data-act=ortgps]'); await p.waitForFunction(() => /nicht laden/.test(document.querySelector('.wort')?.textContent)); a.equal(await p.locator('#vsaison').count(), 1); a.equal(rufe.at(-1).searchParams.get('latitude'), '47.12'); await breit('kein Netz'); kaputt = false;
   await p.click('[data-act=wetterort]'); await p.click('[data-act=ortweg]'); await p.waitForFunction(() => /Ort wählen/.test(document.querySelector('.wort').textContent));
   await p.setViewportSize({ width: 1280, height: 800 }); await p.click('[data-act=wetterort]'); await p.click('[data-act=ortgps]'); await p.waitForSelector('.wtage'); await breit('computer'); await shot('computer');
+  // Vorhersage im Look-Kalender, nur ab heute
+  await p.setViewportSize({ width: 360, height: 760 }); await p.click('[data-act=unter][data-id=kalender]'); await p.waitForSelector('.tagz.jetzt em svg :is(path,circle,g)', { state: 'attached' }); a.ok(await p.locator('.tagz em').count() <= 7); await breit('kalender'); await shot('kalender'); await p.click('.tagz.jetzt'); await p.waitForSelector('.tagwetter'); await breit('kalendertag'); await shot('kalendertag'); await p.click('#sheet [data-act=zu]');
   a.deepEqual(err, []); console.log('Wetter in Ordnung'); await b.close();
 })().catch(e => { console.error(e); process.exit(1); });

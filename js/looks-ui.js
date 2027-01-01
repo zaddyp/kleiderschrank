@@ -13,7 +13,7 @@ const BILD = {
   schnee: '<path d="M7.500 14.500h9.300a3.800 3.800 0 0 0 .4-7.600 5.500 5.500 0 0 0-10.700 1.200 3.300 3.300 0 0 0 1 6.400zM8 18.500v.1M12 18v.1M16 18.500v.1M10 21.300v.1M14 21.300v.1"/>',
   blitz: '<path d="M7.500 14.500h9.300a3.800 3.800 0 0 0 .4-7.600 5.500 5.500 0 0 0-10.700 1.200 3.300 3.300 0 0 0 1 6.400zM13 12l-3 5h3.500l-2 4.500"/>',
 };
-const ico = (k, t) => `<svg viewBox="0 0 24 24" role="img" aria-label="${esc(t)}">${BILD[k]}</svg>`, grad = n => `${n}°`.replace('-', '−');
+export const ico = (k, t) => `<svg viewBox="0 0 24 24" role="img" aria-label="${esc(t)}">${BILD[k]}</svg>`, grad = n => `${n}°`.replace('-', '−');
 const alsDatum = d => { const [j, m, t] = d.split('-').map(Number); return new Date(j, m - 1, t, 12); }, wochentag = (d, lang) => d === Wetter.datum() ? 'Heute' : d === Wetter.datum(1) ? 'Morgen' : alsDatum(d).toLocaleDateString('de-CH', { weekday: lang ? 'long' : 'short' });
 const quelle = T => `<p class="mut quelle">${T.some(t => t.ms) ? 'Quelle: MeteoSchweiz, abgerufen über' : 'Wetterdaten von'} <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>), Tageswerte daraus berechnet</p>`;
 const merk = () => H.S.stil ||= {}, fuer = () => Stil.modeFuer(merk().fuer, H.S.koerper.figur), tage = () => Wetter.tage(7), gewaehlt = () => { const T = tage(); return T[Math.min(tagNr, T.length - 1)] || null; };
