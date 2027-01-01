@@ -52,3 +52,10 @@ test('Anzeigebild: Form wird symmetrisch, eine einzelne Tasche bleibt auf ihrer 
   const r = anzeigebild({ w, h, d }, { typ: 'tshirt', uni: false }), { bild: b } = r; let un = 0, voll = 0, links = 0, rechts = 0; for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) { const k = (y * b.w + x) * 4, m = (y * b.w + b.w - 1 - x) * 4; if (b.d[k + 3] > 127) { voll++; if (b.d[m + 3] <= 127) un++; if (b.d[k] > 140 && b.d[k + 2] < 90) x < b.w / 2 ? links++ : rechts++; } }
   a.ok(un / voll < .02, 'ungleich ' + un / voll); a.equal(links, 0); a.ok(rechts > 900 && rechts < 1800, 'Tasche ' + rechts);
 });
+
+/* Schrank */
+import { pruefSchrank, aufteilen, AUFBAU, STIL, HOLZ, WAND, BODEN, FACH, aussehen } from '../js/schrankdesign.js';
+test('Aufteilen trifft die Breite genau', () => { for (const b of [40, 97, 200, 500]) for (const m of [[1], [30, 20, 30], [5, 60, 8, 9, 10, 11, 12, 13]]) { const r = aufteilen(m.map(b => ({ typ: 'boden', b })), b); a.equal(r.reduce((s, x) => s + x.b, 0), b); a.ok(r.every(x => x.b >= Math.min(25, Math.floor(b / m.length)))); } });
+test('Vorlagen und Stile sind gültig', () => { for (const v of AUFBAU) { a.deepEqual(pruefSchrank({ ...v, ...aussehen({ tuer: v.tuer }) }).module, v.module); a.equal(v.module.reduce((s, m) => s + m.b, 0), v.b); } for (const { d } of STIL) for (const k in d) a.equal(aussehen(d)[k], d[k], k); });
+test('Fremder Schrank wird geprüft', () => { const s = pruefSchrank({ b: 'x', h: 1e9, holz: 'url(javascript:1)', wand: '#12"><b', front: '#ABCDEF', module: [{ typ: '__proto__', b: 9 }, { typ: 'schub', b: 20, n: 99 }] }); a.deepEqual([s.b, s.h, s.holz, s.wand, s.front, s.module], [300, 280, 'eiche', 'app', '#abcdef', [{ typ: 'schub', b: 300, n: 8 }]]); a.equal(pruefSchrank({ module: [] }, null), null); });
+test('Nicht Eingeräumtes bleibt draussen', () => { const { faecher } = L.einraeumen([{ id: 1, typ: 'hemd', raus: true }, { id: 2, typ: 'hemd' }], SCHRANK); a.deepEqual(faecher.flat().map(x => x.id), [2]); });
