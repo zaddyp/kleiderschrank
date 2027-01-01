@@ -1,6 +1,6 @@
 // Tutorials, Anleitung, Patch Notes und Neuigkeiten: node test/hilfe.test.cjs (Server auf Port 8123). BILD=<pfad> speichert Bildschirmfotos.
 const { chromium } = require(process.env.PW || 'playwright'), a = require('node:assert/strict');
-const HIN = { neu: '#fab', fundus: '[data-act=fundus]', anzug: '.raster [data-act=anzug]', einrichten: '[data-act=einrichten]', stueck: '.karte', look: '[data-act=lookneu]' };
+const HIN = { neu: '#fab', fundus: '[data-act=fundus]', anzug: '.raster [data-act=anzug]', einrichten: '[data-act=einrichten]', stueck: '.karte', look: '[data-act=lookneu]', artikel: '.wtag' };
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), err = [];
   const neu = async (o, app) => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, ...o }), p = await c.newPage(); p.setDefaultTimeout(15000); p.on('pageerror', e => err.push(e.stack)); await require('./ohne-einstieg.cjs')(p); if (app) await p.evaluate(async app => { const DB = await import('/js/speicher.js'); await DB.auf(); const x = { ...await DB.info('app'), ...app }; if (app.seen === null) delete x.seen; await DB.setInfo('app', x); }, app); await p.goto('http://localhost:8123/index.html#mehr'); await p.waitForSelector('[data-act=patch]'); return { c, p }; };
@@ -29,7 +29,7 @@ const HIN = { neu: '#fab', fundus: '[data-act=fundus]', anzug: '.raster [data-ac
     await c.close();
   }
   // Nach einem Update: Neuigkeiten genau einmal. Tutorials kommen beim ersten Benutzen von selbst, aber nur einmal
-  const { c, p } = await neu({}, { seen: null, tuts: {} }); await p.waitForSelector('#pop[open]'); a.match(await p.textContent('#pop'), /Tutorials/); await shot(p, 'neuigkeiten'); await p.click('[data-act=newsweiter]'); await p.click('[data-act=newsgo]'); await p.waitForSelector('#kapitel'); await p.click('[data-act=zu]');
+  const { c, p } = await neu({}, { seen: null, tuts: {} }); await p.waitForSelector('#pop[open]'); a.match(await p.textContent('#pop'), /Neu in Version/); await shot(p, 'neuigkeiten'); await p.click('[data-act=newsweiter]'); await p.click('[data-act=newsgo]'); await p.waitForSelector('#kapitel'); await p.click('[data-act=zu]');
   await p.click('nav [data-id=kleider]'); await p.waitForSelector(tip); await p.click('[data-tu=x]'); await p.waitForTimeout(700); a.equal(await p.locator('#tut').count(), 0); await p.reload(); await p.click('nav [data-id=kleider]'); await p.waitForTimeout(900); a.equal(await p.locator('#tut').count(), 0); a.equal(await p.locator('#pop[open]').count(), 0);
   // Scan über dem Tutorial: pausiert und endet, wenn man abbricht
   await p.click('#fab'); await p.waitForSelector(tip); await p.click('#sbody [data-act=scan]'); await p.waitForSelector('dialog.scan'); await p.waitForTimeout(700); a.equal(await p.locator(tip).count(), 0); a.equal(await p.locator('#tut').count(), 1); await p.click('[data-s=zu]'); await p.waitForFunction(() => !document.querySelector('#tut'));

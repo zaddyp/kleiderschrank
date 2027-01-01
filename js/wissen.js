@@ -4,6 +4,7 @@ import { STOFFE_W } from './wissen-stoffe.js';
 import { STUECKE_W } from './wissen-stuecke.js';
 import { MUSTER_W, STILE_W, REGELN_W, PFLEGE_W } from './wissen-stil.js';
 import { STOFFWERTE } from './wissen-werte.js';
+import { VORLAGEN } from './vorlagen.js';
 
 /** Bereiche: [Name, Beschreibung, Titelbild, Überschriften der Absätze, Artikel] */
 export const BEREICHE = {
@@ -30,5 +31,5 @@ const TEXT = new Map(ARTIKEL.map(a => [a, [norm(a.t), norm(a.k + ' ' + a.g), nor
 export function suche(q) { const w = norm(q).split(/\s+/).filter(Boolean); if (!w.length) return []; return ARTIKEL.map(a => { const [t, k, x] = TEXT.get(a); let p = 0; for (const y of w) { const r = t.startsWith(y) ? 9 : t.includes(y) ? 6 : k.includes(y) ? 3 : x.includes(y) ? 1 : 0; if (!r) return null; p += r; } return [p, a]; }).filter(Boolean).sort((a, b) => b[0] - a[0]).map(x => x[1]); }
 /** Jeden Tag ein anderer Artikel */
 export const desTages = (d = new Date()) => ARTIKEL[Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5) * 37 % ARTIKEL.length];
-/** Erstes Modell eines Artikels, für die Vorschau */
-export const bildVon = a => a.m.ansichten ? a.m.ansichten[0][1] : a.m;
+/** Kleidungsstück aus { v: Vorlage, farbe … }, ohne Angaben so wie in der Sammlung */
+export const vorlage = ({ v, ...o }) => { const q = VORLAGEN[v]; return { typ: q.typ, vorlage: v, name: q.name, farbe: q.farbe, muster: q.muster || 'uni', ...(q.farbe2 && { farbe2: q.farbe2 }), ...o }; };

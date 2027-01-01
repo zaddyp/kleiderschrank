@@ -1,9 +1,10 @@
 // Versionsverlauf, Neuigkeiten, Tutorials und Anleitung.
 // Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TUTORIALS und ANLEITUNG nachführen.
-export const VERSION = '1.8';
+export const VERSION = '1.9';
 
 /** Patch Notes, neuste Version zuoberst: höchstens vier Stichworte pro Version, nur was neu ist */
 export const VERLAUF = [
+  { v: '1.9', d: '1. Januar 2027', t: ['Wissensdatenbank mit 245 Artikeln', 'Zu jedem Artikel ein 3D-Modell', 'Passende Artikel bei jedem Stück'] },
   { v: '1.8', d: '1. Januar 2027', t: ['Kurze Tutorials zu jeder Funktion', 'Anleitung mit Suche', 'Patch Notes und Neuigkeiten'] },
   { v: '1.7', d: '31. Dezember 2026', t: ['Körperscan für die eigene Figur', 'Zwei neue Standardfiguren'] },
   { v: '1.6', d: '31. Dezember 2026', t: ['Figur nach deinen Massen', 'Kleider fallen am Körper wie echter Stoff', 'Krawatten und Fliegen in allen Farben und Mustern'] },
@@ -17,6 +18,7 @@ export const VERLAUF = [
 
 /** Erscheint nach einem Update einmal. go: Reiter oder Blatt zum Ausprobieren */
 export const NEWS = [
+  { v: '1.9', ic: 'M12 6.500C10 4.800 7 4.500 3.500 5v13.500c3.500-.5 6.500-.2 8.500 1.500 2-1.700 5-2 8.500-1.500V5c-3.500-.5-6.500-.2-8.500 1.500zM12 6.500V20', t: 'Wissensdatenbank', x: 'Stoffe, Kleidungsstücke, Styles, Do’s & Don’ts und Pflege, zu jedem Artikel mit drehbarem 3D-Modell. Du findest sie oben rechts.', go: 'wissen', b: 'Zum Wissen' },
   { v: '1.8', ic: 'M8 5l11 7-11 7z', t: 'Tutorials', x: 'Beim ersten Benutzen zeigt dir ein kurzes Tutorial, wie eine Funktion geht. Alle findest du unter «Mehr».', go: 'tutorials', b: 'Zu den Tutorials' },
   { v: '1.8', ic: 'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14', t: 'Anleitung', x: 'Alles zum Nachlesen, mit Suche. Die Patch Notes zeigen dir, was in welcher Version neu ist.', go: 'anleitung', b: 'Zur Anleitung' },
   { v: '1.7', ic: 'M14.300 5a2.300 2.300 0 1 1-4.600 0a2.300 2.300 0 0 1 4.600 0zM7 10.500c3-1.500 7-1.500 10 0M9 10v5l1 6M15 10v5l-1 6M9 15h6', t: 'Körperscan', x: 'Zwei Aufnahmen genügen, und die Figur übernimmt deine Masse. Die Bilder werden nie gespeichert.', go: 'anprobe', b: 'Zur Anprobe' },
@@ -75,6 +77,10 @@ export const TUTORIALS = [
     ['anprobe', '.row:has([data-act=standard])', 'Standardfigur', 'Ohne Scan beginnst du mit einer Standardfigur.'],
     ['anprobe', '#k-brust', 'Masse', 'Mit den Schiebern stellst du jedes Mass genau ein.'],
     ['anprobe', '#k-frisur', 'Aussehen', 'Auch Haut, Haare, Augen und Frisur lassen sich wählen.']] },
+  { id: 'wissen', t: 'Wissen nachschlagen', x: 'Stoffe, Styles, Do’s & Don’ts', s: [
+    ['wissen', '#wsuche', 'Suchen', 'Gib einen Stoff, ein Kleidungsstück oder ein Stichwort wie «Motten» ein.'],
+    ['wissen', '#wliste button', 'Stöbern', 'Oder wähle einen Bereich und tippe auf einen Artikel.'],
+    ['artikel', '#w3d', '3D-Modell', 'Ziehe, um es zu drehen. Gibt es mehrere Ansichten, wechselst du darunter.']] },
   { id: 'sichern', t: 'Sicherung', x: 'Daten speichern und einlesen', s: [
     ['mehr', '[data-act=sichern]', 'Sicherung speichern', 'Alles liegt nur auf diesem Gerät. Leg die Datei an einen sicheren Ort.'],
     ['mehr', 'label:has(#fsich)', 'Sicherung einlesen', 'Damit holst du alles zurück, auch auf einem neuen Gerät.']] },
@@ -92,6 +98,7 @@ export const ANLEITUNG = [
   ['Looks', ['Der Vorschlag richtet sich nach Anlass und Wetter. Lange nicht Getragenes kommt zuerst.', 'Eigene Looks stellst du mit «Look erstellen» zusammen oder sicherst sie aus der Anprobe.'], ['looks']],
   ['Anprobe', ['Tippe Kleider an, um sie der Figur anzuziehen. Ein neues Stück ersetzt das bisherige an derselben Stelle.', 'Die Anprobe zeigt Farbe, Länge und Kombination. Welche Grösse du brauchst, zeigt sie nicht.'], ['anprobe']],
   ['Eigene Figur und Körperscan', ['Unter «Meine Figur» stellst du Masse und Aussehen ein oder wählst eine Standardfigur.', 'Der Körperscan braucht zwei Aufnahmen, von vorne und von der Seite, am besten in enger Kleidung. Die Umfänge liegen meist zwei bis vier Zentimeter neben dem Massband, manchmal auch mehr.', 'Die Aufnahmen werden nie gespeichert. Es bleiben nur die Masse, die du übernimmst. Fotos aus deiner Mediathek musst du dort selbst löschen.'], ['figur']],
+  ['Wissen', ['Oben rechts öffnet «Wissen» Artikel zu Stoffen, Kleidungsstücken, Mustern, Styles, Do’s & Don’ts und Pflege. Die Suche findet auch Wörter im Text.', 'Im Blatt eines Kleidungsstücks führt «Wissen dazu» direkt zu Art, Stoff und Muster. Umgekehrt zeigt ein Artikel, was davon in deinem Schrank liegt.', 'Bei den Do’s & Don’ts wechselst du zwischen «Besser so» und «Lieber nicht». Die Regeln sind Orientierung, kein Gesetz.'], ['wissen']],
   ['App installieren', ['Unter «Mehr» zeigt «App installieren» die Schritte für dein Gerät. Nach dem ersten Öffnen startet die App auch ohne Internet.', 'Wähle Icon und Name vorher, denn eine schon installierte App übernimmt ein neues Icon nicht.', 'Auf dem iPhone hat die installierte App einen eigenen Speicher. Speichere vorher eine Sicherung und lies sie dort ein.'], ['sichern']],
   ['Sicherung und Datenschutz', ['Alles liegt nur auf diesem Gerät. Speichere unter «Mehr» regelmässig eine Sicherung.', 'Beim Einlesen werden gleiche Einträge ersetzt, andere bleiben. Schrank und Figur kommen aus der Sicherung.', 'Es gibt kein Konto, keine Werbung und keine Auswertung.'], ['sichern']],
 ];
