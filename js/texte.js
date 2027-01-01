@@ -1,9 +1,10 @@
 // Versionsverlauf, Neuigkeiten, Tutorials und Anleitung.
 // Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TUTORIALS und ANLEITUNG nachführen.
-export const VERSION = '1.8';
+export const VERSION = '1.9';
 
 /** Patch Notes, neuste Version zuoberst: höchstens vier Stichworte pro Version, nur was neu ist */
 export const VERLAUF = [
+  { v: '1.9', d: '1. Januar 2027', t: ['Wettervorhersage für deinen Ort', 'Looks nach Wetter, Jahreszeit und Stil, mit Begründung', 'Vorschläge für Damen oder Herren', 'Welche Stücke mehr Looks ergäben'] },
   { v: '1.8', d: '1. Januar 2027', t: ['Kurze Tutorials zu jeder Funktion', 'Anleitung mit Suche', 'Patch Notes und Neuigkeiten'] },
   { v: '1.7', d: '31. Dezember 2026', t: ['Körperscan für die eigene Figur', 'Zwei neue Standardfiguren'] },
   { v: '1.6', d: '31. Dezember 2026', t: ['Figur nach deinen Massen', 'Kleider fallen am Körper wie echter Stoff', 'Krawatten und Fliegen in allen Farben und Mustern'] },
@@ -17,6 +18,7 @@ export const VERLAUF = [
 
 /** Erscheint nach einem Update einmal. go: Reiter oder Blatt zum Ausprobieren */
 export const NEWS = [
+  { v: '1.9', ic: 'M7.500 14.500h9.300a3.800 3.800 0 0 0 .4-7.600 5.500 5.500 0 0 0-10.700 1.200 3.300 3.300 0 0 0 1 6.400zM8.500 17.500l-1 3M12.500 17.500l-1 3M16.500 17.500l-1 3', t: 'Looks nach Wetter', x: 'Wähle deinen Ort, und die Vorschläge richten sich nach der Vorhersage. Dazu siehst du, warum ein Look passt.', go: 'looks', b: 'Zu den Looks' },
   { v: '1.8', ic: 'M8 5l11 7-11 7z', t: 'Tutorials', x: 'Beim ersten Benutzen zeigt dir ein kurzes Tutorial, wie eine Funktion geht. Alle findest du unter «Mehr».', go: 'tutorials', b: 'Zu den Tutorials' },
   { v: '1.8', ic: 'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14', t: 'Anleitung', x: 'Alles zum Nachlesen, mit Suche. Die Patch Notes zeigen dir, was in welcher Version neu ist.', go: 'anleitung', b: 'Zur Anleitung' },
   { v: '1.7', ic: 'M14.300 5a2.300 2.300 0 1 1-4.600 0a2.300 2.300 0 0 1 4.600 0zM7 10.500c3-1.500 7-1.500 10 0M9 10v5l1 6M15 10v5l-1 6M9 15h6', t: 'Körperscan', x: 'Zwei Aufnahmen genügen, und die Figur übernimmt deine Masse. Die Bilder werden nie gespeichert.', go: 'anprobe', b: 'Zur Anprobe' },
@@ -62,7 +64,8 @@ export const TUTORIALS = [
     ['stueck', '#sfach', 'Platz im Schrank', 'Die App räumt von selbst ein. Hier wählst du ein festes Fach.'],
     ['stueck', '[data-act=edit]', 'Bearbeiten', 'Hier änderst du Angaben oder scannst das Stück neu.']] },
   { id: 'looks', t: 'Look zusammenstellen', x: 'Vorschlag oder selbst gewählt', braucht: 1, s: [
-    ['looks', '.vor .duo', 'Vorschlag', 'Wähle Anlass und Wetter. Die App stellt etwas Passendes aus deinem Schrank zusammen.'],
+    ['looks', '.wort, .wetter', 'Wetter', 'Wähle deinen Ort. Danach tippst du auf einen Tag, und der Vorschlag passt zur Vorhersage.'],
+    ['looks', '.vor .duo', 'Vorschlag', 'Wähle Anlass und ob es Mode für Damen oder Herren sein soll. Die App stellt etwas Passendes aus deinem Schrank zusammen.'],
     ['looks', '[data-act=lookneu]', 'Selbst zusammenstellen', 'Tippe auf «Look erstellen».'],
     ['look', '#sbody .kurz', 'Teile wählen', 'Tippe an, was zusammengehört. Weiter unten stehen die anderen Arten.'],
     ['look', '#lgrund', 'Farben', 'Hier steht, ob die Farben zusammenpassen.'],
@@ -89,9 +92,10 @@ export const ANLEITUNG = [
   ['Private Datei', ['Die private Datei ist eine ZIP mit Bildern und Angaben zu deinen Kleidern. Du liest sie unter «Mehr» ein.', 'Sie bleibt auf diesem Gerät und fehlt in der Sicherung. Löschst du sie, bleiben übernommene Kleider im Schrank.', 'Zum Ausprobieren gibt es unter «Mehr» erfundene Einträge.'], ['nummer']],
   ['Schrank', ['Ziehe, um den Schrank zu drehen, und tippe auf ein Kleid, um es zu öffnen. Die Knöpfe oben führen zu den einzelnen Fächern.', 'Unter «Schrank einrichten» bestimmst du Masse, Holz und bis zu acht Fächer.', 'Die App räumt von selbst ein. Im Stück wählst du unter «Platz im Schrank» ein festes Fach.'], ['schrank']],
   ['Kleider verwalten', ['Suche nach Name, Marke oder Nummer, filtere nach Art und sortiere zum Beispiel nach «Selten getragen».', 'Im Stück tippst du auf «Heute getragen» oder «In die Wäsche». Kosten pro Tragen siehst du, sobald ein Preis eingetragen ist.', 'Gelöscht? Gleich danach holt «Rückgängig» das Stück zurück.'], ['finden', 'tragen']],
-  ['Looks', ['Der Vorschlag richtet sich nach Anlass und Wetter. Lange nicht Getragenes kommt zuerst.', 'Eigene Looks stellst du mit «Look erstellen» zusammen oder sicherst sie aus der Anprobe.'], ['looks']],
+  ['Looks', ['Der Vorschlag richtet sich nach Anlass, Wetter, Jahreszeit und Stil. Unter dem Titel steht, warum die Teile zusammenpassen. Lange nicht Getragenes kommt eher dran.', '«Mode für» richtet sich zuerst nach dem Körperbau deiner Figur. Für wen ein einzelnes Stück ist, kannst du beim Bearbeiten ändern.', 'Zuunterst stehen Stücke, die zu vielem passen, was du schon hast. Was dich nicht interessiert, blendest du aus.', 'Eigene Looks stellst du mit «Look erstellen» zusammen oder sicherst sie aus der Anprobe.'], ['looks']],
+  ['Wetter', ['Im Reiter «Looks» wählst du einen Ort von Hand oder gibst deinen Standort frei. Ein Tipp auf einen Tag ändert den Vorschlag, ein Tipp auf den Ort zeigt die Stunden und die ganze Woche.', 'Die Vorhersage rechnet MeteoSchweiz, geholt wird sie bei Open-Meteo. Nach rund fünf Tagen und im Ausland kommen andere Modelle dazu. Die Werte können leicht von der MeteoSchweiz-App abweichen.', 'Der Wetterdienst erhält nur den gesuchten Ort und deine IP-Adresse. Ohne Internet gilt die letzte Vorhersage.'], ['looks']],
   ['Anprobe', ['Tippe Kleider an, um sie der Figur anzuziehen. Ein neues Stück ersetzt das bisherige an derselben Stelle.', 'Die Anprobe zeigt Farbe, Länge und Kombination. Welche Grösse du brauchst, zeigt sie nicht.'], ['anprobe']],
   ['Eigene Figur und Körperscan', ['Unter «Meine Figur» stellst du Masse und Aussehen ein oder wählst eine Standardfigur.', 'Der Körperscan braucht zwei Aufnahmen, von vorne und von der Seite, am besten in enger Kleidung. Die Umfänge liegen meist zwei bis vier Zentimeter neben dem Massband, manchmal auch mehr.', 'Die Aufnahmen werden nie gespeichert. Es bleiben nur die Masse, die du übernimmst. Fotos aus deiner Mediathek musst du dort selbst löschen.'], ['figur']],
   ['App installieren', ['Unter «Mehr» zeigt «App installieren» die Schritte für dein Gerät. Nach dem ersten Öffnen startet die App auch ohne Internet.', 'Wähle Icon und Name vorher, denn eine schon installierte App übernimmt ein neues Icon nicht.', 'Auf dem iPhone hat die installierte App einen eigenen Speicher. Speichere vorher eine Sicherung und lies sie dort ein.'], ['sichern']],
-  ['Sicherung und Datenschutz', ['Alles liegt nur auf diesem Gerät. Speichere unter «Mehr» regelmässig eine Sicherung.', 'Beim Einlesen werden gleiche Einträge ersetzt, andere bleiben. Schrank und Figur kommen aus der Sicherung.', 'Es gibt kein Konto, keine Werbung und keine Auswertung.'], ['sichern']],
+  ['Sicherung und Datenschutz', ['Alles liegt nur auf diesem Gerät. Speichere unter «Mehr» regelmässig eine Sicherung.', 'Beim Einlesen werden gleiche Einträge ersetzt, andere bleiben. Schrank und Figur kommen aus der Sicherung.', 'Es gibt kein Konto, keine Werbung und keine Auswertung. Nur für das Wetter fragt die App einen fremden Dienst, und nur wenn du einen Ort gewählt hast. Der Ort ist nicht in der Sicherung.'], ['sichern']],
 ];

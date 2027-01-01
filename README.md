@@ -1,10 +1,10 @@
 # Kleiderschrank
 
-App für den eigenen Kleiderschrank: 3D-Schrank, Kleider, Looks und Anprobe an einer 3D-Figur. Reines HTML, CSS und JavaScript ohne Build-Schritt. Alle Daten bleiben in der IndexedDB des Geräts.
+App für den eigenen Kleiderschrank: 3D-Schrank, Kleider, Looks und Anprobe an einer 3D-Figur. Reines HTML, CSS und JavaScript ohne Build-Schritt. Alle Daten bleiben in der IndexedDB des Geräts. Nur für das Wetter gehen der gewählte Ort und die IP-Adresse an Open-Meteo.
 
 ## Starten
 
-`npx http-server -p 8123`, dann http://localhost:8123. Rechentests: `node --test test/logik.test.mjs`. Durchspielen im Browser: `node test/app.test.cjs <ordner mit testdaten>` (braucht Playwright). Scan mit simulierter Kamera: `node test/scan.test.cjs`. Einstieg, Installation und Start ohne Internet: `node test/einstieg.test.cjs`. Tutorials, Anleitung und Patch Notes: `node test/hilfe.test.cjs`. Schnitte und Stoffe: `node --test test/vorlagen.test.mjs` und `node test/sammlung.test.cjs`.
+`npx http-server -p 8123`, dann http://localhost:8123. Rechentests: `node --test test/logik.test.mjs`. Durchspielen im Browser: `node test/app.test.cjs <ordner mit testdaten>` (braucht Playwright). Scan mit simulierter Kamera: `node test/scan.test.cjs`. Einstieg, Installation und Start ohne Internet: `node test/einstieg.test.cjs`. Tutorials, Anleitung und Patch Notes: `node test/hilfe.test.cjs`. Look-Regeln und Wetter: `node --test test/stil.test.mjs` und `node test/wetter.test.cjs` (ohne Internet, mit erfundener Vorhersage). Schnitte und Stoffe: `node --test test/vorlagen.test.mjs` und `node test/sammlung.test.cjs`.
 
 ## Aufbau
 
@@ -18,6 +18,8 @@ App für den eigenen Kleiderschrank: 3D-Schrank, Kleider, Looks und Anprobe an e
 | `js/symbol.js`, `tools/icon.mjs` | App-Icon als SVG, schreibt die Dateien in `icons/` |
 | `sw.js`, `manifest.webmanifest` | Installierte App, Start ohne Internet |
 | `js/daten.js`, `js/logik.js`, `js/speicher.js` | Typen und Beispiele, Regeln (Nummern, Strichcode, Farben, Einräumen), Speicher |
+| `js/stil.js`, `js/wissen-werte.js` | Stilregeln: Wärme, Regen, Stil, Farben, Jahreszeit, Geschlecht, Look-Vorschlag und fehlende Stücke |
+| `js/wetter.js`, `js/looks-ui.js` | Vorhersage für einen Ort, `tag('2027-01-03')` gibt einen Tag oder null. Oberfläche dazu im Reiter «Looks» |
 | `js/formen.js` | Gezeichnete Kleider, Platzhalter bis die 3D-Vorschau fertig ist |
 | `js/sammlung.js`, `js/sammlung-business.js`, `js/sammlung-zubehoer.js` | Die Sammlung: 397 Stücke, davon 248 Kleider und 149 Schuhe, Taschen und Accessoires |
 | `js/sammlung-stil.js` | Stile (Business, Business Casual, Smart Casual) und 17 ganze Anzüge |
@@ -46,7 +48,7 @@ App für den eigenen Kleiderschrank: 3D-Schrank, Kleider, Looks und Anprobe an e
 
 Zwei Aufnahmen, von vorne und von der Seite. Das Pose-Modell liefert Haltung und grobe Maske, daraus wird ein feiner Umriss. Umfang = Ellipse aus Breite und Tiefe mal Formfaktor (`FAKTOR` in `js/koerpermass.js`).
 
-Regeln, die `test/koerper.test.cjs` prüft: Bilder werden nie gespeichert, nie zur Datei und nie übertragen. Der Speicher geht an den Arbeiter über, wird dort nach dem Auslesen überschrieben, und der Arbeiter wird nach dem Ergebnis, bei Abbruch und bei Fehlern beendet. Gespeichert werden nur Masse, und erst nach «Übernehmen». `index.html` erlaubt der Seite per Content-Security-Policy keine fremden Adressen.
+Regeln, die `test/koerper.test.cjs` prüft: Bilder werden nie gespeichert, nie zur Datei und nie übertragen. Der Speicher geht an den Arbeiter über, wird dort nach dem Auslesen überschrieben, und der Arbeiter wird nach dem Ergebnis, bei Abbruch und bei Fehlern beendet. Gespeichert werden nur Masse, und erst nach «Übernehmen». `index.html` erlaubt der Seite per Content-Security-Policy ausser dem Wetterdienst (Open-Meteo) keine fremden Adressen.
 
 Genauigkeit der Rechnung an Umrissen von 249 Personen mit 3D-vermessenen Massen (Datensatz BodyM, CC BY-NC 4.0, nur zum Prüfen verwendet, nicht enthalten): Abweichung im Median 2 bis 4 cm bei Brust, Taille und Hüfte, bei 9 von 10 Personen unter 6 bis 9 cm.
 
@@ -57,6 +59,10 @@ Tests: `node --test test/koerpermass.test.mjs`, `node test/koerper.test.cjs`. Be
 **Bei jeder Änderung an Funktionen** in `js/texte.js` Version, Patch Notes, Neuigkeiten, Tutorials und Anleitung nachführen. Patch Notes kurz halten: ein Stichwort pro Neuerung, nichts Internes. Blätter mit einem Tutorial brauchen in `blatt()` einen Namen als drittes Argument.
 
 Neue Dateien in `js/` oder `css/` gehören in die Liste `FILES` in `sw.js`, der Einstieg-Test prüft `js/`. Ändert sich etwas in `lib/` oder `icons/`, dort `VERSION` erhöhen. Ändern sich die Bestimmungen, `FASSUNG` in `js/einstieg.js` erhöhen, dann fragt die App nochmals.
+
+## Wetter
+
+MeteoSchweiz rechnet die Vorhersage (ICON-CH1 und CH2, rund fünf Tage), Open-Meteo liefert sie ohne Schlüssel mit Freigabe für fremde Webseiten. Danach und ausserhalb von Mitteleuropa gilt das Modell `best_match`. Bedingungen: nur nicht kommerziell, weniger als 10'000 Abrufe am Tag, Daten unter CC BY 4.0 mit Quellenangabe in der App. Die Dateien von MeteoSchweiz selbst enthalten alle Orte zusammen und sind für das Handy zu gross (Stundenwerte bis 33 MB je Messgrösse). Landi Wetter hat keine öffentliche Schnittstelle.
 
 ## Neuer Schnitt
 

@@ -55,19 +55,6 @@ export function farbregel(teile) {
   else { const d = Math.max(...b.flatMap(x => b.map(y => { const a = Math.abs(hsl(x.farbe)[0] - hsl(y.farbe)[0]); return Math.min(a, 360 - a); }))); if (d < 40) { p = 2.5; t = 'Verwandte Farbtöne, Ton in Ton.'; } else if (d > 150) { p = 1; t = 'Gegensätzliche Farben, ein kräftiger Auftritt.'; } else { p = -1; t = 'Mehrere Farben ohne klare Verbindung.'; } }
   if (m > 1) { p -= 2; t = 'Mehrere Muster zusammen wirken unruhig.'; } return { p, t };
 }
-const zone = x => TYPEN[x.typ].zone;
-/** Look-Vorschlag: probiert zufällige Kombinationen, wertet Farben, Anlass und lange nicht getragene Stücke */
-export function vorschlag(alle, { anlass = 'alltag', saison = 'kalt' } = {}, zufall = Math.random) {
-  const gut = alle.filter(x => !x.wasch && (x.saison === 'ganz' || x.saison === saison) && (x.anlass || []).includes(anlass)), aus = z => gut.filter(x => zone(x) === z), eins = a => a[Math.floor(zufall() * a.length)];
-  const Z = Object.fromEntries(['oben', 'schicht', 'unten', 'ganz', 'schuhe', 'acc'].map(z => [z, aus(z)])); if (!Z.ganz.length && !(Z.oben.length && Z.unten.length)) return null;
-  const tage = x => x.zuletzt ? Math.min(60, (Date.now() - x.zuletzt) / 864e5) : 60; let best = null;
-  for (let i = 0; i < 60; i++) {
-    const g = Z.ganz.length && (!(Z.oben.length && Z.unten.length) || zufall() < .2), t = g ? [eins(Z.ganz)] : [eins(Z.oben), eins(Z.unten)];
-    if (Z.schicht.length && (saison === 'kalt' || zufall() < .4)) t.push(eins(Z.schicht)); if (Z.schuhe.length) t.push(eins(Z.schuhe)); if (Z.acc.length && zufall() < .5) t.push(eins(Z.acc));
-    const r = farbregel(t), p = r.p + t.reduce((s, x) => s + tage(x), 0) / t.length / 60 + zufall() * .8; if (!best || p > best.p) best = { p, teile: t.map(x => x.id), grund: r.t };
-  }
-  return best;
-}
 export const proTragen = x => x.preis && x.getragen ? x.preis / x.getragen : null;
 
 /** Verteilt die Stücke auf die Fächer: { fach: [ids] }, Rest unter «ohne» */

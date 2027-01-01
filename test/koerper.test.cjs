@@ -46,7 +46,8 @@ const { chromium } = require(process.env.PW || 'playwright'), a = require('node:
   await p.click('[data-act=standard][data-id=maennlich]'); await p.waitForTimeout(300); const z = JSON.parse((await lager())['info/koerper']); a.ok(!['oberarm', 'oberschenkel', 'wade'].some(n => n in z), 'Standard löscht die Zusatzmasse');
   // Netz: nur eigene Dateien, nur GET ohne Inhalt
   const fremd = anfragen.filter(r => !/^(http:\/\/localhost:8123\/|blob:|data:)/.test(r.url) || r.art !== 'GET' || r.daten); a.deepEqual(fremd, []); a.ok(anfragen.some(r => /pose\.onnx/.test(r.url)), 'Netzwerk des Arbeiters wird mitgelesen'); a.ok(!meldungen.some(m => /data:image|Uint8/.test(m))); a.deepEqual(err, []);
-  // Die Seite darf gar keine fremde Adresse ansprechen
+  // Die Seite darf ausser dem Wetterdienst keine fremde Adresse ansprechen, und der hat ohne gewählten Ort nichts erhalten
   a.equal(await p.evaluate(() => fetch('https://example.com/', { method: 'POST', body: 'x', mode: 'no-cors' }).then(() => 'offen', () => 'zu')), 'zu');
+  a.deepEqual(await p.evaluate(() => document.querySelector('meta[http-equiv]').content.match(/https?:[^ ;]+/g)), ['https://api.open-meteo.com', 'https://geocoding-api.open-meteo.com']);
   console.log('ok, Anfragen:', anfragen.length); await b.close();
 })().catch(e => { console.error(e); process.exit(1); });

@@ -3,18 +3,18 @@ import * as G from './geraet.js';
 import * as I from './symbol.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), ic = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
 /** Erhöhen, wenn sich die Bestimmungen inhaltlich ändern. Dann wird nochmals gefragt. */
-export const FASSUNG = '2', STAND = 'Stand 31. Dezember 2026';
+export const FASSUNG = '3', STAND = 'Stand 1. Januar 2027';
 const BEDINGUNGEN = [
   ['Wofür die App gedacht ist', ['Kleiderschrank ist ein privates Hobbyprojekt von @zaddyp für den privaten Gebrauch. Jede andere Nutzung braucht vorher das Einverständnis von @zaddyp.', 'Die App ist kostenlos und ohne Werbung. Sie verkauft nichts und gehört zu keiner Marke und keinem Laden.']],
   ['Bilder und Marken', ['Marken und Produktbilder gehören ihren Inhabern. Lies nur Bilder ein, die du verwenden darfst, und gib Händlerbilder nicht weiter.']],
   ['Keine Gewähr', ['3D-Modelle, Farben und die Anprobe sind Annäherungen. Ob ein Stück passt, zeigen sie nicht.', 'Sichere deine Daten selbst. Für Schäden aus der Nutzung wird nicht gehaftet, soweit das Gesetz es zulässt. Es gilt Schweizer Recht.']],
 ];
-const DATENSCHUTZ = ['Kleider, Fotos, Looks und Körpermasse liegen nur im Speicher dieser App auf diesem Gerät. Es gibt kein Konto.', 'Die App liegt bei GitHub Pages. GitHub sieht beim Laden deine IP-Adresse.', 'Fotos werden auf deinem Gerät ausgewertet und nirgends hingeschickt. Die Kamera läuft nur, solange der Scan offen ist.', 'Aufnahmen beim Körperscan werden nie gespeichert und nach dem Auswerten sofort gelöscht. Es bleiben nur die Masse, die du übernimmst.', 'Tippst du auf «Im Web suchen» oder auf eine Produktseite, öffnet sich eine fremde Seite und erhält deine Verbindungsdaten.', 'Es gibt keine Werbung und keine Statistik.'];
+const DATENSCHUTZ = ['Kleider, Fotos, Looks und Körpermasse liegen nur im Speicher dieser App auf diesem Gerät. Es gibt kein Konto.', 'Die App liegt bei GitHub Pages. GitHub sieht beim Laden deine IP-Adresse.', 'Fotos werden auf deinem Gerät ausgewertet und nirgends hingeschickt. Die Kamera läuft nur, solange der Scan offen ist.', 'Aufnahmen beim Körperscan werden nie gespeichert und nach dem Auswerten sofort gelöscht. Es bleiben nur die Masse, die du übernimmst.', 'Tippst du auf «Im Web suchen» oder auf eine Produktseite, öffnet sich eine fremde Seite und erhält deine Verbindungsdaten.', 'Für die Wettervorhersage wählst du einen Ort. Der Wetterdienst Open-Meteo erhält dann den gesuchten Namen, den auf rund einen Kilometer gerundeten Standort und deine IP-Adresse, sonst nichts. Ohne Ort wird nichts abgerufen.', 'Es gibt keine Werbung und keine Statistik.'];
 const RUNDGANG = [
   ['M4 3h16v17H4zM12 3v17M9.500 11v2M14.500 11v2M6 20v1.500M18 20v1.500', 'Schrank', 'Deine Kleider hängen und liegen in 3D. Masse, Holz und Fächer stellst du unter «Schrank einrichten» ein.'],
   ['M12 5v14M5 12h14', 'Stück erfassen', 'Tippe auf das Plus. Du scannst mit der Kamera, nimmst ein Foto oder wählst einen Schnitt aus der Sammlung.'],
   ['M8.500 4l-5.500 3 2 4.500 2-.8V20h10v-9.300l2 .8 2-4.500L15.500 4a3.500 3.500 0 0 1-7 0z', 'Kleider', 'Hier suchst und sortierst du alles. Tippe bei einem Stück auf «Heute getragen», dann siehst du auch, was es pro Tragen kostet.'],
-  ['M12 9V7.500a2 2 0 1 0-2-2M12 9l9 7.500c.8.700.4 1.500-.6 1.500H3.600c-1 0-1.400-.8-.6-1.500z', 'Looks', 'Stelle Outfits zusammen oder lass dir eines vorschlagen, passend zum Anlass und zu kühlem oder warmem Wetter.'],
+  ['M12 9V7.500a2 2 0 1 0-2-2M12 9l9 7.500c.8.700.4 1.500-.6 1.500H3.600c-1 0-1.400-.8-.6-1.500z', 'Looks', 'Stelle Outfits zusammen oder lass dir eines vorschlagen, passend zum Anlass und zum Wetter an deinem Ort.'],
   ['M14.300 5a2.300 2.300 0 1 1-4.600 0a2.300 2.300 0 0 1 4.600 0zM7 10.500c3-1.500 7-1.500 10 0M9 10v5l1 6M15 10v5l-1 6M9 15h6', 'Anprobe', 'Eine 3D-Figur mit deinen Massen trägt deine Kleider. Sie zeigt Farbe, Länge und Kombination.'],
   ['M12 4v11M7 10l5 5 5-5M5 20h14', 'Sicherung', 'Alles liegt nur auf diesem Gerät. Speichere unter «Mehr» regelmässig eine Sicherung.'],
   ['M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14', 'Hilfe', 'Kurze Tutorials begleiten dich beim ersten Benutzen. Du findest sie mit der Anleitung unter «Mehr».'],
