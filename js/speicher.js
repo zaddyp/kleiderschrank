@@ -9,7 +9,7 @@ export async function auf() {
 }
 const tx = (n, m, f) => !db ? Promise.resolve() : new Promise((ok, no) => { const t = db.transaction(n, m), q = f(t.objectStore(n)); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error || new Error('Speicher voll')); });
 export const alle = n => tx(n, 'readonly', s => s.getAll()).then(x => x || []);
-export const setz = (n, x) => tx(n, 'readwrite', s => { for (const y of [].concat(x)) s.put(y); }).then(() => melde(n));
+export const setz = (n, x) => tx(n, 'readwrite', s => { for (const y of [].concat(x)) s.put(y); }).then(() => { if ([].concat(x).length) melde(n); });
 export const weg = (n, id) => tx(n, 'readwrite', s => { for (const y of [].concat(id)) s.delete(y); }).then(() => melde(n));
 export const leer = n => tx(n, 'readwrite', s => { s.clear(); });
 export const info = k => tx('info', 'readonly', s => s.get(k));

@@ -7,9 +7,11 @@ export const zaehlt = (n, schluessel) => Array.isArray(DRIN[n]) ? DRIN[n].includ
 
 const zeit = (v, jetzt) => Number.isFinite(v) && v > 0 ? Math.min(v, jetzt) : 0;
 export const pruef = (s, jetzt = Date.now()) => ({ am: zeit(s?.am, jetzt), seit: zeit(s?.seit, jetzt), pause: Number.isFinite(s?.pause) ? Math.min(s.pause, jetzt + PAUSE) : 0, tage: Object.hasOwn(ABSTAND, s?.tage) ? +s.tage : 14 });
-export const eigene = (kleider, looks) => kleider.some(x => !x.beispiel) || looks.some(x => !x.beispiel);
+/** Beispiele und Stücke aus dem Testschrank zählen nicht */
+const eigen = x => !x.beispiel && !x.test;
+export const eigene = (kleider, looks) => kleider.some(eigen) || looks.some(x => !x.beispiel);
 /** Eigene Stücke, die nach der letzten Sicherung dazukamen */
-export const neue = (s, kleider) => kleider.filter(x => !x.beispiel && (!s.am || (x.seit || 0) > s.am)).length;
+export const neue = (s, kleider) => kleider.filter(x => eigen(x) && (!s.am || (x.seit || 0) > s.am)).length;
 /** Fällig: Der Abstand ist um, oder es sind viele neue Stücke dazugekommen */
 export const faellig = (s, kleider, looks, jetzt = Date.now()) => !!(s.tage && s.seit && eigene(kleider, looks) && (jetzt - s.seit >= s.tage * TAG || neue(s, kleider) >= VIELE));
 export const melden = (s, kleider, looks, jetzt = Date.now()) => faellig(s, kleider, looks, jetzt) && jetzt >= s.pause;

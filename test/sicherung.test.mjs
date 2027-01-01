@@ -1,7 +1,7 @@
 import test from 'node:test'; import a from 'node:assert/strict';
 import * as R from '../js/sicherung.js';
 const J = Date.UTC(2027, 0, 20), tag = n => J - n * R.TAG, k = (n, seit, x = {}) => Array.from({ length: n }, (_, i) => ({ id: 'k' + i, seit, ...x })), s = o => R.pruef(o, J);
-test('Nur Eigenes zählt', () => { a.equal(R.faellig(s({ seit: tag(90) }), k(20, tag(90), { beispiel: true }), [], J), false); a.equal(R.faellig(s({ seit: tag(14) }), [], [{ id: 'l' }], J), true); });
+test('Nur Eigenes zählt', () => { a.equal(R.faellig(s({ seit: tag(90) }), k(20, tag(90), { beispiel: true }), [], J), false); a.equal(R.faellig(s({ seit: tag(90) }), k(20, tag(90), { test: true }), [], J), false); a.equal(R.faellig(s({ seit: tag(14) }), [], [{ id: 'l' }], J), true); });
 test('Abstand, viele neue Stücke und Nie', () => {
   a.equal(R.faellig(s({ seit: tag(13) }), k(3, tag(13)), [], J), false); a.equal(R.faellig(s({ seit: tag(14) }), k(3, tag(14)), [], J), true); a.equal(R.faellig(s({ seit: tag(7), tage: 7 }), k(1, 1), [], J), true);
   a.equal(R.faellig(s({ seit: tag(0) }), k(10, tag(0)), [], J), true); a.equal(R.faellig(s({ am: tag(2), seit: tag(1) }), k(10, tag(5)), [], J), false, 'alte Stücke sind nicht neu');
