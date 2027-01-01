@@ -4,7 +4,7 @@ App für den eigenen Kleiderschrank: 3D-Schrank, Kleider, Looks und Anprobe an e
 
 ## Starten
 
-`npx http-server -p 8123`, dann http://localhost:8123. Rechentests: `node --test test/logik.test.mjs`. Durchspielen im Browser: `node test/app.test.cjs <ordner mit testdaten>` (braucht Playwright). Scan mit simulierter Kamera: `node test/scan.test.cjs`. Einstieg, Installation und Start ohne Internet: `node test/einstieg.test.cjs`. Tutorials, Anleitung und Patch Notes: `node test/hilfe.test.cjs`. Getragenes und Wäsche: `node test/ablage.test.cjs`. Schrank planen, Platz und Testschrank: `node test/schrank.test.cjs`. Erinnerung an die Sicherung: `node --test test/sicherung.test.mjs` und `node test/sicherung.test.cjs`. Kalender und Reisen: `node --test test/planer.test.mjs` und `node test/planer.test.cjs`. Look-Regeln und Wetter: `node --test test/stil.test.mjs` und `node test/wetter.test.cjs` (ohne Internet, mit erfundener Vorhersage). Schnitte und Stoffe: `node --test test/vorlagen.test.mjs` und `node test/sammlung.test.cjs`.
+`npx http-server -p 8123`, dann http://localhost:8123. Rechentests: `node --test test/logik.test.mjs`. Durchspielen im Browser: `node test/app.test.cjs <ordner mit testdaten>` (braucht Playwright). Scan mit simulierter Kamera: `node test/scan.test.cjs`. Einstieg, Installation und Start ohne Internet: `node test/einstieg.test.cjs`. Tutorials, Anleitung und Patch Notes: `node test/hilfe.test.cjs`. Wissensdatenbank: `node --test test/wissen.test.mjs` und `node test/wissen.test.cjs`. Getragenes und Wäsche: `node test/ablage.test.cjs`. Schrank planen, Platz und Testschrank: `node test/schrank.test.cjs`. Erinnerung an die Sicherung: `node --test test/sicherung.test.mjs` und `node test/sicherung.test.cjs`. Kalender und Reisen: `node --test test/planer.test.mjs` und `node test/planer.test.cjs`. Look-Regeln und Wetter: `node --test test/stil.test.mjs` und `node test/wetter.test.cjs` (ohne Internet, mit erfundener Vorhersage). Schnitte und Stoffe: `node --test test/vorlagen.test.mjs` und `node test/sammlung.test.cjs`.
 
 ## Aufbau
 
@@ -18,7 +18,7 @@ App für den eigenen Kleiderschrank: 3D-Schrank, Kleider, Looks und Anprobe an e
 | `js/symbol.js`, `tools/icon.mjs` | App-Icon als SVG, schreibt die Dateien in `icons/` |
 | `sw.js`, `manifest.webmanifest` | Installierte App, Start ohne Internet |
 | `js/daten.js`, `js/logik.js`, `js/speicher.js` | Typen und Beispiele, Regeln (Nummern, Strichcode, Farben, Einräumen), Speicher |
-| `js/stil.js`, `js/wissen-werte.js` | Stilregeln: Wärme, Regen, Stil, Farben, Jahreszeit, Geschlecht, Look-Vorschlag und fehlende Stücke |
+| `js/stil.js` | Stilregeln: Wärme, Regen, Stil, Farben, Jahreszeit, Geschlecht, Look-Vorschlag und fehlende Stücke |
 | `js/wetter.js`, `js/looks-ui.js` | Vorhersage für einen Ort, `tag('2027-01-03')` gibt einen Tag oder null. Oberfläche dazu im Reiter «Looks» |
 | `js/formen.js` | Gezeichnete Kleider, Platzhalter bis die 3D-Vorschau fertig ist |
 | `js/sammlung.js`, `js/sammlung-business.js`, `js/sammlung-zubehoer.js`, `js/sammlung-mehr.js`, `js/sammlung-mehr-zubehoer.js` | Die Sammlung: 714 Modelle, davon 493 Kleider und 221 Schuhe, Taschen und Accessoires. Sieben davon sind reine Farbvarianten und stehen nicht einzeln in der Liste |
@@ -50,6 +50,9 @@ App für den eigenen Kleiderschrank: 3D-Schrank, Kleider, Looks und Anprobe an e
 | `js/regler.js` | Schieber mit Zahlenfeld |
 | `js/kalender.js`, `js/reise.js` | Regeln für Kalender (geplant, getragen) und Packliste, ohne Oberfläche |
 | `js/planer.js`, `css/planer.css` | Oberfläche für Kalender und Reisen im Reiter «Looks» |
+| `js/wissen.js`, `js/wissen-stoffe.js`, `js/wissen-stuecke.js`, `js/wissen-stil.js` | Wissensdatenbank: 252 eigene Artikel, Suche, Zuordnung zu Kleidungsstücken |
+| `js/wissen-werte.js` | Auswertbare Werte daraus: Wärme, Nässe und Eleganz der Stoffe, Styles, Regeln |
+| `js/wissen-seite.js`, `css/wissen.css`, `js/wissen3d.js` | Seite und Artikel, gerechnete 3D-Modelle dazu |
 | `js/schrank3d.js`, `js/avatar3d.js`, `js/szene.js` | Schrank, Figur mit Kleidern, gemeinsame 3D-Teile |
 | `js/einlesen.js` | Private Datei, gesicherte Produktseiten, Strichcode im Foto |
 
