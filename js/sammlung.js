@@ -1,5 +1,5 @@
 // Die Objekt-Datenbank: jede Zeile ist eine Vorlage. Neue Vorlage = neue Zeile, danach `node tools/vorlagen-bauen.mjs <id>`.
-import { ZUBEHOER } from './sammlung-zubehoer.js'; import { business } from './sammlung-business.js';
+import { ZUBEHOER } from './sammlung-zubehoer.js'; import { business } from './sammlung-business.js'; import { mehr } from './sammlung-mehr.js';
 export const LISTE = ({ top, bein, rockbau, recht }) => {
   const V = {}, neu = (kat, typ, bau) => (id, name, stoff, farbe, p, x = {}) => { V[id] = { name, typ, kat, stoff, farbe, bau, p, ...x }; };
   const DICK = { steif: 4e-6, dicke: .012, buegel: { r: .018, z: .03 } }, JA = { steif: 6e-6, dicke: .009, buegel: { r: .018, z: .026 } };
@@ -188,6 +188,6 @@ export const LISTE = ({ top, bein, rockbau, recht }) => {
   Ro('kariertrock', 'Kiltrock', 'flanell', '#7a1f2a', { saum: .3, lang: .48, plissee: { per: .05, d: .006 }, bundh: .04 }, { muster: 'schotten', farbe2: '#1f3a33' });
   Ro('tuellrock', 'Tüllrock', 'chiffon', '#e6c7cf', { huefte: .27, saum: .46, lang: .62, gummi: 1, wellen: { ab: .0, n: 17, d: .026 }, steif: 6e-6 });
   Ro('lederrock', 'Lederrock', 'leder', '#1c1a1b', { saum: .235, lang: .5 });
-  business({ T, H, P, B, J, M, K, Ho, Ro, KURZ, HEMD, PULLI, BLZ, JK, MT, KL, DICK });
+  business({ T, H, P, B, J, M, K, Ho, Ro, KURZ, HEMD, PULLI, BLZ, JK, MT, KL, DICK }); mehr(V);
   return { ...V, ...ZUBEHOER };
 };

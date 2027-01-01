@@ -1,5 +1,5 @@
 // Kleider an der Person: Die Form aus der Stoffsimulation an der Musterfigur wird auf den eigenen Körper übertragen.
-import { einmal, form } from './koerper.js'; import { fertig, finder } from './netz.js';
+import { einmal, form } from './koerper.js'; import { fertig, finder } from './netz.js'; import { VORLAGEN } from './vorlagen.js';
 /** An diesen zwei Figuren wurden die Vorlagen angezogen */
 export const MUSTER_FIGUR = { m: { groesse: 178, schulter: 45, brust: 98, taille: 84, huefte: 98, figur: 'maennlich' }, w: { groesse: 170, schulter: 40, brust: 91, taille: 72, huefte: 97, figur: 'weiblich' } }; MUSTER_FIGUR.ww = { ...MUSTER_FIGUR.w, arm: .17 };
 export const figurFuer = V => V.typ === 'kleid' || V.typ === 'rock' || /bluse|dame|bleistift|leggings|crop|traegertop|neckholder|bodyshirt|wasserfall|twinset|boucle|tunika|palazzo|culotte|zigarette|marlene|mom|schlaghose|bootcut/i.test(V.name) ? weit(V) ? 'ww' : 'w' : 'm';
@@ -83,7 +83,7 @@ function neben(M, F) {
 export function ohneSaum(M, V, b) { const a = armLage(M, V), g = M.weg, weg = t => [0, 1, 2].every(k => { const v = M.D[t + k]; return g?.[v] || b && M.X[v * 3 + 1] < b - .014 && !(a?.[v] > 0); }), D = []; let nv = 0; for (let t = 0; t < M.D.length; t += 3) if (!weg(t)) { D.push(M.D[t], M.D[t + 1], M.D[t + 2]); if (t < M.nv * 3) nv++; } return { ...M, D: Uint32Array.from(D), nv }; }
 /** Gibt modell() die getragene Form. Eigene Umrisse aus dem Scan werden über den Schnitt der Vorlage gelegt */
 export async function tragen(id, V, M, F, vorlage) {
-  const q = V.netz || id, w = await laden(q), A = await form(MUSTER_FIGUR[figurFuer(V)]); let X = w.X, ao = w.ao;
+  const q = V.netz || id, w = await laden(q), A = await form(MUSTER_FIGUR[figurFuer(VORLAGEN[V.netz] || V)]); let X = w.X, ao = w.ao;
   if (vorlage) { const f = finder(fertig({ ...vorlage, X, ao })), [bx, by, bb, bh] = rahmenVon(vorlage.xy), [mx, my, mb, mh] = rahmenVon(M.xy), Y = new Float32Array(M.n * 3), a = new Float32Array(M.n); for (let i = 0; i < M.n; i++) { const p = f(M.seite[i] === 1 ? 1 : 0, bx + (M.xy[i * 2] - mx) / mb * bb, by + (M.xy[i * 2 + 1] - my) / mh * bh); if (p) { Y[i * 3] = p.p.x; Y[i * 3 + 1] = p.p.y; Y[i * 3 + 2] = p.p.z; a[i] = p.ao; } } X = Y; ao = a; }
   const G = { ...M, X: uebertragen(X, A, F), ao: ao.slice() }; G.arm = armLage(G, V); neben(G, F); for (let i = 1; i < G.X.length; i += 3) if (G.X[i] < .012) G.X[i] = .012; if (!RUHIG(V)) return heraus(G, flaeche(F), .004, 4);
   // Rock- und Mantelteile unterhalb des Schritts: ruhige Verschiebung statt Sprung von Bein zu Bein
