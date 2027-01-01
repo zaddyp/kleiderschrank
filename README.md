@@ -4,7 +4,7 @@ App für den eigenen Kleiderschrank: 3D-Schrank, Kleider, Looks und Anprobe an e
 
 ## Starten
 
-`npx http-server -p 8123`, dann http://localhost:8123. Rechentests: `node --test test/logik.test.mjs`. Durchspielen im Browser: `node test/app.test.cjs <ordner mit testdaten>` (braucht Playwright). Scan mit simulierter Kamera: `node test/scan.test.cjs`. Einstieg, Installation und Start ohne Internet: `node test/einstieg.test.cjs`. Tutorials, Anleitung und Patch Notes: `node test/hilfe.test.cjs`. Schrank planen, Platz und Testschrank: `node test/schrank.test.cjs`. Kalender und Reisen: `node --test test/planer.test.mjs` und `node test/planer.test.cjs`. Schnitte und Stoffe: `node --test test/vorlagen.test.mjs` und `node test/sammlung.test.cjs`.
+`npx http-server -p 8123`, dann http://localhost:8123. Rechentests: `node --test test/logik.test.mjs`. Durchspielen im Browser: `node test/app.test.cjs <ordner mit testdaten>` (braucht Playwright). Scan mit simulierter Kamera: `node test/scan.test.cjs`. Einstieg, Installation und Start ohne Internet: `node test/einstieg.test.cjs`. Tutorials, Anleitung und Patch Notes: `node test/hilfe.test.cjs`. Schrank planen, Platz und Testschrank: `node test/schrank.test.cjs`. Erinnerung an die Sicherung: `node --test test/sicherung.test.mjs` und `node test/sicherung.test.cjs`. Kalender und Reisen: `node --test test/planer.test.mjs` und `node test/planer.test.cjs`. Schnitte und Stoffe: `node --test test/vorlagen.test.mjs` und `node test/sammlung.test.cjs`.
 
 ## Aufbau
 
@@ -36,6 +36,7 @@ App für den eigenen Kleiderschrank: 3D-Schrank, Kleider, Looks und Anprobe an e
 | `js/scan-arbeiter.js`, `js/freistellen.js`, `js/auffrischen.js`, `js/bildkern.js` | Rechnet im Hintergrund: Maske, Kleidungsart, Falten und Schatten, Umriss |
 | `js/anzeige.js` | 2D-Anzeigebild: symmetrisch in Form ziehen, glätten, weich beleuchten |
 | `js/relief.js` | Räumliche Vorschau direkt aus dem Scan |
+| `js/sicherung.js` | Erinnerung an die Sicherung. Neue Daten in der Sicherung gehören auch dort in `DRIN` |
 | `js/foto.js` | Einfaches Freistellen als Ersatz, wenn das Modell nicht startet |
 | `js/koerperscan.js`, `js/koerper-arbeiter.js` | Körperscan: Anleitung, Kamera, Ergebnis. Bilder nur im Arbeitsspeicher |
 | `js/koerperblick.js`, `js/koerpermass.js` | Person finden, Haltung prüfen, Umriss, Masse |

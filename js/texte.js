@@ -1,10 +1,11 @@
 // Versionsverlauf, Neuigkeiten, Tutorials und Anleitung.
 // Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TUTORIALS und ANLEITUNG nachführen.
-export const VERSION = '1.10';
+export const VERSION = '1.11';
 
 /** Patch Notes, neuste Version zuoberst: höchstens vier Stichworte pro Version, nur was neu ist */
 export const VERLAUF = [
-  { v: '1.10', d: '1. Januar 2027', t: ['Kalender für geplante und getragene Looks', 'Reisen mit Packliste aus deinen Looks'] },
+  { v: '1.11', d: '1. Januar 2027', t: ['Kalender für geplante und getragene Looks', 'Reisen mit Packliste aus deinen Looks'] },
+  { v: '1.10', d: '1. Januar 2027', t: ['Erinnerung an die Sicherung'] },
   { v: '1.9', d: '1. Januar 2027', t: ['Schrank neu planen: Vorlagen, Masse, Fächer, Türen und Raum', 'Über 40 Materialien und Farben, 12 Stile', 'Platz für neue Kleider automatisch oder von Hand', 'Testschrank mit dem ganzen Verzeichnis'] },
   { v: '1.8', d: '1. Januar 2027', t: ['Kurze Tutorials zu jeder Funktion', 'Anleitung mit Suche', 'Patch Notes und Neuigkeiten'] },
   { v: '1.7', d: '31. Dezember 2026', t: ['Körperscan für die eigene Figur', 'Zwei neue Standardfiguren'] },
@@ -19,8 +20,9 @@ export const VERLAUF = [
 
 /** Erscheint nach einem Update einmal. go: Reiter oder Blatt zum Ausprobieren */
 export const NEWS = [
-  { v: '1.10', ic: 'M4 6h16v14H4zM4 10h16M8 3.500V7M16 3.500V7M8.500 15l2.500 2.500 4.500-4.500', t: 'Look-Kalender', x: 'Plane, was du wann anziehst, und sieh nach, was du wann getragen hast.', go: 'kalender', b: 'Zum Kalender' },
-  { v: '1.10', ic: 'M5 8h14v12H5zM9 8V4h6v4M9 12v4M15 12v4', t: 'Reisen und Packliste', x: 'Verteile Looks auf die Reisetage. Die App schreibt die Packliste, und du hakst ab.', go: 'reisen', b: 'Zu den Reisen' },
+  { v: '1.11', ic: 'M4 6h16v14H4zM4 10h16M8 3.500V7M16 3.500V7M8.500 15l2.500 2.500 4.500-4.500', t: 'Look-Kalender', x: 'Plane, was du wann anziehst, und sieh nach, was du wann getragen hast.', go: 'kalender', b: 'Zum Kalender' },
+  { v: '1.11', ic: 'M5 8h14v12H5zM9 8V4h6v4M9 12v4M15 12v4', t: 'Reisen und Packliste', x: 'Verteile Looks auf die Reisetage. Die App schreibt die Packliste, und du hakst ab.', go: 'reisen', b: 'Zu den Reisen' },
+  { v: '1.10', ic: 'M12 4v11M7 10l5 5 5-5M5 20h14', t: 'Erinnerung an die Sicherung', x: 'Die App meldet sich, wenn neue Kleider nur auf diesem Gerät liegen. Wie oft, bestimmst du unter «Mehr».', go: 'mehr', b: 'Zur Sicherung' },
   { v: '1.9', ic: 'M4 3h16v17H4zM12 3v17M9.500 11v2M14.500 11v2M6 20v1.500M18 20v1.500', t: 'Dein Schrank, neu geplant', x: 'Wähle eine Aufteilung, gib Masse genau ein und gestalte Holz, Türen, Griffe, Wand und Boden. Du siehst jede Änderung sofort.', go: 'einrichten', b: 'Schrank einrichten' },
   { v: '1.9', ic: 'M12 9V7.500a2 2 0 1 0-2-2M12 9l9 7.500c.8.700.4 1.500-.6 1.500H3.600c-1 0-1.400-.8-.6-1.500z', t: 'Testschrank', x: 'Unter «Mehr» füllst du den Schrank mit allen Stücken aus dem Verzeichnis und probierst sie an. Deine eigenen Kleider bleiben unverändert.', go: 'mehr', b: 'Zu den Einstellungen' },
   { v: '1.8', ic: 'M8 5l11 7-11 7z', t: 'Tutorials', x: 'Beim ersten Benutzen zeigt dir ein kurzes Tutorial, wie eine Funktion geht. Alle findest du unter «Mehr».', go: 'tutorials', b: 'Zu den Tutorials' },
@@ -92,7 +94,8 @@ export const TUTORIALS = [
     ['anprobe', '#k-brust', 'Masse', 'Mit den Schiebern stellst du jedes Mass genau ein.'],
     ['anprobe', '#k-frisur', 'Aussehen', 'Auch Haut, Haare, Augen und Frisur lassen sich wählen.']] },
   { id: 'sichern', t: 'Sicherung', x: 'Daten speichern und einlesen', s: [
-    ['mehr', '[data-act=sichern]', 'Sicherung speichern', 'Alles liegt nur auf diesem Gerät. Leg die Datei an einen sicheren Ort.'],
+    ['mehr', '[data-act=sichern]', 'Sicherung speichern', 'Alles liegt nur auf diesem Gerät. Leg die Datei ausserhalb davon ab, zum Beispiel in einer Cloud.'],
+    ['mehr', 'label:has(#erinnern)', 'Erinnern', 'Die App meldet sich, wenn seit der letzten Sicherung etwas dazugekommen ist. Hier wählst du, wie oft.'],
     ['mehr', 'label:has(#fsich)', 'Sicherung einlesen', 'Damit holst du alles zurück, auch auf einem neuen Gerät.']] },
 ];
 
@@ -111,5 +114,5 @@ export const ANLEITUNG = [
   ['Anprobe', ['Tippe Kleider an, um sie der Figur anzuziehen. Ein neues Stück ersetzt das bisherige an derselben Stelle.', 'Die Anprobe zeigt Farbe, Länge und Kombination. Welche Grösse du brauchst, zeigt sie nicht.'], ['anprobe']],
   ['Eigene Figur und Körperscan', ['Unter «Meine Figur» stellst du Masse und Aussehen ein oder wählst eine Standardfigur.', 'Der Körperscan braucht zwei Aufnahmen, von vorne und von der Seite, am besten in enger Kleidung. Die Umfänge liegen meist zwei bis vier Zentimeter neben dem Massband, manchmal auch mehr.', 'Die Aufnahmen werden nie gespeichert. Es bleiben nur die Masse, die du übernimmst. Fotos aus deiner Mediathek musst du dort selbst löschen.'], ['figur']],
   ['App installieren', ['Unter «Mehr» zeigt «App installieren» die Schritte für dein Gerät. Nach dem ersten Öffnen startet die App auch ohne Internet.', 'Wähle Icon und Name vorher, denn eine schon installierte App übernimmt ein neues Icon nicht.', 'Auf dem iPhone hat die installierte App einen eigenen Speicher. Speichere vorher eine Sicherung und lies sie dort ein.'], ['sichern']],
-  ['Sicherung und Datenschutz', ['Alles liegt nur auf diesem Gerät. Speichere unter «Mehr» regelmässig eine Sicherung.', 'Beim Einlesen werden gleiche Einträge ersetzt, andere bleiben. Schrank und Figur kommen aus der Sicherung.', 'Es gibt kein Konto, keine Werbung und keine Auswertung.'], ['sichern']],
+  ['Sicherung und Datenschutz', ['Alles liegt nur auf diesem Gerät. Speichere unter «Mehr» regelmässig eine Sicherung und leg die Datei ausserhalb des Geräts ab.', 'Die App erinnert dich daran, sobald zehn neue Stücke dazugekommen sind oder der gewählte Abstand um ist. «Später» schiebt den Hinweis drei Tage auf. Ob die Datei wirklich gespeichert ist, kann die App nicht prüfen.', 'Beim Einlesen werden gleiche Einträge ersetzt, andere bleiben. Schrank und Figur kommen aus der Sicherung.', 'Es gibt kein Konto, keine Werbung und keine Auswertung.'], ['sichern']],
 ];
