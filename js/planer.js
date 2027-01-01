@@ -15,7 +15,7 @@ export function leeren() { S.kalender = {}; S.reisen = []; S.unter = 'looks'; of
 const merkK = () => H.sicher(DB.setInfo('kalender', S.kalender)), merkR = () => H.sicher(DB.setInfo('reisen', S.reisen));
 const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`, WEG = svg('M7 7l10 10M17 7L7 17'), HAKEN = svg('M5 12.500l4.500 4.500L19 7.500'), LINKS = svg('M14.500 6l-6 6 6 6'), RECHTS = svg('M9.500 6l6 6-6 6'), PLUS = svg('M12 6v12M6 12h12');
 const fmt = (t, o) => K.alsDatum(t).toLocaleDateString('de-CH', o), lang = t => fmt(t, { weekday: 'long', day: 'numeric', month: 'long' }), wtag = t => fmt(t, { weekday: 'short' }).replace('.', ''), kurz = t => `${wtag(t)} ${fmt(t, { day: 'numeric', month: 'short' })}`, datum = t => fmt(t, { day: 'numeric', month: 'long', ...(t.slice(0, 4) !== K.tag().slice(0, 4) && { year: 'numeric' }) });
-const lookVon = id => S.looks.find(l => l.id === id), plan = t => K.eintrag(S.kalender, t).plan.filter(lookVon), an = t => K.eintrag(S.kalender, t).an.filter(H.st), getragen = t => K.eintrag(S.kalender, t).looks.filter(lookVon), offenePlaene = t => plan(t).filter(l => !getragen(t).includes(l));
+const lookVon = id => S.looks.find(l => l.id === id && l.teile.some(H.st)), plan = t => K.eintrag(S.kalender, t).plan.filter(lookVon), an = t => K.eintrag(S.kalender, t).an.filter(H.st), getragen = t => K.eintrag(S.kalender, t).looks.filter(lookVon), offenePlaene = t => plan(t).filter(l => !getragen(t).includes(l));
 const reiseAm = t => S.reisen.find(r => r.von <= t && t <= r.bis), reise = () => S.reisen.find(r => r.id === offen);
 const mini = ids => `<span class="mini" aria-hidden="true">${H.collage(ids)}</span>`, wascht = ids => ids.map(H.st).filter(x => x?.wasch).map(x => x.name);
 const knopf = (act, id, text, art = '') => `<button class="btn ${art}" data-act="${act}" data-id="${H.esc(id)}">${text}</button>`, weg = (act, id, text) => `<button class="round klein" data-act="${act}" data-id="${H.esc(id)}" aria-label="${H.esc(text)}">${WEG}</button>`;
@@ -44,12 +44,12 @@ function tagBlatt(t) {
 }
 /** Look für einen Tag wählen. was: plan, an oder reise (danach zurück zur Reise) */
 function lookWahl(t, was) {
-  const l = [...S.looks].sort((a, b) => (K.lookZuletzt(S.kalender, a.id) || '').localeCompare(K.lookZuletzt(S.kalender, b.id) || ''));
+  const l = S.looks.filter(x => lookVon(x.id)).sort((a, b) => (K.lookZuletzt(S.kalender, a.id) || '').localeCompare(K.lookZuletzt(S.kalender, b.id) || ''));
   H.blatt(was === 'an' ? 'Was hast du getragen?' : 'Look für ' + kurz(t), `${l.length ? `<div class="raster">${l.map(x => { const z = K.lookZuletzt(S.kalender, x.id); return `<button class="karte" data-act="${was === 'an' ? 'lookan' : was === 'reise' ? 'reiseplan' : 'lookplan'}" data-id="${H.esc(t + ' ' + x.id)}">${H.collage(x.teile)}<b>${H.esc(x.name)}</b><small>${z ? 'Zuletzt am ' + datum(z) : 'Noch nicht getragen'}</small></button>`; }).join('')}</div>` : '<p class="none">Noch keine Looks gespeichert.</p>'}${was === 'an' ? '' : `<div class="fuss">${knopf('planneu', t, 'Neuen Look erstellen', l.length ? 'leise' : '')}</div>`}`, 'lookwahl');
 }
 /** Mehrere Stücke auswählen, fertig erhält die Ids */
 function stueckWahl(titel, ids, text, fertig) {
-  wahl = { ids: new Set(ids), fertig }; const Z = Object.entries(D.ZONEN).map(([z, n]) => [n, S.kleider.filter(x => D.TYPEN[x.typ].zone === z)]).filter(([, l]) => l.length);
+  wahl = { ids: new Set(ids), fertig }; const Z = Object.entries(D.ZONEN).map(([z, n]) => [n, S.kleider.filter(x => !x.test && D.TYPEN[x.typ].zone === z)]).filter(([, l]) => l.length);
   H.blatt(titel, `${Z.map(([n, l]) => `<h3>${n}</h3><div class="kurz">${l.map(x => `<button data-act="swahl" data-id="${H.esc(x.id)}" aria-pressed="${wahl.ids.has(x.id)}" aria-label="${H.esc(x.name)}">${H.img(x)}</button>`).join('')}</div>`).join('') || '<p class="none">Der Schrank ist noch leer.</p>'}<div class="fuss"><button class="btn" data-act="swahlok">${text}</button></div>`, 'stueckwahl');
 }
 /** Nach dem Sichern eines Looks: Tag einplanen, für den er erstellt wurde */
