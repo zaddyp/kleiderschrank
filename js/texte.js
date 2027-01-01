@@ -1,10 +1,13 @@
 // Versionsverlauf, Neuigkeiten, Tutorials und Anleitung.
 // Bei jeder neuen Funktion hier VERSION, NEWS, VERLAUF, TUTORIALS und ANLEITUNG nachführen.
-export const VERSION = '1.10';
+export const VERSION = '1.13';
 
 /** Patch Notes, neuste Version zuoberst: höchstens vier Stichworte pro Version, nur was neu ist */
 export const VERLAUF = [
-  { v: '1.10', d: '1. Januar 2027', t: ['Wissensdatenbank mit 245 Artikeln', 'Zu jedem Artikel ein 3D-Modell', 'Passende Artikel bei jedem Stück'] },
+  { v: '1.13', d: '1. Januar 2027', t: ['Wissensdatenbank mit 252 Artikeln', 'Zu jedem Artikel ein 3D-Modell', 'Passende Artikel bei jedem Stück'] },
+  { v: '1.12', d: '1. Januar 2027', t: ['Kalender für geplante und getragene Looks', 'Reisen mit Packliste aus deinen Looks'] },
+  { v: '1.11', d: '1. Januar 2027', t: ['Sammlung mit 755 Stücken und 104 Stoffen', 'Stile neu zugeordnet, auch bei den Anzügen', 'Farben pro Modell', 'Filter für Damen und Herren'] },
+  { v: '1.10', d: '1. Januar 2027', t: ['Erinnerung an die Sicherung'] },
   { v: '1.9', d: '1. Januar 2027', t: ['Schrank neu planen: Vorlagen, Masse, Fächer, Türen und Raum', 'Über 40 Materialien und Farben, 12 Stile', 'Platz für neue Kleider automatisch oder von Hand', 'Testschrank mit dem ganzen Verzeichnis'] },
   { v: '1.8', d: '1. Januar 2027', t: ['Kurze Tutorials zu jeder Funktion', 'Anleitung mit Suche', 'Patch Notes und Neuigkeiten'] },
   { v: '1.7', d: '31. Dezember 2026', t: ['Körperscan für die eigene Figur', 'Zwei neue Standardfiguren'] },
@@ -19,7 +22,11 @@ export const VERLAUF = [
 
 /** Erscheint nach einem Update einmal. go: Reiter oder Blatt zum Ausprobieren */
 export const NEWS = [
-  { v: '1.10', ic: 'M12 6.500C10 4.800 7 4.500 3.500 5v13.500c3.500-.5 6.500-.2 8.500 1.500 2-1.700 5-2 8.500-1.500V5c-3.500-.5-6.500-.2-8.500 1.500zM12 6.500V20', t: 'Wissensdatenbank', x: 'Stoffe, Kleidungsstücke, Styles, Do’s & Don’ts und Pflege, zu jedem Artikel mit drehbarem 3D-Modell. Du findest sie oben rechts.', go: 'wissen', b: 'Zum Wissen' },
+  { v: '1.13', ic: 'M12 6.500C10 4.800 7 4.500 3.500 5v13.500c3.500-.5 6.500-.2 8.500 1.500 2-1.700 5-2 8.500-1.500V5c-3.500-.5-6.500-.2-8.500 1.500zM12 6.500V20', t: 'Wissensdatenbank', x: 'Stoffe, Kleidungsstücke, Styles, Do’s & Don’ts und Pflege, zu jedem Artikel mit drehbarem 3D-Modell. Du findest sie oben rechts.', go: 'wissen', b: 'Zum Wissen' },
+  { v: '1.12', ic: 'M4 6h16v14H4zM4 10h16M8 3.500V7M16 3.500V7M8.500 15l2.500 2.500 4.500-4.500', t: 'Look-Kalender', x: 'Plane, was du wann anziehst, und sieh nach, was du wann getragen hast.', go: 'kalender', b: 'Zum Kalender' },
+  { v: '1.12', ic: 'M5 8h14v12H5zM9 8V4h6v4M9 12v4M15 12v4', t: 'Reisen und Packliste', x: 'Verteile Looks auf die Reisetage. Die App schreibt die Packliste, und du hakst ab.', go: 'reisen', b: 'Zu den Reisen' },
+  { v: '1.11', ic: 'M8.500 4l-5.500 3 2 4.500 2-.8V20h10v-9.300l2 .8 2-4.500L15.500 4a3.500 3.500 0 0 1-7 0z', t: 'Grössere Sammlung', x: '755 Stücke aus 104 Stoffen. Unter dem Bild siehst du, in wie vielen Farben es ein Modell gibt, und bei Anzügen, zu welchem Stil deine Auswahl passt.', go: 'fundus', b: 'Zur Sammlung' },
+  { v: '1.10', ic: 'M12 4v11M7 10l5 5 5-5M5 20h14', t: 'Erinnerung an die Sicherung', x: 'Die App meldet sich, wenn neue Kleider nur auf diesem Gerät liegen. Wie oft, bestimmst du unter «Mehr».', go: 'mehr', b: 'Zur Sicherung' },
   { v: '1.9', ic: 'M4 3h16v17H4zM12 3v17M9.500 11v2M14.500 11v2M6 20v1.500M18 20v1.500', t: 'Dein Schrank, neu geplant', x: 'Wähle eine Aufteilung, gib Masse genau ein und gestalte Holz, Türen, Griffe, Wand und Boden. Du siehst jede Änderung sofort.', go: 'einrichten', b: 'Schrank einrichten' },
   { v: '1.9', ic: 'M12 9V7.500a2 2 0 1 0-2-2M12 9l9 7.500c.8.700.4 1.500-.6 1.500H3.600c-1 0-1.400-.8-.6-1.500z', t: 'Testschrank', x: 'Unter «Mehr» füllst du den Schrank mit allen Stücken aus dem Verzeichnis und probierst sie an. Deine eigenen Kleider bleiben unverändert.', go: 'mehr', b: 'Zu den Einstellungen' },
   { v: '1.8', ic: 'M8 5l11 7-11 7z', t: 'Tutorials', x: 'Beim ersten Benutzen zeigt dir ein kurzes Tutorial, wie eine Funktion geht. Alle findest du unter «Mehr».', go: 'tutorials', b: 'Zu den Tutorials' },
@@ -39,9 +46,9 @@ export const TUTORIALS = [
   { id: 'sammlung', t: 'Sammlung nutzen', x: 'Fertige Schnitte und ganze Anzüge', s: [
     ['schrank', '#fab', 'Neues Stück', 'Tippe auf das Plus.'],
     ['neu', '[data-act=fundus]', 'Sammlung öffnen', 'Tippe auf «Aus der Sammlung wählen».'],
-    ['fundus', '[aria-label=Stil]', 'Stil wählen', 'Zeigt nur, was zu Business, Business Casual oder Smart Casual passt.'],
+    ['fundus', '[aria-label=Stil]', 'Stil wählen', 'Zeigt nur, was zu Business, Business Casual, Smart Casual, Freizeit, Festlich oder Sport passt. Darunter wählst du Damen oder Herren.'],
     ['fundus', '[aria-label=Kategorie]', 'Kategorie wählen', 'Wische seitwärts, um alle zu sehen.'],
-    ['fundus', '#sbody .raster .karte', 'Stück antippen', 'Tippe auf das Stück, das deinem am nächsten kommt.'],
+    ['fundus', '#sbody .raster .karte', 'Stück antippen', 'Die Punkte unter dem Bild zeigen, in welchen Farben es das Modell gibt. Tippe auf das Stück, das deinem am nächsten kommt.'],
     ['anzug', '[data-act=anzugrein]', 'Ganzer Anzug', 'Passe oben Farbe, Stoff und Muster an. Die Teile kommen einzeln in den Schrank und zusammen als Look.', 1],
     ['form', '.duo:has(#e-stoff)', 'Stoff und Muster', 'Das Bild ändert sich sofort mit. Gib dem Stück noch einen Namen und speichere es.']] },
   { id: 'nummer', t: 'Nummer und Strichcode', x: 'Angaben übernehmen statt tippen', s: [
@@ -63,7 +70,7 @@ export const TUTORIALS = [
     ['kleider', '#sort', 'Sortieren', '«Selten getragen» zeigt dir vergessene Stücke, «Teuer pro Tragen» deine teuersten.']] },
   { id: 'tragen', t: 'Tragen und waschen', x: 'Was ein Stück pro Tragen kostet', braucht: 1, s: [
     ['kleider', '.karte', 'Stück öffnen', 'Tippe auf ein Kleidungsstück.'],
-    ['stueck', '[data-act=getragen]', 'Heute getragen', 'Jeder Tipp zählt einmal. Mit jedem Tragen sinken die Kosten pro Tragen.'],
+    ['stueck', '[data-act=getragen]', 'Heute getragen', 'Zählt einmal pro Tag und steht danach im Kalender. Mit jedem Tragen sinken die Kosten pro Tragen.'],
     ['stueck', '[data-act=wasch]', 'Wäsche', 'In der Wäsche wird ein Stück nicht vorgeschlagen.'],
     ['stueck', '#sfach', 'Platz im Schrank', 'Die App räumt von selbst ein. Hier wählst du ein festes Fach oder nimmst das Stück aus dem Schrank.'],
     ['stueck', '[data-act=edit]', 'Bearbeiten', 'Hier änderst du Angaben oder scannst das Stück neu.']] },
@@ -73,6 +80,15 @@ export const TUTORIALS = [
     ['look', '#sbody .kurz', 'Teile wählen', 'Tippe an, was zusammengehört. Weiter unten stehen die anderen Arten.'],
     ['look', '#lgrund', 'Farben', 'Hier steht, ob die Farben zusammenpassen.'],
     ['look', '[data-act=lsichern]', 'Sichern', 'Dein Look steht danach unter «Meine Looks».']] },
+  { id: 'kalender', t: 'Look-Kalender', x: 'Planen und festhalten, was du trägst', braucht: 1, s: [
+    ['looks', '[data-act=unter][data-id=kalender]', 'Kalender öffnen', 'Tippe auf «Kalender».'],
+    ['kalender', '.legende', 'Monat', 'Eine feste Linie bedeutet getragen, eine gestrichelte geplant.'],
+    ['kalender', '.tagz.jetzt', 'Tag antippen', 'Tippe auf einen Tag.'],
+    ['tag', '#sbody .fuss', 'Eintragen', 'Ab heute planst du Looks. Für heute und frühere Tage trägst du ein, was du getragen hast.']] },
+  { id: 'reise', t: 'Reise packen', x: 'Packliste aus deinen Looks', braucht: 1, s: [
+    ['looks', '[data-act=unter][data-id=reisen]', 'Reisen öffnen', 'Tippe auf «Reisen».'],
+    ['reisen', '[data-act=reiseneu]', 'Reise erfassen', 'Tippe auf «Reise erfassen».'],
+    ['reiseform', '#sbody .duo:has(#r-von)', 'Wann?', 'Gib Ziel und Daten ein. Danach bekommt jeder Tag einen Look, und daraus entsteht die Packliste.']] },
   { id: 'anprobe', t: 'Anprobieren', x: 'Kleider an deiner Figur', braucht: 1, s: [
     ['anprobe', '.probe .kurz', 'Anziehen', 'Ein Tipp zieht das Stück an, ein zweiter zieht es wieder aus. Oben kannst du die Figur drehen.'],
     ['anprobe', '[data-act=ansichern]', 'Als Look sichern', 'Gefällt es dir, speicherst du die Kombination. «Heute getragen» zählt alle Teile auf einmal.']] },
@@ -86,7 +102,8 @@ export const TUTORIALS = [
     ['wissen', '#wliste button', 'Stöbern', 'Oder wähle einen Bereich und tippe auf einen Artikel.'],
     ['artikel', '#w3d', '3D-Modell', 'Ziehe, um es zu drehen. Gibt es mehrere Ansichten, wechselst du darunter.']] },
   { id: 'sichern', t: 'Sicherung', x: 'Daten speichern und einlesen', s: [
-    ['mehr', '[data-act=sichern]', 'Sicherung speichern', 'Alles liegt nur auf diesem Gerät. Leg die Datei an einen sicheren Ort.'],
+    ['mehr', '[data-act=sichern]', 'Sicherung speichern', 'Alles liegt nur auf diesem Gerät. Leg die Datei ausserhalb davon ab, zum Beispiel in einer Cloud.'],
+    ['mehr', 'label:has(#erinnern)', 'Erinnern', 'Die App meldet sich, wenn seit der letzten Sicherung etwas dazugekommen ist. Hier wählst du, wie oft.'],
     ['mehr', 'label:has(#fsich)', 'Sicherung einlesen', 'Damit holst du alles zurück, auch auf einem neuen Gerät.']] },
 ];
 
@@ -94,15 +111,17 @@ export const TUTORIALS = [
 export const ANLEITUNG = [
   ['Erste Schritte', ['Der Schrank enthält am Anfang erfundene Beispiele. Unter «Kleider» entfernst du sie mit einem Tipp.', 'Erfasse dann dein erstes Stück mit dem Plus. Beim ersten Benutzen einer Funktion zeigt dir ein kurzes Tutorial, wie sie geht. Unter «Mehr» bei «Tutorials» schaltest du das aus.'], ['erfassen']],
   ['Kleider scannen', ['Lege das Stück glatt und ganz sichtbar auf einen ruhigen, andersfarbigen Hintergrund und halte die Kamera gerade darüber. Ein Foto aus der Mediathek geht ebenso.', 'Nach der Aufnahme wechselst du zwischen Foto, «Wie neu», Anzeigebild und 3D. Stimmt der Rand nicht, tippe auf «Nachbessern». Stimmt die Farbe nicht, tippe auf «Farbe abgleichen».', 'Für eine echte Rückseite brauchst du eine zweite Aufnahme. Die Wölbung in 3D ist geschätzt.', 'Beim ersten Mal lädt die App einige Megabyte. Danach läuft der Scan auch ohne Internet.'], ['erfassen']],
-  ['Sammlung und Anzüge', ['In der Sammlung findest du fertige Schnitte für Kleider, Schuhe und Accessoires. Farbe, Stoff und Muster stellst du danach selbst ein.', 'Ein Anzug kommt in einzelnen Teilen in den Schrank und zusätzlich als Look.', 'Bei den Krawatten wählst du zuerst Form und Muster, dann die Farbe.'], ['sammlung']],
+  ['Sammlung und Anzüge', ['In der Sammlung findest du fertige Schnitte für Kleider, Schuhe und Accessoires. Farbe, Stoff und Muster stellst du danach selbst ein.', 'Steht auf der Karte «4 Farben», gibt es das Modell in vier fertigen Farben. Beim Öffnen tippst du die gewünschte an, oder du mischst eine eigene.', 'Der Stil richtet sich nach Schnitt, Stoff, Muster und Farbe. Das lockerste Merkmal entscheidet: Ein Anzug aus dunkler Schurwolle ist Business, derselbe Anzug aus Leinen Smart Casual. Ein Smoking gehört zu Festlich.', 'Ein Anzug kommt in einzelnen Teilen in den Schrank und zusätzlich als Look.', 'Bei den Krawatten wählst du zuerst Form und Muster, dann die Farbe.'], ['sammlung']],
   ['Nummer, Strichcode und Produktseite', ['Nummer und Strichcode sucht die App nur in deiner privaten Datei. Ohne diese Datei kannst du die Nummer trotzdem beim Stück speichern.', 'Eine Produktseite sicherst du in Chrome als MHTML oder in Safari als Webarchiv und liest sie beim Erfassen ein. Prüfe die Angaben danach kurz.'], ['nummer']],
   ['Private Datei', ['Die private Datei ist eine ZIP mit Bildern und Angaben zu deinen Kleidern. Du liest sie unter «Mehr» ein.', 'Sie bleibt auf diesem Gerät und fehlt in der Sicherung. Löschst du sie, bleiben übernommene Kleider im Schrank.', 'Zum Ausprobieren gibt es unter «Mehr» erfundene Einträge.'], ['nummer']],
   ['Schrank', ['Ziehe, um den Schrank zu drehen, und tippe auf ein Kleid, um es zu öffnen. Die Knöpfe oben führen zu den einzelnen Fächern.', 'Unter «Einrichten» wählst du eine Vorlage oder planst selbst: Masse in cm, bis zu acht Fächer, Türen, Material, Griffe, Licht, Wand und Boden.', 'Hat der Schrank Türen, öffnest und schliesst du sie mit dem Türknopf oder mit einem Tipp auf die Tür.', 'Die App räumt von selbst ein. Willst du jedes neue Stück selbst zuweisen, schalte unter «Mehr» das automatische Einräumen aus. Im Stück änderst du den Platz jederzeit.', 'In der Anprobe und bei den Looks stehen nur eingeräumte Kleider. Der Testschrank unter «Mehr» stellt zum Ausprobieren alle Stücke aus dem Verzeichnis dazu.', 'Passt nicht alles sichtbar hinein, zeigt ein Knopf unten die nächsten Stücke. Unter «Mehr» schaltest du auch das Einräumen beim Start aus.'], ['schrank']],
   ['Kleider verwalten', ['Suche nach Name, Marke oder Nummer, filtere nach Art und sortiere zum Beispiel nach «Selten getragen».', 'Im Stück tippst du auf «Heute getragen» oder «In die Wäsche». Kosten pro Tragen siehst du, sobald ein Preis eingetragen ist.', 'Gelöscht? Gleich danach holt «Rückgängig» das Stück zurück.'], ['finden', 'tragen']],
   ['Looks', ['Der Vorschlag richtet sich nach Anlass und Wetter. Lange nicht Getragenes kommt zuerst.', 'Eigene Looks stellst du mit «Look erstellen» zusammen oder sicherst sie aus der Anprobe.'], ['looks']],
+  ['Kalender', ['Den Kalender findest du unter «Looks». Tippe auf einen Tag, um einen Look zu planen oder einzutragen, was du getragen hast. Auch frühere Tage lassen sich nachtragen.', '«Heute getragen» beim Stück und in der Anprobe schreibt ebenfalls in den Kalender. Jedes Stück zählt pro Tag einmal. Entfernst du es an einem Tag, sinkt auch die Zahl beim Stück.', 'Liegt ein Teil eines geplanten Looks in der Wäsche, steht das beim Tag.'], ['kalender']],
+  ['Reisen und Packliste', ['Erfasse unter «Looks» bei «Reisen» Ziel und Daten. Die Looks der Reise stehen auch im Kalender.', '«Alle Tage füllen» nimmt gespeicherte Looks, die zu Wetter und Anlass passen, und wählt so, dass du wenig mitnimmst.', 'Die Packliste nennt jedes Stück einmal, dazu Grundlagen wie Unterwäsche und Ladegerät. Du ergänzt Eigenes, entfernst Unnötiges und hakst ab.'], ['reise']],
   ['Anprobe', ['Tippe Kleider an, um sie der Figur anzuziehen. Ein neues Stück ersetzt das bisherige an derselben Stelle.', 'Die Anprobe zeigt Farbe, Länge und Kombination. Welche Grösse du brauchst, zeigt sie nicht.'], ['anprobe']],
   ['Eigene Figur und Körperscan', ['Unter «Meine Figur» stellst du Masse und Aussehen ein oder wählst eine Standardfigur.', 'Der Körperscan braucht zwei Aufnahmen, von vorne und von der Seite, am besten in enger Kleidung. Die Umfänge liegen meist zwei bis vier Zentimeter neben dem Massband, manchmal auch mehr.', 'Die Aufnahmen werden nie gespeichert. Es bleiben nur die Masse, die du übernimmst. Fotos aus deiner Mediathek musst du dort selbst löschen.'], ['figur']],
   ['Wissen', ['Oben rechts öffnet «Wissen» Artikel zu Stoffen, Kleidungsstücken, Mustern, Styles, Do’s & Don’ts und Pflege. Die Suche findet auch Wörter im Text.', 'Im Blatt eines Kleidungsstücks führt «Wissen dazu» direkt zu Art, Stoff und Muster. Umgekehrt zeigt ein Artikel, was davon in deinem Schrank liegt.', 'Bei den Do’s & Don’ts wechselst du zwischen «Besser so» und «Lieber nicht». Die Regeln sind Orientierung, kein Gesetz.'], ['wissen']],
   ['App installieren', ['Unter «Mehr» zeigt «App installieren» die Schritte für dein Gerät. Nach dem ersten Öffnen startet die App auch ohne Internet.', 'Wähle Icon und Name vorher, denn eine schon installierte App übernimmt ein neues Icon nicht.', 'Auf dem iPhone hat die installierte App einen eigenen Speicher. Speichere vorher eine Sicherung und lies sie dort ein.'], ['sichern']],
-  ['Sicherung und Datenschutz', ['Alles liegt nur auf diesem Gerät. Speichere unter «Mehr» regelmässig eine Sicherung.', 'Beim Einlesen werden gleiche Einträge ersetzt, andere bleiben. Schrank und Figur kommen aus der Sicherung.', 'Es gibt kein Konto, keine Werbung und keine Auswertung.'], ['sichern']],
+  ['Sicherung und Datenschutz', ['Alles liegt nur auf diesem Gerät. Speichere unter «Mehr» regelmässig eine Sicherung und leg die Datei ausserhalb des Geräts ab.', 'Die App erinnert dich daran, sobald zehn neue Stücke dazugekommen sind oder der gewählte Abstand um ist. «Später» schiebt den Hinweis drei Tage auf. Ob die Datei wirklich gespeichert ist, kann die App nicht prüfen.', 'Beim Einlesen werden gleiche Einträge ersetzt, andere bleiben. Schrank und Figur kommen aus der Sicherung.', 'Es gibt kein Konto, keine Werbung und keine Auswertung.'], ['sichern']],
 ];

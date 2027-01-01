@@ -1,6 +1,6 @@
 // Tutorials, Anleitung, Patch Notes und Neuigkeiten: node test/hilfe.test.cjs (Server auf Port 8123). BILD=<pfad> speichert Bildschirmfotos, NUR=handy|klein|computer|rest führt einen Teil aus.
 const { chromium } = require(process.env.PW || 'playwright'), a = require('node:assert/strict');
-const HIN = { neu: '#fab', fundus: '[data-act=fundus]', anzug: '.raster [data-act=anzug]', einrichten: '[data-act=einrichten]', stueck: '.karte', look: '[data-act=lookneu]', artikel: '.wtag' };
+const HIN = { kalender: '[data-act=unter][data-id=kalender]', tag: '.tagz.jetzt', reisen: '[data-act=unter][data-id=reisen]', reiseform: '[data-act=reiseneu]', neu: '#fab', fundus: '[data-act=fundus]', anzug: '.raster [data-act=anzug]', einrichten: '[data-act=einrichten]', stueck: '.karte', look: '[data-act=lookneu]', artikel: '.wtag' };
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), err = [];
   const neu = async (o, app) => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, ...o }), p = await c.newPage(); p.setDefaultTimeout(15000); p.on('pageerror', e => err.push(e.stack)); await require('./ohne-einstieg.cjs')(p); if (app) await p.evaluate(async app => { const DB = await import('/js/speicher.js'); await DB.auf(); const x = { ...await DB.info('app'), ...app }; if (app.seen === null) delete x.seen; await DB.setInfo('app', x); }, app); await p.goto('http://localhost:8123/index.html#mehr'); await p.waitForSelector('[data-act=patch]'); return { c, p }; };
