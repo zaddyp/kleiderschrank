@@ -1,5 +1,6 @@
 // Rechenregeln ohne Oberfläche, geprüft in test/logik.test.mjs
 import { TYPEN } from './daten.js';
+import { FACH } from './schrankdesign.js';
 
 export const nurZiffern = s => String(s || '').replace(/\D/g, '');
 /** Prüfziffer von EAN-8, UPC-A, EAN-13 und GTIN-14 */
@@ -70,6 +71,8 @@ export function vorschlag(alle, { anlass = 'alltag', saison = 'kalt' } = {}, zuf
 }
 export const proTragen = x => x.preis && x.getragen ? x.preis / x.getragen : null;
 
+/** Eingeräumt: liegt im Schrank und steht damit für Anprobe und Looks bereit. raus = erfasst, aber noch ohne Platz */
+export const imSchrank = x => !x.raus;
 /** Wo ein Stück gerade ist: 'schrank', 'getragen' (Kleiderständer oder Stuhl) oder 'wasch' (Wäschekorb) */
 export const zustand = x => x.wasch ? 'wasch' : x.staender ? 'getragen' : 'schrank';
 /** Legt ein Stück an einen anderen Ort. Aus der Wäsche kommt es sauber zurück, der Zähler beginnt neu */
@@ -77,16 +80,17 @@ export function setzZustand(x, z) { if (x.wasch && z !== 'wasch') delete x.seitW
 /** Wohin ein Stück nach dem Tragen kommt: Socken und Unterwäsche in die Wäsche, Schuhe und Accessoires zurück in den Schrank */
 export const nachTragen = x => x.typ === 'waesche' ? 'wasch' : ['schuhe', 'acc'].includes(zone(x)) ? 'schrank' : 'getragen';
 
-/** Verteilt die Stücke auf die Fächer: { fach: [ids] }, Rest unter «ohne» */
+/** Das Fach, in das ein Stück von selbst käme. voll: wie viele Stücke schon in jedem Fach sind */
+export function fachFuer(x, module, voll = module.map(() => 0)) {
+  const hat = o => module.map((m, i) => i).filter(i => FACH[module[i].typ].orte.includes(o)), o = TYPEN[x.typ].ort; let c = hat(o); if (['mantel', 'kleid'].includes(x.typ)) { const l = c.filter(i => module[i].typ === 'stange'); if (l.length) c = l; }
+  // Fächer, die ganz für diese Art da sind, kommen vor gemischten
+  if (o !== 'stange') { const nur = c.filter(i => FACH[module[i].typ].orte[0] === o); if (nur.length) c = nur; }
+  if (!c.length) c = hat('boden').concat(hat('schub')); if (!c.length) c = module.map((_, i) => i); return c.length ? c.reduce((a, b) => voll[b] / module[b].b < voll[a] / module[a].b ? b : a) : -1;
+}
+/** Verteilt die eingeräumten Stücke auf die Fächer. Was keinen Platz findet, steht unter «ohne» */
 export function einraeumen(kleider, schrank) {
-  const M = schrank.module, out = M.map(() => []), ohne = [], hat = o => M.map((m, i) => [m, i]).filter(([m]) => m.typ === o || o === 'stange' && m.typ === 'doppel').map(x => x[1]);
-  for (const x of kleider) {
-    if (zustand(x) !== 'schrank') continue;
-    if (Number.isInteger(x.fach) && M[x.fach]) { out[x.fach].push(x); continue; }
-    const o = TYPEN[x.typ].ort; let c = hat(o); if (o === 'stange' && ['mantel', 'kleid'].includes(x.typ)) { const l = c.filter(i => M[i].typ === 'stange'); if (l.length) c = l; }
-    if (!c.length) c = hat('boden').concat(hat('schub')); if (!c.length) c = M.map((_, i) => i); if (!c.length) { ohne.push(x); continue; }
-    out[c.reduce((a, b) => out[b].length / M[b].b < out[a].length / M[a].b ? b : a)].push(x);
-  }
+  const M = schrank.module, out = M.map(() => []), ohne = [];
+  for (const x of kleider) { if (!imSchrank(x) || zustand(x) !== 'schrank') continue; const i = Number.isInteger(x.fach) && M[x.fach] ? x.fach : fachFuer(x, M, out.map(f => f.length)); i < 0 ? ohne.push(x) : out[i].push(x); }
   return { faecher: out, ohne };
 }
 

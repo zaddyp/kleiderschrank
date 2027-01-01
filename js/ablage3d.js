@@ -22,8 +22,8 @@ function staender(h) {
 function stuhl(h) {
   const g = new T.Group(), m = mat(h.f, { roughness: .55 }), sitz = .46, b = .21, t = .2, o = new T.Shape(), r = .05; o.moveTo(-b + r, -t); o.lineTo(b - r, -t); o.quadraticCurveTo(b, -t, b, -t + r); o.lineTo(b + .01, t - r); o.quadraticCurveTo(b + .01, t, b - r, t); o.lineTo(-b + r, t); o.quadraticCurveTo(-b - .01, t, -b - .01, t - r); o.lineTo(-b, -t + r); o.quadraticCurveTo(-b, -t, -b + r, -t);
   const s = teil(g, new T.ExtrudeGeometry(o, { depth: .022, bevelSize: .006, bevelThickness: .006, bevelSegments: 3 }), m, 0, sitz - .006, 0); s.rotation.x = Math.PI / 2;
-  for (const x of [-1, 1]) { stab(g, m, V3(x * .2, 0, .2), V3(x * .175, sitz - .03, .165), .015); stab(g, m, V3(x * .2, 0, -.23), V3(x * .175, sitz, -.18), .016); stab(g, m, V3(x * .175, sitz - .01, -.18), V3(x * .142, .9, -.235), .015); stab(g, m, V3(x * .19, .2, .18), V3(x * .19, .2, -.2), .009); }
-  for (const y of [.62, .76, .88]) { const k = new T.CatmullRomCurve3([-1, -.5, 0, .5, 1].map(x => V3(x * .135, y, -.2 - (y - .46) * .12 - .022 * (1 - x * x)))), q = teil(g, new T.TubeGeometry(k, 24, .019, 10), m); q.scale.y = 1; } g.userData = { sitz: sitz + .004, lehne: .9 }; return g;
+  for (const x of [-1, 1]) { stab(g, m, V3(x * .2, 0, .2), V3(x * .175, sitz - .03, .165), .015); stab(g, m, V3(x * .2, 0, -.23), V3(x * .17, sitz, -.2), .016); stab(g, m, V3(x * .165, sitz - .01, -.205), V3(x * .135, .9, -.24), .013); stab(g, m, V3(x * .19, .2, .18), V3(x * .19, .2, -.2), .009); }
+  for (const y of [.62, .76, .88]) { const k = new T.CatmullRomCurve3([-1, -.5, 0, .5, 1].map(x => V3(x * .135, y, -.205 - (y - .46) * .08 - .014 * (1 - x * x)))), q = teil(g, new T.TubeGeometry(k, 24, .012, 10), m); } g.userData = { sitz: sitz + .004, lehne: .9 }; return g;
 }
 /** Geflecht als Bild: helle und dunkle Halme, die abwechselnd oben liegen */
 function geflecht() {
@@ -76,8 +76,8 @@ async function haufen(liste, art, o, da, dazu) {
 }
 
 /** Baut den Platz in die Gruppe. Gibt die Ziele für die Kamera zurück: [Mitte, Breite, Höhe] */
-export async function ablage(kleider, { x0, holz, was = {}, o, da, dazu }) {
-  const g = kleider.filter(x => zustand(x) === 'getragen').sort((a, b) => (b.zuletzt || 0) - (a.zuletzt || 0)), w = kleider.filter(x => zustand(x) === 'wasch'), A = was.g === 'stuhl' ? 'stuhl' : 'staender', B = was.w === 'berg' ? 'berg' : 'korb', gx = x0 + (A === 'stuhl' ? .5 : .68), wx = x0 + (B === 'korb' ? 1.2 : 1.13), gz = -.06, wz = .34;
+export async function ablage(kleider, { x0, tief, holz, was = {}, o, da, dazu }) {
+  const g = kleider.filter(x => zustand(x) === 'getragen').sort((a, b) => (b.zuletzt || 0) - (a.zuletzt || 0)), w = kleider.filter(x => zustand(x) === 'wasch'), A = was.g === 'stuhl' ? 'stuhl' : 'staender', B = was.w === 'berg' ? 'berg' : 'korb', gx = x0 + (A === 'stuhl' ? .5 : .68), wx = x0 + (B === 'korb' ? 1.2 : 1.13), gz = -tief / 2 + (A === 'stuhl' ? .45 : .3), wz = -tief / 2 + .72; // Abstand zur Wand hinter dem Schrank
   const M = (A === 'stuhl' ? stuhl : staender)(holz); M.position.set(gx, 0, gz); if (A === 'stuhl') M.rotation.y = -.3; const U = M.userData; M.userData = { ablage: 'g' }; await dazu(M);
   const K = B === 'korb' ? korb() : new T.Group(); K.position.set(wx, 0, wz); K.userData = { ablage: 'w' }; await dazu(K);
   const zeig = g.slice(0, ZEIGT[A]), ins = async (G, ...p) => { G.position.set(...p); M.add(G); await dazu(null); };
@@ -86,7 +86,7 @@ export async function ablage(kleider, { x0, holz, was = {}, o, da, dazu }) {
     const L = zeig.filter(haengt), n = L.length, ab = Math.min(.15, (U.b - .2) / Math.max(1, n)); for (const [j, it] of L.entries()) { if (!da()) return; const m = await modell(it, o), h = m.userData.h + (m.userData.oben || .05), G = new T.Group(); if (h > U.stange - .16) m.scale.setScalar((U.stange - .16) / h); G.add(m); G.rotation.y = .98 + .07 * Math.sin(j * 2.3); G.userData = { id: it.id, ruhe: G.rotation.y, art: 'haenger', ablage: 'g' }; await ins(G, (j - (n - 1) / 2) * ab, U.stange, 0); }
     await stapeln(zeig.filter(x => !haengt(x)), U.brett, 0, U.b - .08, .3);
   } else {
-    const i = zeig.findIndex(x => ['blazer', 'jacke', 'mantel', 'hemd', 'pullover'].includes(x.typ)), j = zeig[i]; if (j) { const m = await modell(j, { ...o, buegel: false }), G = new T.Group(), h = m.userData.h; if (h > U.lehne - .06) m.scale.y = (U.lehne - .06) / h; G.add(m); G.userData = { id: j.id, art: 'liegt', ablage: 'g' }; await ins(G, 0, U.lehne + .095, -.235); }
+    const i = zeig.findIndex(x => ['blazer', 'jacke', 'mantel', 'hemd', 'pullover'].includes(x.typ)), j = zeig[i]; if (j) { const m = await modell(j, { ...o, buegel: false }), G = new T.Group(), h = m.userData.h; if (h > U.lehne - .06) m.scale.y = (U.lehne - .06) / h; G.add(m); G.userData = { id: j.id, art: 'liegt', ablage: 'g' }; await ins(G, 0, U.lehne + .095, -.212); }
     await stapeln(zeig.filter((_, k) => k !== i), U.sitz, 0, .36, .34);
   }
   if (da()) await haufen(w, B, o, da, G => { K.add(G); return dazu(null); });

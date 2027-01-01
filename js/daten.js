@@ -1,5 +1,6 @@
 // Typen, Farben und Beispieldaten. Alles frei erfunden oder allgemein bekannt, keine Händlerdaten.
 import { MUSTER as M3 } from './stoffe.js';
+import { FACH, aussehen } from './schrankdesign.js';
 export const ZONEN = { oben: 'Oberteile', schicht: 'Jacken und Mäntel', unten: 'Hosen und Röcke', ganz: 'Kleider', schuhe: 'Schuhe', acc: 'Accessoires' };
 // ort: wohin ein Stück ohne feste Wahl kommt
 export const TYPEN = {
@@ -14,10 +15,9 @@ export const TYPEN = {
 export const MUSTER = Object.fromEntries(Object.entries(M3).map(([k, m]) => [k, m.name]));
 export const SAISON = { ganz: 'Ganzjährig', warm: 'Frühling und Sommer', kalt: 'Herbst und Winter' };
 export const ANLASS = { alltag: 'Alltag', arbeit: 'Arbeit', abend: 'Ausgang', sport: 'Sport' };
-export const MODULE = { stange: 'Kleiderstange', doppel: 'Zwei Stangen', boden: 'Tablare', schub: 'Schubladen', schuhe: 'Schuhregal' };
-export const HOLZ = { eiche: { name: 'Eiche', f: '#d2b48e', d: '#b08d63' }, nuss: { name: 'Nussbaum', f: '#6d4630', d: '#523322' }, weiss: { name: 'Weiss', f: '#eeebe6', d: '#d6d1c9' }, schwarz: { name: 'Schwarz', f: '#2c2a2b', d: '#1c1a1b' } };
+export const MODULE = Object.fromEntries(Object.entries(FACH).map(([k, m]) => [k, m.name]));
 
-export const SCHRANK = { b: 300, h: 236, t: 60, holz: 'eiche', module: [{ typ: 'stange', b: 34 }, { typ: 'boden', b: 22 }, { typ: 'doppel', b: 28 }, { typ: 'schuhe', b: 16 }] };
+export const SCHRANK = { b: 300, h: 236, t: 60, ...aussehen({}), module: [{ typ: 'stange', b: 100 }, { typ: 'boden', b: 66 }, { typ: 'doppel', b: 84 }, { typ: 'schuhe', b: 50 }] };
 /** Standardfiguren: übliche Masse, ein Tipp in «Meine Figur» stellt sie ein. Haut, Haar- und Augenfarbe bleiben */
 export const STANDARD = { weiblich: { name: 'Standard Frau', groesse: 166, schulter: 39, brust: 90, taille: 73, huefte: 98, frisur: 'lang' }, maennlich: { name: 'Standard Mann', groesse: 179, schulter: 46, brust: 100, taille: 86, huefte: 100, frisur: 'kurzwild' } };
 /** Freiwillige Zusatzmasse in cm, etwa aus dem Körperscan: [von, bis] */
